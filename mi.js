@@ -157,7 +157,7 @@ function pintarWild() {
     ? `<p>${yo ? 'Te saliste del juego.' : 'Aún no estás inscrito.'}</p><button class="btn btn-grande btn-sangre" data-wg="apuntar">${yo ? 'Volver a inscribirme' : '💀 Inscribirme'}</button>`
     : '<p>Las inscripciones están cerradas.</p>';
   else if (yo.eliminado) estado = `<div class="wg-yo fuera"><b>${WG.num(yo.num)}</b>Has sido eliminado. ¡Gracias por jugar!</div>`;
-  else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.num(yo.num)}</b>🧟 Estás infectado. Tienes hasta antes del próximo juego para curarte: habla con el equipo.</div>`;
+  else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.num(yo.num)}</b>🧟 Estás infectado. ${yo.vence ? `Tienes hasta antes del <b>${WG.larga(yo.vence)}</b> para curarte` : 'Tienes hasta el próximo juego para curarte'}: habla con el equipo. Si no te curas, quedarás eliminado.</div>`;
   else estado = `<div class="wg-yo"><b>${WG.num(yo.num)}</b>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Estás dentro. Aguanta.'}</div>
     <button class="btn-salir-wg" data-wg="salir">Salirme del juego</button>`;
   caja.innerHTML = WG.cabecera(wg, estado) + WG.juegos(wg) + WG.rejilla(wg) + '<div class="wg-sep"></div>';

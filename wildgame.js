@@ -8,6 +8,8 @@ const WGE = { cfg: null, dias: [], jug: [], diaElim: null, editando: null, borra
   pendiente: false };  // hay que repintar cuando se deje de escribir
 
 async function cargarWild() {
+  // Los infectados cuyo plazo ya llegó (día del siguiente juego) pasan a eliminados
+  try { await E.sb.rpc('cj_wg_vencer'); } catch (e) { /* si falla, se reintenta en la próxima carga */ }
   const [c, d, j] = await Promise.all([
     E.sb.from('cj_wg_config').select('*').eq('id', 1).maybeSingle(),
     E.sb.from('cj_wg_dias').select('*').order('fecha').order('id'),
@@ -25,8 +27,9 @@ function datosWild() {
     jugadores: WGE.jug.filter(j => !j.salio_en).map(j => {
       const c = chaval(j.chaval_id) || { nombre: '¿?' }, d = dia(j.eliminado_dia);
       const di = dia(j.infectado_dia);
+      const sig = di && WGE.dias.filter(x => x.fecha > di.fecha).map(x => x.fecha).sort()[0];
       return { id: j.chaval_id, num: j.num, nombre: c.nombre, eliminado: !!j.eliminado_en, en: j.eliminado_en, juego: d && d.juego, fecha: d && d.fecha,
-        infectado: !!j.infectado_en && !j.eliminado_en, inf_en: j.infectado_en, inf_juego: di && di.juego, inf_fecha: di && di.fecha, inf_dia: j.infectado_dia,
+        infectado: !!j.infectado_en && !j.eliminado_en, inf_en: j.infectado_en, inf_juego: di && di.juego, inf_fecha: di && di.fecha, inf_dia: j.infectado_dia, vence: sig || null,
         curado: !!j.curado_en && !j.infectado_en && !j.eliminado_en, cura: j.cura_nota };
     })
   };
@@ -52,7 +55,7 @@ function pintarWild(forzar = false) {
   const botones = j => j.eliminado
     ? `<button class="btn btn-borde" data-wg-revivir="${j.id}">Revivir</button>`
     : j.infectado
-      ? `<div class="wg-btns"><button class="btn btn-verde" data-wg-curar="${j.id}">💉 Curar</button><button class="btn btn-peligro" data-wg-eliminar="${j.id}">💀 Eliminar</button></div>`
+      ? `<button class="btn btn-verde" data-wg-curar="${j.id}">💉 Curar</button>`
       : `<button class="btn btn-zombi" data-wg-infectar="${j.id}">🧟 Infectar</button>`;
   const infectados = d.jugadores.filter(j => j.infectado);
   const inscritos = new Set(WGE.jug.map(j => j.chaval_id));
@@ -65,11 +68,12 @@ function pintarWild(forzar = false) {
       <label>Al pulsar «Infectar», cae en el juego:
         <select id="wg-dia-elim">${WGE.dias.slice().reverse().map(x => `<option value="${x.id}" ${x.id === porDefecto ? 'selected' : ''}>${esc(x.juego)} · ${fechaCorta(x.fecha)}</option>`).join('') || '<option value="">Primero añade un juego</option>'}</select></label>
     </div>
-    ${infectados.length ? `<div class="tarjeta wg-aviso-inf">
+    ${infectados.length ? (() => {
+      const v = infectados.map(j => j.vence).filter(Boolean).sort()[0];
+      return `<div class="tarjeta wg-aviso-inf">
       <b>🧟 ${infectados.length} infectado${infectados.length > 1 ? 's' : ''} sin curar</b>
-      <p>Tienen hasta antes del próximo juego para curarse. Cura a quien lo consiga y, antes de empezar el siguiente juego, elimina al resto.</p>
-      <button class="btn btn-peligro" data-wg-eliminar-todos>💀 Eliminar a todos los infectados</button>
-    </div>` : ''}
+      <p>Pulsa <b>💉 Curar</b> en quien se recupere. ${v ? `Los que sigan infectados pasarán solos a <b>eliminados</b> el <b>${esc(WG.larga(v))}</b> (día del siguiente juego).` : 'Los que sigan infectados pasarán solos a <b>eliminados</b> cuando llegue el día del siguiente juego (todavía no lo has añadido).'}</p>
+    </div>`; })() : ''}
     ${WG.rejilla(d, botones)}
     <h2 class="seccion">Inscribir a un chaval</h2>
     <div class="tarjeta form wg-control">
@@ -119,19 +123,6 @@ function enlazarWild() {
       accionWild(() => E.sb.from('cj_wg_jugadores').update({ infectado_dia: dia, infectado_en: new Date().toISOString(), curado_en: null, cura_nota: null }).eq('chaval_id', d.wgInfectar).then(ok), '🧟 Infectado');
     } else if (d.wgCurar) {
       abrirCuraWild(Number(d.wgCurar));
-    } else if (d.wgEliminar) {
-      const j = WGE.jug.find(x => x.chaval_id === Number(d.wgEliminar));
-      const dia = (j && j.infectado_dia) || Number(($('#wg-dia-elim') || {}).value) || null;
-      vibrar(80);
-      accionWild(() => E.sb.from('cj_wg_jugadores').update({ eliminado_dia: dia, eliminado_en: new Date().toISOString() }).eq('chaval_id', d.wgEliminar).then(ok), '💀 Eliminado');
-    } else if ('wgEliminarTodos' in d) {
-      const inf = WGE.jug.filter(j => j.infectado_en && !j.eliminado_en && !j.salio_en);
-      if (!inf.length || !confirm(`¿Eliminar del todo a los ${inf.length} infectados sin curar?`)) return;
-      vibrar(120);
-      accionWild(async () => {
-        const ahora = new Date().toISOString();
-        for (const j of inf) ok(await E.sb.from('cj_wg_jugadores').update({ eliminado_dia: j.infectado_dia, eliminado_en: ahora }).eq('chaval_id', j.chaval_id));
-      }, `💀 ${inf.length} eliminado${inf.length > 1 ? 's' : ''}`);
     } else if (d.wgRevivir) {
       accionWild(() => E.sb.from('cj_wg_jugadores').update({ eliminado_dia: null, eliminado_en: null, infectado_dia: null, infectado_en: null }).eq('chaval_id', d.wgRevivir).then(ok), 'Vuelve a estar en juego');
     } else if (d.wgInscribir) {

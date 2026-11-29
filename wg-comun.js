@@ -5,8 +5,9 @@
    { hoy, inicio, intro, inscripciones,
      dias: [{ id, fecha, juego, normas, caidos }],           (ordenados por fecha)
      jugadores: [{ num, nombre, yo, eliminado, en, juego, fecha, id,
-                   infectado, inf_en, inf_juego, inf_fecha, curado, cura }] }
-   Estados: en juego → 🧟 infectado (cayó en un juego) → 💉 curado o 💀 eliminado.
+                   infectado, inf_en, inf_juego, inf_fecha, vence, curado, cura }] }
+   Estados: en juego → 🧟 infectado (cayó en un juego) → 💉 curado (lo decide el equipo)
+   o 💀 eliminado automáticamente al llegar el día del siguiente juego (vence).
    ========================================================= */
 const WG = (() => {
   const e = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -62,7 +63,7 @@ const WG = (() => {
     const clase = j.eliminado ? ' fuera' : j.infectado ? ' inf' : j.curado ? ' curado' : '';
     let pie = '';
     if (j.eliminado) pie = `<span class="cayo">💀 ${j.juego ? e(j.juego) + ' · ' + e(corta(j.fecha)) : 'Eliminado'}</span>`;
-    else if (j.infectado) pie = `<span class="info-inf">🧟 Infectado${j.inf_juego ? ' · ' + e(j.inf_juego) : ''}</span><span class="plazo">Cura antes del próximo juego</span>`;
+    else if (j.infectado) pie = `<span class="info-inf">🧟 Infectado${j.inf_juego ? ' · ' + e(j.inf_juego) : ''}</span><span class="plazo">${j.vence ? 'Se cura antes del ' + e(corta(j.vence)) : 'Se cura antes del próximo juego'}</span>`;
     else if (j.curado) pie = `<span class="info-cura">💉 Curado${j.cura ? ' · ' + e(j.cura) : ''}</span>`;
     return `<div class="wg-j${clase}${j.yo ? ' yo' : ''}${ganador === j ? ' gana' : ''}">
       ${j.eliminado ? SANGRE : j.infectado ? VENAS : ''}<span class="n mono">${num(j.num)}</span><span class="nm">${e(j.nombre)}${j.yo ? ' (tú)' : ''}</span>

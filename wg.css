@@ -80,7 +80,7 @@
 
 /* Aviso de infectados en el panel del equipo */
 .wg-aviso-inf{border:1.5px solid #8fb042;background:linear-gradient(135deg,rgba(90,115,48,.35),transparent 80%),var(--panel)}
-.wg-aviso-inf b{font-family:var(--display);font-weight:400;font-size:1.2rem;color:#c9e47a}
+.wg-aviso-inf > b{font-family:var(--display);font-weight:400;font-size:1.2rem;color:#c9e47a}
 .wg-aviso-inf p{margin:6px 0 10px;color:var(--muted);font-size:.92rem}
 .wg-aviso-inf .btn{width:100%}
 @media (prefers-reduced-motion:reduce){.wg-j.inf{animation:none}}

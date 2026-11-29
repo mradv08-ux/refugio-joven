@@ -192,3 +192,32 @@ create index if not exists cj_wg_jugadores_infectado_dia on public.cj_wg_jugador
 create index if not exists cj_wg_jugadores_eliminado_dia on public.cj_wg_jugadores (eliminado_dia);
 -- cj_wg_portal y cj_wg_salir se actualizaron con los campos infectado/curado
 -- (ver migración «wild_game_infectados» en Supabase).
+
+/* ---------- La infección caduca sola ----------
+   Si llega el día del siguiente juego y el infectado no se ha curado,
+   pasa a eliminado. Mi Refugio lo calcula al momento (cj_wg_portal) y la app
+   del equipo lo guarda al cargar (cj_wg_vencer). El equipo solo cura. */
+create or replace function public.cj_wg_vence(p_dia bigint)
+returns date language sql stable security definer set search_path = '' as $$
+  select min(d2.fecha) from public.cj_wg_dias d2
+  where d2.fecha > (select d.fecha from public.cj_wg_dias d where d.id = p_dia);
+$$;
+revoke all on function public.cj_wg_vence(bigint) from public, anon;
+grant execute on function public.cj_wg_vence(bigint) to authenticated;
+
+create or replace function public.cj_wg_vencer()
+returns int language plpgsql volatile security definer set search_path = '' as $$
+declare n int; hoy date := (now() at time zone 'Europe/Madrid')::date;
+begin
+  if not public.cj_es_equipo() then raise exception 'Sin permiso'; end if;
+  update public.cj_wg_jugadores j
+     set eliminado_en = (public.cj_wg_vence(j.infectado_dia)::timestamp at time zone 'Europe/Madrid'),
+         eliminado_dia = j.infectado_dia
+   where j.infectado_en is not null and j.eliminado_en is null and j.salio_en is null
+     and public.cj_wg_vence(j.infectado_dia) <= hoy;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.cj_wg_vencer() from public, anon;
+grant execute on function public.cj_wg_vencer() to authenticated;
+-- cj_wg_portal: ver migraciones «wild_game_portal_yo» y «wild_game_portal_sin_siguiente».
