@@ -179,3 +179,16 @@ begin
 end $$;
 revoke all on function public.cj_wg_apuntar(text) from public;
 grant execute on function public.cj_wg_apuntar(text) to anon, authenticated;
+
+/* ---------- Infectados ----------
+   Al caer en un juego, el jugador queda infectado. Tiene hasta antes del
+   próximo juego para curarse: el equipo decide quién y cómo (nota visible).
+   Si no se cura, el equipo lo elimina del todo. */
+alter table public.cj_wg_jugadores add column if not exists infectado_dia bigint references public.cj_wg_dias(id) on delete set null;
+alter table public.cj_wg_jugadores add column if not exists infectado_en timestamptz;
+alter table public.cj_wg_jugadores add column if not exists curado_en timestamptz;
+alter table public.cj_wg_jugadores add column if not exists cura_nota text check (length(cura_nota) <= 200);
+create index if not exists cj_wg_jugadores_infectado_dia on public.cj_wg_jugadores (infectado_dia);
+create index if not exists cj_wg_jugadores_eliminado_dia on public.cj_wg_jugadores (eliminado_dia);
+-- cj_wg_portal y cj_wg_salir se actualizaron con los campos infectado/curado
+-- (ver migración «wild_game_infectados» en Supabase).

@@ -157,6 +157,7 @@ function pintarWild() {
     ? `<p>${yo ? 'Te saliste del juego.' : 'Aún no estás inscrito.'}</p><button class="btn btn-grande btn-sangre" data-wg="apuntar">${yo ? 'Volver a inscribirme' : '💀 Inscribirme'}</button>`
     : '<p>Las inscripciones están cerradas.</p>';
   else if (yo.eliminado) estado = `<div class="wg-yo fuera"><b>${WG.num(yo.num)}</b>Has sido eliminado. ¡Gracias por jugar!</div>`;
+  else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.num(yo.num)}</b>🧟 Estás infectado. Tienes hasta antes del próximo juego para curarte: habla con el equipo.</div>`;
   else estado = `<div class="wg-yo"><b>${WG.num(yo.num)}</b>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Estás dentro. Aguanta.'}</div>
     <button class="btn-salir-wg" data-wg="salir">Salirme del juego</button>`;
   caja.innerHTML = WG.cabecera(wg, estado) + WG.juegos(wg) + WG.rejilla(wg) + '<div class="wg-sep"></div>';
@@ -174,7 +175,7 @@ $('#m-wild').addEventListener('click', async (ev) => {
       body: JSON.stringify({ p_codigo: codigo })
     }).then(x => x.json());
     if (r && r.ok) aviso(apuntar ? `¡Dentro! Eres el jugador ${WG.num(r.num)} 💀` : 'Te has salido del Wild Game');
-    else aviso({ cerrado: 'Las inscripciones están cerradas.', eliminado: 'Ya te han eliminado: no puedes salirte.', codigo: 'Tu código ya no vale. Pide uno nuevo en recepción.' }[r && r.motivo] || 'No se ha podido. Pregunta en recepción.', true);
+    else aviso({ cerrado: 'Las inscripciones están cerradas.', eliminado: 'Estás infectado o eliminado: ya no puedes salirte.', codigo: 'Tu código ya no vale. Pide uno nuevo en recepción.' }[r && r.motivo] || 'No se ha podido. Pregunta en recepción.', true);
   } catch (e) { aviso('No hay conexión. Revisa la cobertura y vuelve a intentarlo.', true); }
   await entrar(codigo, true);
 });

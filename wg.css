@@ -49,3 +49,39 @@
 .wg-check input{width:22px;height:22px;accent-color:var(--green)}
 .wg-inscritos{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .wg-inscritos .mono{color:var(--muted);margin-right:4px}
+
+/* ---------- Infectados, curados y eliminados ---------- */
+.wg-cifras{grid-template-columns:repeat(4,1fr)}
+.wg-cifras .zombi b{color:#a8d45a}
+.wg-leyenda{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.78rem;color:var(--muted);font-weight:700;margin:-2px 0 2px}
+.wg-yo.zombi{background:linear-gradient(135deg,#3f5222,#232d15);border:1px solid #7d9a3c;color:#d7ecaa}
+.btn-zombi{background:linear-gradient(180deg,#6e8c34,#4a6120);color:#eaf6cf;box-shadow:inset 0 -3px 0 #2c3a12}
+.wg-btns{display:grid;gap:4px;width:100%}
+
+/* Infectado: recuadro color zombi y venas negras */
+.wg-j.inf{background:radial-gradient(120% 90% at 50% 0,#5a7330 0,#34451c 55%,#1f2911 100%);border:1.5px solid #8fb042;
+  box-shadow:0 0 0 1px rgba(143,176,66,.25),0 0 18px rgba(143,176,66,.25);animation:wg-latido 2.6s ease-in-out infinite}
+.wg-j.inf .n{color:#d9f08f;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.8)}
+.wg-j.inf .nm{color:#c9e47a;font-weight:800;
+  text-shadow:0 0 1px #000,1px 0 0 #0b0f06,-1px 0 0 #0b0f06,0 1px 0 #0b0f06,0 -1px 0 #0b0f06,0 0 8px rgba(0,0,0,.9)}
+.wg-venas{position:absolute;inset:0;width:100%;height:100%;stroke:#0d1207;opacity:.75;pointer-events:none;z-index:0}
+.wg-j.inf .info-inf{font-size:.72rem;font-weight:800;color:#e3f5b0;line-height:1.2}
+.wg-j.inf .plazo{font-size:.66rem;color:#bcd68a;line-height:1.15}
+@keyframes wg-latido{50%{box-shadow:0 0 0 2px rgba(143,176,66,.45),0 0 26px rgba(143,176,66,.45)}}
+.wg-j>*:not(.wg-sangre):not(.wg-venas){position:relative;z-index:1}
+
+/* Curado */
+.wg-j.curado{border-color:#3fa7c9;background:linear-gradient(180deg,rgba(63,167,201,.16),transparent 70%),var(--panel)}
+.wg-j .info-cura{font-size:.7rem;font-weight:700;color:#8fd8f0;line-height:1.2}
+
+/* Eliminado: tachado con sangre (más marcado) */
+.wg-j.fuera{background:#1a0f0f;border-color:#5a1c1c}
+.wg-j.fuera .wg-sangre{opacity:.85;width:110px;height:56px}
+
+/* Aviso de infectados en el panel del equipo */
+.wg-aviso-inf{border:1.5px solid #8fb042;background:linear-gradient(135deg,rgba(90,115,48,.35),transparent 80%),var(--panel)}
+.wg-aviso-inf b{font-family:var(--display);font-weight:400;font-size:1.2rem;color:#c9e47a}
+.wg-aviso-inf p{margin:6px 0 10px;color:var(--muted);font-size:.92rem}
+.wg-aviso-inf .btn{width:100%}
+@media (prefers-reduced-motion:reduce){.wg-j.inf{animation:none}}
+.wg-j>.wg-venas{position:absolute;inset:0;z-index:0}
