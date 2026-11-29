@@ -115,3 +115,67 @@ begin
 end $$;
 revoke all on function public.cj_wg_salir(text) from public;
 grant execute on function public.cj_wg_salir(text) to anon, authenticated;
+
+/* ---------- Números siempre 1..N hasta el día de inicio ----------
+   Antes del inicio, cada vez que alguien entra o sale se reordenan según
+   el orden de inscripción. Quien se sale pierde su número (0); si vuelve,
+   va al final. Desde el día de inicio los números quedan fijos. */
+create or replace function public.cj_wg_antes_inicio()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce((select inicio is null or (now() at time zone 'Europe/Madrid')::date < inicio from public.cj_wg_config where id = 1), true);
+$$;
+revoke all on function public.cj_wg_antes_inicio() from public, anon;
+
+create or replace function public.cj_wg_reinscripcion()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if old.salio_en is not null and new.salio_en is null and public.cj_wg_antes_inicio() then
+    new.creado := now();
+  end if;
+  return new;
+end $$;
+revoke all on function public.cj_wg_reinscripcion() from public, anon, authenticated;
+
+create or replace function public.cj_wg_renumerar()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if pg_trigger_depth() > 1 or not public.cj_wg_antes_inicio() then return null; end if;
+  with o as (
+    select chaval_id, row_number() over (order by creado, chaval_id) as n
+    from public.cj_wg_jugadores where salio_en is null)
+  update public.cj_wg_jugadores j set num = o.n from o where j.chaval_id = o.chaval_id and j.num <> o.n;
+  update public.cj_wg_jugadores set num = 0 where salio_en is not null and num <> 0;
+  return null;
+end $$;
+revoke all on function public.cj_wg_renumerar() from public, anon, authenticated;
+
+drop trigger if exists cj_wg_reinscripcion on public.cj_wg_jugadores;
+create trigger cj_wg_reinscripcion before update of salio_en on public.cj_wg_jugadores
+  for each row execute function public.cj_wg_reinscripcion();
+drop trigger if exists cj_wg_renumerar on public.cj_wg_jugadores;
+create trigger cj_wg_renumerar after insert or delete or update of salio_en, creado on public.cj_wg_jugadores
+  for each statement execute function public.cj_wg_renumerar();
+
+create or replace function public.cj_wg_apuntar(p_codigo text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  cod text := upper(regexp_replace(coalesce(p_codigo, ''), '[^A-Za-z0-9]', '', 'g'));
+  yo public.cj_chavales; cfg public.cj_wg_config; n int;
+begin
+  select * into cfg from public.cj_wg_config where id = 1;
+  if not found or not cfg.activo then return jsonb_build_object('ok', false, 'motivo', 'inactivo'); end if;
+  if not cfg.inscripciones then return jsonb_build_object('ok', false, 'motivo', 'cerrado'); end if;
+  select * into yo from public.cj_chavales where codigo = cod;
+  if not found then return jsonb_build_object('ok', false, 'motivo', 'codigo'); end if;
+  perform pg_advisory_xact_lock(777001);
+  if exists (select 1 from public.cj_wg_jugadores where chaval_id = yo.id) then
+    update public.cj_wg_jugadores set salio_en = null where chaval_id = yo.id and salio_en is not null;
+  else
+    select coalesce(max(num), 0) + 1 into n from public.cj_wg_jugadores where salio_en is null;
+    insert into public.cj_wg_jugadores (chaval_id, num) values (yo.id, n);
+  end if;
+  select num into n from public.cj_wg_jugadores where chaval_id = yo.id;
+  return jsonb_build_object('ok', true, 'num', n);
+end $$;
+revoke all on function public.cj_wg_apuntar(text) from public;
+grant execute on function public.cj_wg_apuntar(text) to anon, authenticated;
