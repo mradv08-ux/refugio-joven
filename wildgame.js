@@ -86,9 +86,9 @@ function pintarWild(forzar = false) {
       <label>Nombre del juego<input id="wg-juego" required maxlength="80" placeholder="Ej.: Luz roja, luz verde" value="${esc(bz.juego)}"></label>
       <label>Explicación y normas<textarea id="wg-normas" rows="6" maxlength="3000" placeholder="Cómo se juega, qué está prohibido y cuándo se elimina a alguien">${esc(bz.normas)}</textarea></label>
       <div class="fila-botones">${ed ? '<button type="button" class="btn btn-borde" data-wg-cancelar>Cancelar</button>' : ''}<button class="btn btn-verde" type="submit">${ed ? 'Guardar' : 'Añadir juego'}</button></div>
-      <p class="resumen">Los chavales solo ven cada juego a partir de su día.</p>
+      <p class="resumen">Los chavales ven cada juego y sus instrucciones en cuanto lo añades, para que lleguen preparados.</p>
     </form>
-    <div class="lista">${WGE.dias.slice().reverse().map(x => `<div class="fila-turno"><div style="flex:1"><b>${esc(x.juego)}</b><div class="resumen">${fechaCorta(x.fecha)}${x.fecha > hoy ? ' · aún oculto' : ''} · ${WGE.jug.filter(j => j.infectado_dia === x.id && !j.salio_en).length} infectados · ${d.dias.find(y => y.id === x.id).caidos} eliminados</div></div>
+    <div class="lista">${WGE.dias.slice().reverse().map(x => `<div class="fila-turno"><div style="flex:1"><b>${esc(x.juego)}</b><div class="resumen">${fechaCorta(x.fecha)}${x.fecha > hoy ? ' · próximamente (ya visible)' : ''} · ${WGE.jug.filter(j => j.infectado_dia === x.id && !j.salio_en).length} infectados · ${d.dias.find(y => y.id === x.id).caidos} eliminados</div></div>
       <button class="btn btn-borde btn-peq" data-wg-editar="${x.id}">Editar</button><button class="btn btn-peligro btn-peq" data-wg-borrar="${x.id}">${WGE.borrar === x.id ? '¿Seguro?' : 'Quitar'}</button></div>`).join('')}</div>
     <h2 class="seccion">Inscritos <span class="mono">(${WGE.jug.length})</span></h2>
     <div class="tarjeta"><ol class="wg-inscritos">${WGE.jug.map(j => `<li><span class="mono">${j.salio_en ? '—' : WG.num(j.num)}</span> ${esc((chaval(j.chaval_id) || {}).nombre || '¿?')}${j.salio_en ? ' <small class="resumen">· se salió</small>' : j.eliminado_en ? ' <small class="resumen">· 💀 eliminado</small>' : j.infectado_en ? ' <small class="resumen">· 🧟 infectado</small>' : j.curado_en ? ' <small class="resumen">· 💉 curado</small>' : ''}</li>`).join('') || '<li class="resumen">Nadie todavía.</li>'}</ol></div>`;
@@ -165,7 +165,7 @@ function enlazarWild() {
       const r = id ? await E.sb.from('cj_wg_dias').update(datos).eq('id', id) : await E.sb.from('cj_wg_dias').insert(datos);
       if (r.error) throw r.error;
       WGE.editando = null; WGE.borrador = null;
-    }, id ? 'Juego guardado' : (datos.fecha > hoyISO() ? 'Juego añadido · lo verán ese día' : 'Juego añadido'));
+    }, id ? 'Juego guardado' : 'Juego añadido · ya lo pueden leer');
   });
 }
 

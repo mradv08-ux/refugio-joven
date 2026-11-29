@@ -85,3 +85,8 @@
 .wg-aviso-inf .btn{width:100%}
 @media (prefers-reduced-motion:reduce){.wg-j.inf{animation:none}}
 .wg-j>.wg-venas{position:absolute;inset:0;z-index:0}
+/* Cómo funciona y próximo juego */
+.wg-como summary{cursor:pointer;font-weight:800;list-style:none;min-height:32px;display:flex;align-items:center}
+.wg-como summary::-webkit-details-marker{display:none}
+.wg-como ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;line-height:1.45}
+.wg-etq{display:inline-block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#ffd9d2;background:#b3171b;border-radius:999px;padding:3px 10px;margin-bottom:6px}

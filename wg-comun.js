@@ -47,13 +47,39 @@ const WG = (() => {
       ${estado ? `<div class="wg-estado">${estado}</div>` : ''}
     </div>`;
   }
-  // Juego del día (o el último) y los anteriores. Con «todos», también los futuros.
-  function juegos(d, todos = false) {
-    const pasados = d.dias.filter(x => x.fecha <= d.hoy), act = pasados[pasados.length - 1], ini = inicio(d);
-    let h = `<h2 class="seccion">${!act ? 'Los juegos' : act.fecha === d.hoy ? 'Juego de hoy' : 'Último juego'}</h2>`;
-    h += act ? `<div class="tarjeta wg-juego"><div class="wg-fecha">${e(larga(act.fecha))}</div><div class="wg-nombre-juego">${e(act.juego)}</div><div class="wg-normas">${e(act.normas) || '<span class="resumen">Sin normas escritas.</span>'}</div></div>`
-      : `<div class="tarjeta"><p class="resumen">${ini ? e(ini.txt) + '. El primer juego se anunciará ese día. ¡Atento!' : 'El primer juego se anunciará pronto. ¡Atento!'}</p></div>`;
-    if (pasados.length > 1) h += `<h2 class="seccion">Juegos anteriores</h2><div class="lista">${pasados.slice(0, -1).reverse().map(x =>
+  // Normas generales del Wild Game (siempre visibles)
+  function comoFunciona(abierto = false) {
+    return `<details class="tarjeta wg-como"${abierto ? ' open' : ''}><summary>📜 Cómo funciona el Wild Game</summary>
+      <ol>
+        <li><b>Cada día de juego hay una prueba distinta.</b> Lee abajo sus instrucciones para llegar preparado.</li>
+        <li><b>Si pierdes, no quedas eliminado al momento:</b> te conviertes en <b>🧟 infectado</b>.</li>
+        <li><b>Tienes hasta el siguiente juego para curarte 💉.</b> El equipo te dirá qué puedes hacer y decide quién se cura.</li>
+        <li><b>Si llega el día del siguiente juego y sigues infectado, quedas 💀 eliminado.</b></li>
+        <li><b>Gana el último superviviente.</b> 🏆</li>
+      </ol>
+    </details>`;
+  }
+  const tarjetaJuego = (x, etiqueta) => `<div class="tarjeta wg-juego">${etiqueta ? `<div class="wg-etq">${e(etiqueta)}</div>` : ''}
+    <div class="wg-fecha">${e(larga(x.fecha))}</div><div class="wg-nombre-juego">${e(x.juego)}</div>
+    <div class="wg-normas">${e(x.normas) || '<span class="resumen">Las instrucciones se publicarán pronto.</span>'}</div></div>`;
+  // Normas generales, juego de hoy (o el próximo), próximos juegos y anteriores. Todo visible desde que se añade.
+  function juegos(d) {
+    const ini = inicio(d);
+    const pasados = d.dias.filter(x => x.fecha < d.hoy);
+    const deHoy = d.dias.filter(x => x.fecha === d.hoy);
+    const futuros = d.dias.filter(x => x.fecha > d.hoy);
+    let h = comoFunciona(!pasados.length && !deHoy.length);
+    if (deHoy.length) {
+      h += `<h2 class="seccion">Juego de hoy</h2>${deHoy.map(x => tarjetaJuego(x)).join('')}`;
+    } else if (futuros.length) {
+      h += `<h2 class="seccion">Próximo juego</h2>${tarjetaJuego(futuros[0], '📖 Léelo con tiempo')}`;
+    } else if (!pasados.length) {
+      h += `<div class="tarjeta"><p class="resumen">${ini ? e(ini.txt) + '. Pronto publicaremos el primer juego. ¡Atento!' : 'Pronto publicaremos el primer juego. ¡Atento!'}</p></div>`;
+    }
+    const resto = deHoy.length ? futuros : futuros.slice(1);
+    if (resto.length) h += `<h2 class="seccion">Próximos juegos</h2><div class="lista">${resto.map(x =>
+      `<details class="tarjeta wg-ant"><summary><span>${e(x.juego)}</span><small>${e(corta(x.fecha))}</small></summary><div class="wg-normas">${e(x.normas) || '<span class="resumen">Instrucciones pronto.</span>'}</div></details>`).join('')}</div>`;
+    if (pasados.length) h += `<h2 class="seccion">Juegos anteriores</h2><div class="lista">${pasados.slice().reverse().map(x =>
       `<details class="tarjeta wg-ant"><summary><span>${e(x.juego)}</span><small>${e(corta(x.fecha))} · ${x.caidos} eliminado${x.caidos === 1 ? '' : 's'}</small></summary><div class="wg-normas">${e(x.normas)}</div></details>`).join('')}</div>`;
     return h;
   }
