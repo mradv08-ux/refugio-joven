@@ -198,3 +198,17 @@ grant select, insert, update, delete on public.cj_espera to authenticated;
 drop policy if exists cj_espera_equipo on public.cj_espera;
 create policy cj_espera_equipo on public.cj_espera for all to authenticated
   using ((select public.cj_es_equipo())) with check ((select public.cj_es_equipo()));
+
+/* ---------- Acceso temporal ----------
+   «hasta» (incluido): pasada esa fecha la cuenta deja de ver nada. Sin fecha = permanente. */
+alter table public.cj_equipo add column if not exists hasta date;
+create or replace function public.cj_es_equipo()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.cj_equipo e
+    join auth.users u on lower(u.email) = lower(e.email)
+    where u.id = auth.uid() and u.email_confirmed_at is not null
+      and (e.hasta is null or e.hasta >= (now() at time zone 'Europe/Madrid')::date)
+  );
+$$;
+-- Para dar otro día:  update public.cj_equipo set hasta = 'AAAA-MM-DD' where nombre = 'Hermana';
