@@ -3,7 +3,7 @@
    Wild Game · panel del equipo (refugio-joven)
    Inscritos, juegos de cada día y eliminaciones.
    ========================================================= */
-const WGE = { cfg: null, dias: [], jug: [], diaElim: null, editando: null, borrar: null,
+const WGE = { cfg: null, dias: [], jug: [], vistos: new Set(), diaElim: null, editando: null, borrar: null,
   borrador: null,      // lo que se está escribiendo en el formulario del juego (no se pierde al actualizar)
   pendiente: false };  // hay que repintar cuando se deje de escribir
 
@@ -17,12 +17,19 @@ async function cargarWild() {
   ]);
   for (const r of [c, d, j]) if (r.error) throw r.error;
   WGE.cfg = c.data; WGE.dias = d.data; WGE.jug = j.data;
+  // Quién ha leído el aviso actual
+  WGE.vistos = new Set();
+  if (WGE.cfg && WGE.cfg.aviso) {
+    const v = await E.sb.from('cj_wg_avisos_vistos').select('chaval_id').eq('aviso_id', WGE.cfg.aviso_id);
+    if (!v.error) WGE.vistos = new Set(v.data.map(x => x.chaval_id));
+  }
 }
 
 function datosWild() {
   const dia = id => WGE.dias.find(x => x.id === id);
   return {
     hoy: hoyISO(), inicio: WGE.cfg.inicio, intro: WGE.cfg.intro, inscripciones: WGE.cfg.inscripciones,
+    aviso: WGE.cfg.aviso ? { id: WGE.cfg.aviso_id, texto: WGE.cfg.aviso } : null,
     dias: WGE.dias.map(x => ({ ...x, caidos: WGE.jug.filter(j => j.eliminado_dia === x.id && !j.salio_en).length })),
     jugadores: WGE.jug.filter(j => !j.salio_en).map(j => {
       const c = chaval(j.chaval_id) || { nombre: '¿?' }, d = dia(j.eliminado_dia);
@@ -74,6 +81,7 @@ function pintarWild(forzar = false) {
       <b>🧟 ${infectados.length} infectado${infectados.length > 1 ? 's' : ''} sin curar</b>
       <p>Pulsa <b>💉 Curar</b> en quien se recupere. ${v ? `Los que sigan infectados pasarán solos a <b>eliminados</b> el <b>${esc(WG.larga(v))}</b> (día del siguiente juego).` : 'Los que sigan infectados pasarán solos a <b>eliminados</b> cuando llegue el día del siguiente juego (todavía no lo has añadido).'}</p>
     </div>`; })() : ''}
+    ${htmlAvisoWild()}
     ${WG.rejilla(d, botones)}
     <h2 class="seccion">Inscribir a un chaval</h2>
     <div class="tarjeta form wg-control">
@@ -91,7 +99,7 @@ function pintarWild(forzar = false) {
     <div class="lista">${WGE.dias.slice().reverse().map(x => `<div class="fila-turno"><div style="flex:1"><b>${esc(x.juego)}</b><div class="resumen">${fechaCorta(x.fecha)}${x.fecha > hoy ? ' · próximamente (ya visible)' : ''} · ${WGE.jug.filter(j => j.infectado_dia === x.id && !j.salio_en).length} infectados · ${d.dias.find(y => y.id === x.id).caidos} eliminados</div></div>
       <button class="btn btn-borde btn-peq" data-wg-editar="${x.id}">Editar</button><button class="btn btn-peligro btn-peq" data-wg-borrar="${x.id}">${WGE.borrar === x.id ? '¿Seguro?' : 'Quitar'}</button></div>`).join('')}</div>
     <h2 class="seccion">Inscritos <span class="mono">(${WGE.jug.length})</span></h2>
-    <div class="tarjeta"><ol class="wg-inscritos">${WGE.jug.map(j => `<li><span class="mono">${j.salio_en ? '—' : WG.num(j.num)}</span> ${esc((chaval(j.chaval_id) || {}).nombre || '¿?')}${j.salio_en ? ' <small class="resumen">· se salió</small>' : j.eliminado_en ? ' <small class="resumen">· 💀 eliminado</small>' : j.infectado_en ? ' <small class="resumen">· 🧟 infectado</small>' : j.curado_en ? ' <small class="resumen">· 💉 curado</small>' : ''}</li>`).join('') || '<li class="resumen">Nadie todavía.</li>'}</ol></div>`;
+    <div class="tarjeta"><ol class="wg-inscritos">${WGE.jug.map(j => `<li><span class="mono">${j.salio_en ? '—' : 'nº ' + j.num}</span> ${esc((chaval(j.chaval_id) || {}).nombre || '¿?')}${j.salio_en ? ' <small class="resumen">· se salió</small>' : j.eliminado_en ? ' <small class="resumen">· 💀 eliminado</small>' : j.infectado_en ? ' <small class="resumen">· 🧟 infectado</small>' : j.curado_en ? ' <small class="resumen">· 💉 curado</small>' : ''}</li>`).join('') || '<li class="resumen">Nadie todavía.</li>'}</ol></div>`;
   pintarBusquedaWild();
 }
 
@@ -116,6 +124,17 @@ function enlazarWild() {
     const b = ev.target.closest('button'); if (!b) return;
     const d = b.dataset;
     const ok = r => { if (r.error) throw r.error; };
+    if ('wgAvisoPublicar' in d) {
+      const t = ($('#wg-aviso-txt').value || '').trim();
+      if (t.length < 3) return aviso('Escribe el aviso.', true);
+      if (!confirm('¿Publicar este aviso? Les saltará a todos los jugadores al abrir Mi Refugio.')) return;
+      WGE.borradorAviso = null;
+      return accionWild(() => E.sb.from('cj_wg_config').update({ aviso: t, aviso_id: (WGE.cfg.aviso_id || 0) + 1 }).eq('id', 1).then(ok), '📣 Aviso publicado');
+    }
+    if ('wgAvisoQuitar' in d) {
+      if (!confirm('¿Quitar el aviso? Dejará de salirles.')) return;
+      return accionWild(() => E.sb.from('cj_wg_config').update({ aviso: null }).eq('id', 1).then(ok), 'Aviso quitado');
+    }
     if (d.wgInfectar) {
       const dia = Number(($('#wg-dia-elim') || {}).value);
       if (!dia) return aviso('Primero añade el juego del día.', true);
@@ -143,6 +162,7 @@ function enlazarWild() {
   });
   v.addEventListener('input', ev => {
     if (ev.target.id === 'wg-buscar') pintarBusquedaWild();
+    if (ev.target.id === 'wg-aviso-txt') WGE.borradorAviso = ev.target.value;
     if (['wg-fecha', 'wg-juego', 'wg-normas'].includes(ev.target.id)) {
       WGE.borrador = { fecha: $('#wg-fecha').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value };
     }
@@ -191,3 +211,48 @@ function abrirCuraWild(id) {
       .eq('chaval_id', id).then(r => { if (r.error) throw r.error; }), `💉 ${nombre} se ha curado`);
   });
 }
+
+
+/* ---------- Aviso a los jugadores (con confirmación de lectura) ---------- */
+function pendientesAvisoWild() {
+  if (!WGE.cfg || !WGE.cfg.aviso) return [];
+  return WGE.jug.filter(j => !j.salio_en && !WGE.vistos.has(j.chaval_id)).sort((a, b) => a.num - b.num);
+}
+
+function htmlAvisoWild() {
+  const activos = WGE.jug.filter(j => !j.salio_en).length;
+  const pend = pendientesAvisoWild();
+  const texto = WGE.borradorAviso != null ? WGE.borradorAviso : (WGE.cfg.aviso || '');
+  return `<h2 class="seccion">📣 Aviso a los jugadores</h2>
+    <div class="tarjeta form wg-control">
+      ${WGE.cfg.aviso ? `<div class="wg-aviso-estado ${pend.length ? '' : 'todos'}">
+          <b class="mono">${activos - pend.length} / ${activos}</b> lo han leído
+          ${pend.length ? `<details><summary>Faltan ${pend.length}: díselo en persona</summary>
+            <ol class="wg-inscritos">${pend.map(j => `<li><span class="mono">nº ${j.num}</span> ${esc((chaval(j.chaval_id) || {}).nombre || '¿?')}</li>`).join('')}</ol></details>` : ' · ✅ ¡Todos!'}
+        </div>` : '<p class="resumen">Ahora no hay ningún aviso publicado.</p>'}
+      <label>Texto del aviso<textarea id="wg-aviso-txt" rows="4" maxlength="600" placeholder="Ej.: Mañana a las 19:00 empieza el primer juego">${esc(texto)}</textarea></label>
+      <p class="resumen">Al publicarlo, a cada jugador le salta a pantalla completa en Mi Refugio hasta que pulsa «¡Entendido!». Si cambias el texto y lo publicas, les vuelve a saltar a todos.</p>
+      <div class="fila-botones">
+        ${WGE.cfg.aviso ? '<button type="button" class="btn btn-borde" data-wg-aviso-quitar>Quitar aviso</button>' : ''}
+        <button type="button" class="btn btn-verde" data-wg-aviso-publicar>${WGE.cfg.aviso ? 'Publicar de nuevo' : 'Publicar aviso'}</button>
+      </div>
+    </div>`;
+}
+
+// En la puerta: si entra un jugador que aún no ha leído el aviso, se avisa al equipo
+// (app.js se carga después, así que se engancha cuando ya está todo cargado)
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof registrarEntrada !== 'function') return;
+  const original = registrarEntrada;
+  registrarEntrada = async function (id) {
+    await original(id);
+    try {
+      if (!WGE.cfg || !WGE.cfg.activo || !WGE.cfg.aviso) return;
+      const j = WGE.jug.find(x => x.chaval_id === id && !x.salio_en);
+      if (j && !WGE.vistos.has(id)) {
+        const n = (chaval(id) || {}).nombre || '';
+        setTimeout(() => aviso(`📣 ${n} (Superviviente nº ${j.num}) no ha leído el aviso del Wild Game. Cuéntaselo.`), 1800);
+      }
+    } catch (e) { /* nada */ }
+  };
+});

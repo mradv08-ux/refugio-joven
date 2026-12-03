@@ -12,6 +12,7 @@
 const WG = (() => {
   const e = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = n => '#' + String(n).padStart(3, '0');
+  const sup = n => 'Superviviente nº ' + n;
   const f12 = iso => new Date(iso + 'T12:00');
   const larga = iso => f12(iso).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   const corta = iso => f12(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
@@ -41,9 +42,10 @@ const WG = (() => {
     return `<div class="wg-hero">
       <div class="wg-logo">Wild Game</div>
       <div class="wg-intro">${e(d.intro)}</div>
+      ${d.aviso && d.aviso.texto ? `<div class="wg-aviso">📣 ${e(d.aviso.texto)}</div>` : ''}
       ${ini ? `<div class="wg-inicio"><b>${e(ini.txt)}</b><span>${ini.falta}</span></div>` : ''}
       <div class="wg-cifras"><div><b class="mono">${d.jugadores.length}</b><span>inscritos</span></div><div><b class="mono">${vivos.length}</b><span>sanos</span></div><div class="zombi"><b class="mono">${infectados.length}</b><span>infectados</span></div><div class="rojo"><b class="mono">${caidos.length}</b><span>eliminados</span></div></div>
-      ${ganador ? `<div class="wg-ganador">🏆 ${num(ganador.num)} ${e(ganador.nombre)} es el último superviviente</div>` : ''}
+      ${ganador ? `<div class="wg-ganador">🏆 ${e(sup(ganador.num))} · ${e(ganador.nombre)} es el último superviviente</div>` : ''}
       ${estado ? `<div class="wg-estado">${estado}</div>` : ''}
     </div>`;
   }
@@ -92,7 +94,7 @@ const WG = (() => {
     else if (j.infectado) pie = `<span class="info-inf">🧟 Infectado${j.inf_juego ? ' · ' + e(j.inf_juego) : ''}</span><span class="plazo">${j.vence ? 'Se cura antes del ' + e(corta(j.vence)) : 'Se cura antes del próximo juego'}</span>`;
     else if (j.curado) pie = `<span class="info-cura">💉 Curado${j.cura ? ' · ' + e(j.cura) : ''}</span>`;
     return `<div class="wg-j${clase}${j.yo ? ' yo' : ''}${ganador === j ? ' gana' : ''}">
-      ${j.eliminado ? SANGRE : j.infectado ? VENAS : ''}<span class="n mono">${num(j.num)}</span><span class="nm">${e(j.nombre)}${j.yo ? ' (tú)' : ''}</span>
+      ${j.eliminado ? SANGRE : j.infectado ? VENAS : ''}<span class="sup">Superviviente</span><span class="n mono">nº ${j.num}</span><span class="nm">${e(j.nombre)}${j.yo ? ' (tú)' : ''}</span>
       ${pie}${botones(j)}</div>`;
   }
   // Rejilla de jugadores: primero infectados (para verlos bien), luego sanos y al final eliminados.
@@ -106,5 +108,5 @@ const WG = (() => {
       <div class="wg-rejilla">${orden.map(j => tarjeta(j, ganador, botones)).join('')
         || '<p class="resumen">Todavía no se ha inscrito nadie.</p>'}</div>`;
   }
-  return { num, larga, corta, cuentas, cabecera, juegos, rejilla, esc: e };
+  return { num, sup, larga, corta, cuentas, cabecera, juegos, rejilla, esc: e };
 })();

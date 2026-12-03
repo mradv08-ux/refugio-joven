@@ -90,3 +90,19 @@
 .wg-como summary::-webkit-details-marker{display:none}
 .wg-como ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;line-height:1.45}
 .wg-etq{display:inline-block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#ffd9d2;background:#b3171b;border-radius:999px;padding:3px 10px;margin-bottom:6px}
+/* Aviso y Superviviente nº */
+.wg-j .sup{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);line-height:1}
+.wg-j.inf .sup{color:#bcd68a}
+.wg-j.fuera .sup{color:#8f7b7b}
+.wg-aviso{margin:0 auto 12px;max-width:340px;background:rgba(0,0,0,.35);border:1px dashed #ff8a7a;border-radius:12px;padding:10px 12px;color:#fff;font-weight:700;line-height:1.4}
+.wg-yo b{font-family:var(--display);font-weight:400;color:var(--flame-hi);display:block;margin:0 0 2px;font-size:1.15rem}
+.wg-anuncio{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px 16px;
+  background:radial-gradient(110% 80% at 50% 10%,#6d0f0f 0,#2a0c0c 55%,#0b0f0c 100%)}
+.wg-anuncio-caja{max-width:420px;width:100%;text-align:center;color:#fff;display:grid;gap:16px;justify-items:center}
+.wg-anuncio .wg-logo{font-size:3rem}
+.wg-anuncio-num{font-family:var(--display);font-size:1.6rem;color:var(--flame-hi);background:rgba(0,0,0,.35);border:1px solid #b3171b;border-radius:999px;padding:6px 18px}
+.wg-anuncio-txt{font-size:1.2rem;line-height:1.5;margin:0;white-space:pre-wrap}
+.wg-aviso-estado{background:var(--panel-2);border:1px solid var(--flame);border-radius:10px;padding:10px 12px}
+.wg-aviso-estado.todos{border-color:var(--green)}
+.wg-aviso-estado summary{cursor:pointer;color:var(--flame-hi);font-weight:700;margin-top:6px}
+.wg-aviso-estado ol{margin-top:8px}

@@ -225,3 +225,8 @@ grant execute on function public.cj_wg_vencer() to authenticated;
 -- los chavales lean las instrucciones con tiempo (migración «wild_game_juegos_visibles»).
 -- 03/12: con las inscripciones cerradas nadie puede salirse (cj_wg_salir → 'lista_cerrada'),
 -- migración «wild_game_lista_cerrada».
+
+/* ---------- Aviso a todos los jugadores (con confirmación de lectura) ----------
+   cj_wg_config.aviso / aviso_id; cj_wg_avisos_vistos (chaval_id, aviso_id);
+   cj_wg_aviso_visto(codigo, aviso) lo marca el chaval al pulsar «¡Entendido!».
+   cj_wg_portal devuelve 'aviso': {id, texto, visto}. Migración «wild_game_avisos». */
