@@ -223,3 +223,5 @@ grant execute on function public.cj_wg_vencer() to authenticated;
 -- cj_wg_portal: ver migraciones «wild_game_portal_yo» y «wild_game_portal_sin_siguiente».
 -- Desde el 29/11: cj_wg_portal devuelve todos los juegos (también los futuros) para que
 -- los chavales lean las instrucciones con tiempo (migración «wild_game_juegos_visibles»).
+-- 03/12: con las inscripciones cerradas nadie puede salirse (cj_wg_salir → 'lista_cerrada'),
+-- migración «wild_game_lista_cerrada».

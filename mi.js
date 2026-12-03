@@ -159,7 +159,7 @@ function pintarWild() {
   else if (yo.eliminado) estado = `<div class="wg-yo fuera"><b>${WG.num(yo.num)}</b>Has sido eliminado. ¡Gracias por jugar!</div>`;
   else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.num(yo.num)}</b>🧟 Estás infectado. ${yo.vence ? `Tienes hasta antes del <b>${WG.larga(yo.vence)}</b> para curarte` : 'Tienes hasta el próximo juego para curarte'}: habla con el equipo. Si no te curas, quedarás eliminado.</div>`;
   else estado = `<div class="wg-yo"><b>${WG.num(yo.num)}</b>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Estás dentro. Aguanta.'}</div>
-    <button class="btn-salir-wg" data-wg="salir">Salirme del juego</button>`;
+    ${wg.inscripciones ? '<button class="btn-salir-wg" data-wg="salir">Salirme del juego</button>' : '<p>🔒 Lista cerrada: ya eres jugador del Wild Game.</p>'}`;
   caja.innerHTML = WG.cabecera(wg, estado) + WG.juegos(wg) + WG.rejilla(wg) + '<div class="wg-sep"></div>';
 }
 $('#m-wild').addEventListener('click', async (ev) => {
@@ -175,7 +175,7 @@ $('#m-wild').addEventListener('click', async (ev) => {
       body: JSON.stringify({ p_codigo: codigo })
     }).then(x => x.json());
     if (r && r.ok) aviso(apuntar ? `¡Dentro! Eres el jugador ${WG.num(r.num)} 💀` : 'Te has salido del Wild Game');
-    else aviso({ cerrado: 'Las inscripciones están cerradas.', eliminado: 'Estás infectado o eliminado: ya no puedes salirte.', codigo: 'Tu código ya no vale. Pide uno nuevo en recepción.' }[r && r.motivo] || 'No se ha podido. Pregunta en recepción.', true);
+    else aviso({ cerrado: 'Las inscripciones están cerradas.', lista_cerrada: 'La lista está cerrada: ya no puedes salirte.', eliminado: 'Estás infectado o eliminado: ya no puedes salirte.', codigo: 'Tu código ya no vale. Pide uno nuevo en recepción.' }[r && r.motivo] || 'No se ha podido. Pregunta en recepción.', true);
   } catch (e) { aviso('No hay conexión. Revisa la cobertura y vuelve a intentarlo.', true); }
   await entrar(codigo, true);
 });
