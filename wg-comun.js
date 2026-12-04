@@ -68,7 +68,9 @@ const WG = (() => {
       <div class="wg-logo">Wild Game</div>
       <div class="wg-intro">${e(d.intro)}</div>
       ${d.aviso && d.aviso.texto ? `<div class="wg-aviso">📣 ${e(d.aviso.texto)}</div>` : ''}
-      ${ini ? `<div class="wg-inicio"><b>${e(ini.txt)}</b><span>${ini.falta}</span></div>` : ''}
+      ${ini && d.inicio !== d.hoy ? `<div class="wg-inicio"><b>${e(ini.txt)}</b><span>${ini.falta}</span></div>` : ''}
+      ${(() => { const x = d.dias.find(y => y.fecha === d.hoy && y.empieza && !y.cerrado) || d.dias.find(y => y.fecha > d.hoy && y.empieza);
+        return x ? `<div class="wg-cuenta-cab"><small>${e(x.juego)}</small>${cuenta(x)}</div>` : ''; })()}
       <div class="wg-cifras"><div><b class="mono">${d.jugadores.length}</b><span>jugadores</span></div><div class="sano"><b class="mono">${vivos.length}</b><span>sanos</span></div><div class="zombi"><b class="mono">${infectados.length}</b><span>infectados</span></div><div class="rojo"><b class="mono">${caidos.length}</b><span>muertos</span></div></div>
       ${ganador ? `<div class="wg-ganador">🏆 ${e(sup(ganador.num))} · ${e(ganador.nombre)} es el último superviviente</div>` : ''}
       ${estado ? `<div class="wg-estado">${estado}</div>` : ''}
@@ -87,8 +89,22 @@ const WG = (() => {
       </ol>
     </details>`;
   }
+  // Cuenta atrás: un <span data-hasta> que se actualiza solo cada segundo
+  const cuenta = x => x.empieza && !x.cerrado ? `<span class="wg-cuenta" data-hasta="${e(x.empieza)}">${e(restante(x.empieza))}</span>` : '';
+  function restante(iso) {
+    const s = Math.floor((new Date(iso) - Date.now()) / 1000);
+    if (s <= 0) return '🔥 ¡Ya ha empezado!';
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+    const dd = n => String(n).padStart(2, '0');
+    return '⏳ Empieza en ' + (d ? `${d} d ${h} h` : `${h ? h + ':' + dd(m) : m}:${dd(ss)}`) + (d || h ? '' : ' min');
+  }
+  if (!window.__wgCuenta) {
+    window.__wgCuenta = setInterval(() => {
+      document.querySelectorAll('[data-hasta]').forEach(el => { el.textContent = restante(el.dataset.hasta); });
+    }, 1000);
+  }
   const tarjetaJuego = (x, etiqueta) => `<div class="tarjeta wg-juego">${etiqueta ? `<div class="wg-etq">${e(etiqueta)}</div>` : ''}
-    <div class="wg-fecha">${e(larga(x.fecha))}</div><div class="wg-nombre-juego">${e(x.juego)}</div>
+    <div class="wg-fecha">${e(larga(x.fecha))}${x.hora ? ' · ' + e(x.hora) + ' h' : ''}</div><div class="wg-nombre-juego">${e(x.juego)}</div>${cuenta(x)}
     <div class="wg-normas">${e(x.normas) || '<span class="resumen">Las instrucciones se publicarán pronto.</span>'}</div></div>`;
   // Normas (plegadas), el juego de hoy y el próximo
   function juegos(d) {

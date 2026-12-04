@@ -156,3 +156,8 @@
 .wg-terminar.hecho{border-color:var(--line);background:var(--panel)}
 .wg-hist-f.pasa,.wg-hist-f.nota{display:block}
 .wg-j.fuera .wg-sangre{opacity:.6}
+/* Cuenta atrás */
+.wg-cuenta{display:inline-block;margin:6px 0 2px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.85rem;font-weight:700;
+  color:#ffd9d2;background:rgba(179,23,27,.35);border:1px solid #b3171b;border-radius:999px;padding:3px 10px}
+.wg-cuenta-cab{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 10px}
+.wg-cuenta-cab small{color:#ffbdb3;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}

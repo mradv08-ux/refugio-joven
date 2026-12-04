@@ -31,7 +31,8 @@ function datosWild() {
   return {
     hoy: hoyISO(), inicio: WGE.cfg.inicio, intro: WGE.cfg.intro, inscripciones: WGE.cfg.inscripciones,
     aviso: WGE.cfg.aviso ? { id: WGE.cfg.aviso_id, texto: WGE.cfg.aviso } : null,
-    dias: WGE.dias.map(x => ({ ...x, cerrado: !!x.cerrado_en, caidos: WGE.jug.filter(j => j.eliminado_dia === x.id && !j.salio_en).length })),
+    dias: WGE.dias.map(x => ({ ...x, cerrado: !!x.cerrado_en, hora: x.hora ? x.hora.slice(0, 5) : null,
+      empieza: x.hora ? new Date(`${x.fecha}T${x.hora.slice(0, 5)}`).toISOString() : null, caidos: WGE.jug.filter(j => j.eliminado_dia === x.id && !j.salio_en).length })),
     eventos: (WGE.eventos || []).map(v => ({ num: (WGE.jug.find(j => j.chaval_id === v.chaval_id) || {}).num, tipo: v.tipo, dia: v.dia_id, nota: v.nota })).filter(v => v.num),
     jugadores: WGE.jug.filter(j => !j.salio_en).map(j => {
       const c = chaval(j.chaval_id) || { nombre: '¿?' }, d = dia(j.eliminado_dia);
@@ -60,7 +61,7 @@ function pintarWild(forzar = false) {
   const pasados = WGE.dias.filter(x => x.fecha <= hoy);
   const porDefecto = WGE.diaElim && WGE.dias.some(x => x.id === WGE.diaElim) ? WGE.diaElim : (pasados.length ? pasados[pasados.length - 1].id : (WGE.dias[0] || {}).id);
   const ed = WGE.editando && WGE.dias.find(x => x.id === WGE.editando);
-  const bz = WGE.borrador || { fecha: ed ? ed.fecha : hoy, juego: ed ? ed.juego : '', normas: ed ? ed.normas : '' };
+  const bz = WGE.borrador || { fecha: ed ? ed.fecha : hoy, hora: ed && ed.hora ? ed.hora.slice(0, 5) : '19:00', juego: ed ? ed.juego : '', normas: ed ? ed.normas : '' };
   const botones = j => j.eliminado
     ? `<button class="btn btn-borde" data-wg-revivir="${j.id}">Revivir</button>`
     : j.infectado
@@ -88,13 +89,14 @@ function pintarWild(forzar = false) {
     ${htmlPulserasWild()}
     <h2 class="seccion" id="wg-form-tit">${ed ? 'Editar juego' : 'Añadir juego del día'}</h2>
     <form class="tarjeta form wg-control" id="wg-form">
-      <label>Día<input type="date" id="wg-fecha" required value="${esc(bz.fecha)}"></label>
+      <div class="fila-botones"><label style="flex:1">Día<input type="date" id="wg-fecha" required value="${esc(bz.fecha)}"></label>
+        <label style="flex:1">Hora<input type="time" id="wg-hora" value="${esc(bz.hora || '')}"></label></div>
       <label>Nombre del juego<input id="wg-juego" required maxlength="80" placeholder="Ej.: Luz roja, luz verde" value="${esc(bz.juego)}"></label>
       <label>Explicación y normas<textarea id="wg-normas" rows="6" maxlength="3000" placeholder="Cómo se juega, qué está prohibido y cuándo se elimina a alguien">${esc(bz.normas)}</textarea></label>
       <div class="fila-botones">${ed ? '<button type="button" class="btn btn-borde" data-wg-cancelar>Cancelar</button>' : ''}<button class="btn btn-verde" type="submit">${ed ? 'Guardar' : 'Añadir juego'}</button></div>
       <p class="resumen">Los chavales ven cada juego y sus instrucciones en cuanto lo añades, para que lleguen preparados.</p>
     </form>
-    <div class="lista">${WGE.dias.slice().reverse().map(x => `<div class="fila-turno"><div style="flex:1"><b>${esc(x.juego)}</b><div class="resumen">${fechaCorta(x.fecha)}${x.fecha > hoy ? ' · próximamente (ya visible)' : ''} · ${WGE.jug.filter(j => j.infectado_dia === x.id && !j.salio_en).length} infectados · ${d.dias.find(y => y.id === x.id).caidos} eliminados</div></div>
+    <div class="lista">${WGE.dias.slice().reverse().map(x => `<div class="fila-turno"><div style="flex:1"><b>${esc(x.juego)}</b><div class="resumen">${fechaCorta(x.fecha)}${x.hora ? ' · ' + x.hora.slice(0, 5) : ''}${x.fecha > hoy ? ' · próximamente (ya visible)' : ''} · ${WGE.jug.filter(j => j.infectado_dia === x.id && !j.salio_en).length} infectados · ${d.dias.find(y => y.id === x.id).caidos} eliminados</div></div>
       <button class="btn btn-borde btn-peq" data-wg-editar="${x.id}">Editar</button><button class="btn btn-peligro btn-peq" data-wg-borrar="${x.id}">${WGE.borrar === x.id ? '¿Seguro?' : 'Quitar'}</button></div>`).join('')}</div>`;
 }
 
@@ -178,8 +180,8 @@ function enlazarWild() {
     if (ev.target.id === 'wg-buscar') pintarBusquedaWild();
     if (ev.target.id === 'wg-aviso-txt') WGE.borradorAviso = ev.target.value;
     if (ev.target.id === 'wg-puls-buscar') filtrarPulserasWild();
-    if (['wg-fecha', 'wg-juego', 'wg-normas'].includes(ev.target.id)) {
-      WGE.borrador = { fecha: $('#wg-fecha').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value };
+    if (['wg-fecha', 'wg-hora', 'wg-juego', 'wg-normas'].includes(ev.target.id)) {
+      WGE.borrador = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value };
     }
   });
   // Al dejar de escribir, si llegó una actualización mientras tanto, se pinta
@@ -193,7 +195,7 @@ function enlazarWild() {
   v.addEventListener('submit', ev => {
     if (ev.target.id !== 'wg-form') return;
     ev.preventDefault();
-    const datos = { fecha: $('#wg-fecha').value, juego: $('#wg-juego').value.trim(), normas: $('#wg-normas').value.trim() };
+    const datos = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value || null, juego: $('#wg-juego').value.trim(), normas: $('#wg-normas').value.trim() };
     if (!datos.fecha || !datos.juego) return aviso('Pon el día y el nombre del juego.', true);
     const id = WGE.editando;
     accionWild(async () => {
