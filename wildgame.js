@@ -10,14 +10,15 @@ const WGE = { cfg: null, dias: [], jug: [], vistos: new Set(), diaElim: null, ed
 async function cargarWild() {
   // Los infectados cuyo plazo ya llegó (día del siguiente juego) pasan a eliminados
   try { await E.sb.rpc('cj_wg_vencer'); } catch (e) { /* si falla, se reintenta en la próxima carga */ }
-  const [c, d, j, ev] = await Promise.all([
+  const [c, d, j, ev, cu] = await Promise.all([
     E.sb.from('cj_wg_config').select('*').eq('id', 1).maybeSingle(),
     E.sb.from('cj_wg_dias').select('*').order('fecha').order('id'),
     E.sb.from('cj_wg_jugadores').select('*').order('num'),
-    E.sb.from('cj_wg_eventos').select('chaval_id,dia_id,tipo,nota').order('en')
+    E.sb.from('cj_wg_eventos').select('chaval_id,dia_id,tipo,nota').order('en'),
+    E.sb.from('cj_wg_curas_usadas').select('id,chaval_id,opcion,dia_id,en').order('en')
   ]);
   for (const r of [c, d, j]) if (r.error) throw r.error;
-  WGE.cfg = c.data; WGE.dias = d.data; WGE.jug = j.data; WGE.eventos = ev.error ? [] : ev.data;
+  WGE.cfg = c.data; WGE.dias = d.data; WGE.jug = j.data; WGE.eventos = ev.error ? [] : ev.data; WGE.curasUsadas = cu.error ? [] : cu.data;
   // Quién ha leído el aviso actual
   WGE.vistos = new Set();
   if (WGE.cfg && WGE.cfg.aviso) {
@@ -62,11 +63,13 @@ function pintarWild(forzar = false) {
   const porDefecto = WGE.diaElim && WGE.dias.some(x => x.id === WGE.diaElim) ? WGE.diaElim : (pasados.length ? pasados[pasados.length - 1].id : (WGE.dias[0] || {}).id);
   const ed = WGE.editando && WGE.dias.find(x => x.id === WGE.editando);
   const bz = WGE.borrador || { fecha: ed ? ed.fecha : hoy, hora: ed && ed.hora ? ed.hora.slice(0, 5) : '19:00', juego: ed ? ed.juego : '', normas: ed ? ed.normas : '' };
+  const nOpc = opcionesCura().length;
+  const botonCuras = j => nOpc ? `<button class="btn btn-borde btn-curas" data-wg-curar="${j.id}">💉 Curas ${usadasDe(j.id).length}/${nOpc}</button>` : '';
   const botones = j => j.eliminado
-    ? `<button class="btn btn-borde" data-wg-revivir="${j.id}">Revivir</button>`
+    ? `<button class="btn btn-borde" data-wg-revivir="${j.id}">Revivir</button>${botonCuras(j)}`
     : j.infectado
       ? `<button class="btn btn-verde" data-wg-curar="${j.id}">💉 Curar</button>`
-      : `<button class="btn btn-zombi" data-wg-infectar="${j.id}">🧟 Infectar</button>`;
+      : `<button class="btn btn-zombi" data-wg-infectar="${j.id}">🧟 Infectar</button>${botonCuras(j)}`;
   const infectados = d.jugadores.filter(j => j.infectado);
   const inscritos = new Set(WGE.jug.map(j => j.chaval_id));
 
@@ -215,26 +218,61 @@ function enlazarWild() {
 }
 
 
-/* ---------- Curar a un infectado (el equipo decide quién y cómo) ---------- */
+/* ---------- Mini menú de cada jugador: curas usadas y las que le quedan ---------- */
+function opcionesCura() { return String((WGE.cfg && WGE.cfg.curas) || '').split('\n').map(x => x.trim()).filter(Boolean); }
+function usadasDe(id) { return (WGE.curasUsadas || []).filter(u => u.chaval_id === id); }
+
 function abrirCuraWild(id) {
   const j = WGE.jug.find(x => x.chaval_id === id);
   if (!j) return;
   const nombre = (chaval(id) || {}).nombre || '¿?';
-  abrirModal(`💉 Curar a ${nombre}`, `
-    <form id="wg-cura" class="form" style="max-width:none">
-      <label>¿Cómo se ha curado? (opcional, lo verán todos)
-        <input id="wg-cura-nota" maxlength="200" placeholder="Ej.: Superó la prueba del antídoto">
-      </label>
-      <button class="btn btn-verde btn-grande" type="submit">💉 Curar y volver al juego</button>
-    </form>`);
-  setTimeout(() => $('#wg-cura-nota')?.focus(), 250);
-  $('#wg-cura').addEventListener('submit', ev => {
-    ev.preventDefault();
-    const nota = $('#wg-cura-nota').value.trim() || null;
+  const infectado = !!j.infectado_en && !j.eliminado_en;
+  const usadas = usadasDe(id);
+  const usada = op => usadas.find(u => u.opcion === op);
+  const ops = opcionesCura();
+  const otras = usadas.filter(u => !ops.includes(u.opcion));      // curas de una lista anterior
+  const quedan = ops.filter(op => !usada(op)).length;
+  const estado = j.eliminado_en ? '💀 Muerto' : infectado ? '🧟 Infectado' : '🟩 Sano';
+  abrirModal(`nº ${j.num} · ${nombre}`, `
+    <div class="wg-menu-estado"><b>${estado}</b><span>Le quedan <b>${quedan}</b> de ${ops.length} curas</span></div>
+    <div class="lista wg-menu-curas">${ops.map(op => {
+      const u = usada(op);
+      return u
+        ? `<div class="wg-menu-cura usada"><span class="t">✅ ${esc(op)}</span><small>Usada · ${fechaCorta(String(u.en || new Date().toISOString()).slice(0, 10))}${u.dia_id ? ' · ' + esc((WGE.dias.find(x => x.id === u.dia_id) || {}).juego || '') : ''}</small>
+            <button type="button" class="mini" data-cura-quitar="${u.id}" aria-label="Deshacer: marcarla como no usada">↩️</button></div>`
+        : `<div class="wg-menu-cura"><span class="t">${esc(op)}</span>${infectado
+            ? `<button type="button" class="btn btn-verde btn-peq" data-cura-usar="${esc(op)}">💉 Curar con esta</button>`
+            : '<small>Disponible</small>'}</div>`;
+    }).join('')}${otras.map(u => `<div class="wg-menu-cura usada"><span class="t">✅ ${esc(u.opcion)}</span><small>Usada · ${fechaCorta(String(u.en || new Date().toISOString()).slice(0, 10))}</small></div>`).join('')}</div>
+    ${infectado && !quedan ? '<p class="alerta alerta-duplicado">No le quedan curas. Si aun así decidís curarlo, usad «Curar de otra forma».</p>' : ''}
+    ${infectado ? `<details><summary class="resumen" style="cursor:pointer">Curar de otra forma</summary>
+      <div class="columna" style="margin-top:8px"><input id="wg-cura-otra" maxlength="200" placeholder="¿Cómo se ha curado?">
+      <button type="button" class="btn btn-borde" id="wg-cura-otra-ok">💉 Curar</button></div></details>` : ''}`);
+
+  const curar = async (op, gastar) => {
     cerrarModal();
-    accionWild(() => E.sb.from('cj_wg_jugadores').update({ infectado_dia: null, infectado_en: null, curado_en: new Date().toISOString(), cura_nota: nota })
-      .eq('chaval_id', id).then(r => { if (r.error) throw r.error; }), `💉 ${nombre} se ha curado`);
+    accionWild(async () => {
+      if (gastar) {
+        const r1 = await E.sb.from('cj_wg_curas_usadas').insert({ chaval_id: id, opcion: op, dia_id: j.infectado_dia });
+        if (r1.error) throw r1.error;
+      }
+      const r2 = await E.sb.from('cj_wg_jugadores').update({ infectado_dia: null, infectado_en: null, curado_en: new Date().toISOString(), cura_nota: op })
+        .eq('chaval_id', id);
+      if (r2.error) throw r2.error;
+    }, `💉 ${nombre} se ha curado`);
+  };
+  $$('[data-cura-usar]').forEach(b => b.addEventListener('click', () => curar(b.dataset.curaUsar, true)));
+  $('#wg-cura-otra-ok')?.addEventListener('click', () => {
+    const t = $('#wg-cura-otra').value.trim();
+    if (!t) return aviso('Escribe cómo se ha curado', true);
+    curar(t, false);
   });
+  $$('[data-cura-quitar]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('¿Marcar esta cura como NO usada? (no cambia si está sano o infectado)')) return;
+    const r = await E.sb.from('cj_wg_curas_usadas').delete().eq('id', Number(b.dataset.curaQuitar));
+    if (r.error) return aviso(errorHumano(r.error), true);
+    await cargarWild(); pintarWild(true); abrirCuraWild(id);
+  }));
 }
 
 

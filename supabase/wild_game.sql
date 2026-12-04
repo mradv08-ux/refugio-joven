@@ -244,3 +244,5 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- (migración «wild_game_hora_juego»). La orda: 19:00.
 -- 04/12: cj_wg_config.curas (formas de curarse, una por línea) y cj_wg_portal devuelve 'curas'
 -- (migración «wild_game_formas_curarse»).
+-- 04/12: cj_wg_curas_usadas (chaval_id, opcion, dia_id): cada forma de curarse sirve una vez por jugador.
+-- cj_wg_portal devuelve yo.curas_usadas (migración «wild_game_curas_usadas»).

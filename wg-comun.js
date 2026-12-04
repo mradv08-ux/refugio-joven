@@ -78,10 +78,14 @@ const WG = (() => {
   }
   // Formas de curarse (las escribe el equipo, una por línea)
   const IG = 'https://www.instagram.com/thewildside_es/';
-  function curas(d, titulo = '💉 Para curarte, haz UNA de estas:') {
+  // «usadas»: curas que ya gastó el jugador (cada una sirve una sola vez)
+  function curas(d, usadas = []) {
     const ls = String(d.curas || '').split('\n').map(x => x.trim()).filter(Boolean);
     if (!ls.length) return '';
-    return `<div class="wg-curas"><b>${e(titulo)}</b><ol>${ls.map(x => `<li>${e(x)}</li>`).join('')}</ol>
+    const quedan = ls.filter(x => !usadas.includes(x));
+    if (!quedan.length) return `<div class="wg-curas"><b>💉 Ya has usado todas tus curas.</b><small>Habla con el equipo en recepción.</small></div>`;
+    return `<div class="wg-curas"><b>💉 Para curarte, haz UNA de estas (te quedan ${quedan.length}):</b><ol>${ls.map(x => usadas.includes(x)
+      ? `<li class="gastada">${e(x)} <small>· ya la usaste</small></li>` : `<li>${e(x)}</li>`).join('')}</ol>
       <a class="btn btn-grande wg-ig" href="${IG}" target="_blank" rel="noopener">📲 Abrir Instagram de The Wild Side</a>
       <small>Cuando lo hagas, enséñaselo al equipo en recepción y te curan.</small></div>`;
   }
