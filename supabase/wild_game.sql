@@ -230,3 +230,6 @@ grant execute on function public.cj_wg_vencer() to authenticated;
    cj_wg_config.aviso / aviso_id; cj_wg_avisos_vistos (chaval_id, aviso_id);
    cj_wg_aviso_visto(codigo, aviso) lo marca el chaval al pulsar «¡Entendido!».
    cj_wg_portal devuelve 'aviso': {id, texto, visto}. Migración «wild_game_avisos». */
+
+/* ---------- Pulseras (solo el equipo) ---------- */
+alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamptz;  -- null = pendiente

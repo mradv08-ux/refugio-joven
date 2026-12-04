@@ -106,3 +106,13 @@
 .wg-aviso-estado.todos{border-color:var(--green)}
 .wg-aviso-estado summary{cursor:pointer;color:var(--flame-hi);font-weight:700;margin-top:6px}
 .wg-aviso-estado ol{margin-top:8px}
+/* Pulseras */
+.wg-puls-cuenta{font-weight:700}
+.wg-puls-cuenta b{font-size:1.3rem;color:var(--gold)}
+.wg-puls-lista{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.wg-puls{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--fg);text-align:left;cursor:pointer;font-weight:700}
+.wg-puls .mono{color:var(--muted);font-size:.85rem;flex:none}
+.wg-puls .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
+.wg-puls .ok{flex:none}
+.wg-puls.dada{border-color:var(--gold);background:var(--gold-soft)}
+.wg-puls.dada .mono{color:var(--gold)}

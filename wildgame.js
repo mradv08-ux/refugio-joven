@@ -82,6 +82,7 @@ function pintarWild(forzar = false) {
       <p>Pulsa <b>💉 Curar</b> en quien se recupere. ${v ? `Los que sigan infectados pasarán solos a <b>eliminados</b> el <b>${esc(WG.larga(v))}</b> (día del siguiente juego).` : 'Los que sigan infectados pasarán solos a <b>eliminados</b> cuando llegue el día del siguiente juego (todavía no lo has añadido).'}</p>
     </div>`; })() : ''}
     ${htmlAvisoWild()}
+    ${htmlPulserasWild()}
     ${WG.rejilla(d, botones)}
     <h2 class="seccion">Inscribir a un chaval</h2>
     <div class="tarjeta form wg-control">
@@ -124,6 +125,16 @@ function enlazarWild() {
     const b = ev.target.closest('button'); if (!b) return;
     const d = b.dataset;
     const ok = r => { if (r.error) throw r.error; };
+    if (d.wgPulsera) {
+      const id = Number(d.wgPulsera);
+      const j = WGE.jug.find(x => x.chaval_id === id);
+      if (!j) return;
+      const dar = !j.pulsera_en;
+      if (!dar && !confirm('¿Desmarcar la pulsera? Quedará como pendiente.')) return;
+      vibrar(dar ? 40 : 20);
+      return accionWild(() => E.sb.from('cj_wg_jugadores').update({ pulsera_en: dar ? new Date().toISOString() : null }).eq('chaval_id', id).then(ok),
+        dar ? `🎁 Pulsera entregada a nº ${j.num}` : 'Pulsera desmarcada');
+    }
     if ('wgAvisoPublicar' in d) {
       const t = ($('#wg-aviso-txt').value || '').trim();
       if (t.length < 3) return aviso('Escribe el aviso.', true);
@@ -163,6 +174,7 @@ function enlazarWild() {
   v.addEventListener('input', ev => {
     if (ev.target.id === 'wg-buscar') pintarBusquedaWild();
     if (ev.target.id === 'wg-aviso-txt') WGE.borradorAviso = ev.target.value;
+    if (ev.target.id === 'wg-puls-buscar') filtrarPulserasWild();
     if (['wg-fecha', 'wg-juego', 'wg-normas'].includes(ev.target.id)) {
       WGE.borrador = { fecha: $('#wg-fecha').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value };
     }
@@ -255,4 +267,37 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     } catch (e) { /* nada */ }
   };
+});
+
+
+/* ---------- Pulseras (solo el equipo): a quién se le ha dado ---------- */
+function htmlPulserasWild() {
+  const js = WGE.jug.filter(j => !j.salio_en).sort((a, b) => a.num - b.num);
+  if (!js.length) return '';
+  const dadas = js.filter(j => j.pulsera_en).length;
+  const q = WGE.buscaPulsera || '';
+  return `<h2 class="seccion">🎁 Pulseras</h2>
+    <div class="tarjeta wg-control wg-pulseras">
+      <div class="wg-puls-cuenta"><b class="mono">${dadas} / ${js.length}</b> entregadas${dadas === js.length ? ' · ✅ ¡Todas!' : ''}</div>
+      <input type="search" id="wg-puls-buscar" placeholder="Busca por nombre o número…" autocomplete="off" value="${esc(q)}" aria-label="Buscar superviviente">
+      <p class="resumen">Toca a quien se la das. Si te equivocas, vuelve a tocar para desmarcar.</p>
+      <div class="wg-puls-lista">${js.map(j => {
+        const n = (chaval(j.chaval_id) || {}).nombre || '¿?';
+        return `<button type="button" class="wg-puls ${j.pulsera_en ? 'dada' : ''}" data-wg-pulsera="${j.chaval_id}" data-busca="${esc(normal(n + ' ' + j.num))}"
+          aria-pressed="${!!j.pulsera_en}" aria-label="Superviviente nº ${j.num}, ${esc(n)}: ${j.pulsera_en ? 'pulsera entregada' : 'sin pulsera'}">
+          <span class="mono">nº ${j.num}</span><span class="nm">${esc(n)}</span><span class="ok">${j.pulsera_en ? '🎁' : ''}</span></button>`;
+      }).join('')}</div>
+    </div>`;
+}
+function filtrarPulserasWild() {
+  const inp = $('#wg-puls-buscar');
+  if (!inp) return;
+  WGE.buscaPulsera = inp.value;
+  const q = normal(inp.value);
+  $$('.wg-puls').forEach(b => { b.style.display = !q || b.dataset.busca.includes(q) ? '' : 'none'; });
+}
+// Tras repintar, se mantiene el filtro escrito
+document.addEventListener('DOMContentLoaded', () => {
+  const v = $('#vista-wild');
+  if (v) new MutationObserver(() => { if (WGE.buscaPulsera) filtrarPulserasWild(); }).observe(v, { childList: true });
 });
