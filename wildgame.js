@@ -10,13 +10,14 @@ const WGE = { cfg: null, dias: [], jug: [], vistos: new Set(), diaElim: null, ed
 async function cargarWild() {
   // Los infectados cuyo plazo ya llegó (día del siguiente juego) pasan a eliminados
   try { await E.sb.rpc('cj_wg_vencer'); } catch (e) { /* si falla, se reintenta en la próxima carga */ }
-  const [c, d, j] = await Promise.all([
+  const [c, d, j, ev] = await Promise.all([
     E.sb.from('cj_wg_config').select('*').eq('id', 1).maybeSingle(),
     E.sb.from('cj_wg_dias').select('*').order('fecha').order('id'),
-    E.sb.from('cj_wg_jugadores').select('*').order('num')
+    E.sb.from('cj_wg_jugadores').select('*').order('num'),
+    E.sb.from('cj_wg_eventos').select('chaval_id,dia_id,tipo,nota').order('en')
   ]);
   for (const r of [c, d, j]) if (r.error) throw r.error;
-  WGE.cfg = c.data; WGE.dias = d.data; WGE.jug = j.data;
+  WGE.cfg = c.data; WGE.dias = d.data; WGE.jug = j.data; WGE.eventos = ev.error ? [] : ev.data;
   // Quién ha leído el aviso actual
   WGE.vistos = new Set();
   if (WGE.cfg && WGE.cfg.aviso) {
@@ -30,12 +31,13 @@ function datosWild() {
   return {
     hoy: hoyISO(), inicio: WGE.cfg.inicio, intro: WGE.cfg.intro, inscripciones: WGE.cfg.inscripciones,
     aviso: WGE.cfg.aviso ? { id: WGE.cfg.aviso_id, texto: WGE.cfg.aviso } : null,
-    dias: WGE.dias.map(x => ({ ...x, caidos: WGE.jug.filter(j => j.eliminado_dia === x.id && !j.salio_en).length })),
+    dias: WGE.dias.map(x => ({ ...x, cerrado: !!x.cerrado_en, caidos: WGE.jug.filter(j => j.eliminado_dia === x.id && !j.salio_en).length })),
+    eventos: (WGE.eventos || []).map(v => ({ num: (WGE.jug.find(j => j.chaval_id === v.chaval_id) || {}).num, tipo: v.tipo, dia: v.dia_id, nota: v.nota })).filter(v => v.num),
     jugadores: WGE.jug.filter(j => !j.salio_en).map(j => {
       const c = chaval(j.chaval_id) || { nombre: '¿?' }, d = dia(j.eliminado_dia);
       const di = dia(j.infectado_dia);
       const sig = di && WGE.dias.filter(x => x.fecha > di.fecha).map(x => x.fecha).sort()[0];
-      return { id: j.chaval_id, num: j.num, nombre: c.nombre, eliminado: !!j.eliminado_en, en: j.eliminado_en, juego: d && d.juego, fecha: d && d.fecha,
+      return { id: j.chaval_id, num: j.num, nombre: c.nombre, eliminado: !!j.eliminado_en, elim_dia: j.eliminado_dia, en: j.eliminado_en, juego: d && d.juego, fecha: d && d.fecha,
         infectado: !!j.infectado_en && !j.eliminado_en, inf_en: j.infectado_en, inf_juego: di && di.juego, inf_fecha: di && di.fecha, inf_dia: j.infectado_dia, vence: sig || null,
         curado: !!j.curado_en && !j.infectado_en && !j.eliminado_en, cura: j.cura_nota };
     })
@@ -70,8 +72,6 @@ function pintarWild(forzar = false) {
   $('#vista-wild').innerHTML = WG.cabecera(d) + `
     <h2 class="seccion">Control</h2>
     <div class="tarjeta form wg-control">
-      <label class="wg-check"><input type="checkbox" id="wg-insc" ${WGE.cfg.inscripciones ? 'checked' : ''}> Inscripciones abiertas</label>
-      <label>Día de inicio<input type="date" id="wg-inicio" value="${WGE.cfg.inicio || ''}"></label>
       <label>Al pulsar «Infectar», cae en el juego:
         <select id="wg-dia-elim">${WGE.dias.slice().reverse().map(x => `<option value="${x.id}" ${x.id === porDefecto ? 'selected' : ''}>${esc(x.juego)} · ${fechaCorta(x.fecha)}</option>`).join('') || '<option value="">Primero añade un juego</option>'}</select></label>
     </div>
@@ -81,14 +81,11 @@ function pintarWild(forzar = false) {
       <b>🧟 ${infectados.length} infectado${infectados.length > 1 ? 's' : ''} sin curar</b>
       <p>Pulsa <b>💉 Curar</b> en quien se recupere. ${v ? `Los que sigan infectados pasarán solos a <b>eliminados</b> el <b>${esc(WG.larga(v))}</b> (día del siguiente juego).` : 'Los que sigan infectados pasarán solos a <b>eliminados</b> cuando llegue el día del siguiente juego (todavía no lo has añadido).'}</p>
     </div>`; })() : ''}
+    ${htmlTerminarWild()}
+    ${WG.rejilla(d, botones)}
+    ${WG.historial(d)}
     ${htmlAvisoWild()}
     ${htmlPulserasWild()}
-    ${WG.rejilla(d, botones)}
-    <h2 class="seccion">Inscribir a un chaval</h2>
-    <div class="tarjeta form wg-control">
-      <input id="wg-buscar" placeholder="Busca por nombre" autocomplete="off">
-      <div id="wg-resultados" class="lista"></div>
-    </div>
     <h2 class="seccion" id="wg-form-tit">${ed ? 'Editar juego' : 'Añadir juego del día'}</h2>
     <form class="tarjeta form wg-control" id="wg-form">
       <label>Día<input type="date" id="wg-fecha" required value="${esc(bz.fecha)}"></label>
@@ -98,10 +95,7 @@ function pintarWild(forzar = false) {
       <p class="resumen">Los chavales ven cada juego y sus instrucciones en cuanto lo añades, para que lleguen preparados.</p>
     </form>
     <div class="lista">${WGE.dias.slice().reverse().map(x => `<div class="fila-turno"><div style="flex:1"><b>${esc(x.juego)}</b><div class="resumen">${fechaCorta(x.fecha)}${x.fecha > hoy ? ' · próximamente (ya visible)' : ''} · ${WGE.jug.filter(j => j.infectado_dia === x.id && !j.salio_en).length} infectados · ${d.dias.find(y => y.id === x.id).caidos} eliminados</div></div>
-      <button class="btn btn-borde btn-peq" data-wg-editar="${x.id}">Editar</button><button class="btn btn-peligro btn-peq" data-wg-borrar="${x.id}">${WGE.borrar === x.id ? '¿Seguro?' : 'Quitar'}</button></div>`).join('')}</div>
-    <h2 class="seccion">Inscritos <span class="mono">(${WGE.jug.length})</span></h2>
-    <div class="tarjeta"><ol class="wg-inscritos">${WGE.jug.map(j => `<li><span class="mono">${j.salio_en ? '—' : 'nº ' + j.num}</span> ${esc((chaval(j.chaval_id) || {}).nombre || '¿?')}${j.salio_en ? ' <small class="resumen">· se salió</small>' : j.eliminado_en ? ' <small class="resumen">· 💀 eliminado</small>' : j.infectado_en ? ' <small class="resumen">· 🧟 infectado</small>' : j.curado_en ? ' <small class="resumen">· 💉 curado</small>' : ''}</li>`).join('') || '<li class="resumen">Nadie todavía.</li>'}</ol></div>`;
-  pintarBusquedaWild();
+      <button class="btn btn-borde btn-peq" data-wg-editar="${x.id}">Editar</button><button class="btn btn-peligro btn-peq" data-wg-borrar="${x.id}">${WGE.borrar === x.id ? '¿Seguro?' : 'Quitar'}</button></div>`).join('')}</div>`;
 }
 
 function pintarBusquedaWild() {
@@ -125,6 +119,15 @@ function enlazarWild() {
     const b = ev.target.closest('button'); if (!b) return;
     const d = b.dataset;
     const ok = r => { if (r.error) throw r.error; };
+    if (d.wgTerminar || d.wgReabrir) {
+      const id = Number(d.wgTerminar || d.wgReabrir), x = WGE.dias.find(y => y.id === id);
+      if (!x) return;
+      if (d.wgTerminar && !confirm(`¿Terminar «${x.juego}»? Todos los que lo han pasado sanos subirán de rango.`)) return;
+      if (d.wgReabrir && !confirm(`¿Reabrir «${x.juego}»? Se deshace la subida de rango de ese juego.`)) return;
+      vibrar(60);
+      return accionWild(() => E.sb.from('cj_wg_dias').update({ cerrado_en: d.wgTerminar ? new Date().toISOString() : null }).eq('id', id).then(ok),
+        d.wgTerminar ? `✅ «${x.juego}» terminado: los sanos suben de rango` : 'Juego reabierto');
+    }
     if (d.wgPulsera) {
       const id = Number(d.wgPulsera);
       const j = WGE.jug.find(x => x.chaval_id === id);
@@ -301,3 +304,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const v = $('#vista-wild');
   if (v) new MutationObserver(() => { if (WGE.buscaPulsera) filtrarPulserasWild(); }).observe(v, { childList: true });
 });
+
+
+/* ---------- Terminar el juego: quien lo pasó sano sube de rango ---------- */
+function htmlTerminarWild() {
+  const hoy = hoyISO();
+  // El juego de hoy o, si no hay, el último ya jugado
+  const x = WGE.dias.filter(y => y.fecha <= hoy).slice(-1)[0];
+  if (!x) return '';
+  const inf = WGE.jug.filter(j => !j.salio_en && j.infectado_dia === x.id && j.infectado_en).length;
+  const vivos = WGE.jug.filter(j => !j.salio_en && !j.eliminado_en && !j.infectado_en).length;
+  return x.cerrado_en
+    ? `<div class="tarjeta wg-terminar hecho"><b>✅ «${esc(x.juego)}» terminado</b>
+        <p>Los que lo pasaron sanos ya han subido de rango.</p>
+        <button type="button" class="btn btn-borde btn-peq" data-wg-reabrir="${x.id}">Reabrir (si te has equivocado)</button></div>`
+    : `<div class="tarjeta wg-terminar"><b>🎯 «${esc(x.juego)}»${x.fecha === hoy ? ' · hoy' : ''}</b>
+        <p>Marca con <b>🧟 Infectar</b> a quien pierda. Cuando acabe el juego, pulsa terminar: los <b>${vivos}</b> que siguen sanos subirán de rango.${inf ? ` Infectados en este juego: <b>${inf}</b>.` : ''}</p>
+        <button type="button" class="btn btn-verde btn-grande" data-wg-terminar="${x.id}">✅ Terminar el juego</button></div>`;
+}

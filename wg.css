@@ -116,3 +116,43 @@
 .wg-puls .ok{flex:none}
 .wg-puls.dada{border-color:var(--gold);background:var(--gold-soft)}
 .wg-puls.dada .mono{color:var(--gold)}
+
+/* ---------- Tres estados con estética propia ---------- */
+/* Sano: verde vivo, limpio */
+.wg-j.sano{border:1.5px solid rgba(0,200,55,.55);background:linear-gradient(180deg,rgba(0,200,55,.16),rgba(0,200,55,.03) 70%),var(--panel)}
+.wg-j.sano .sup{color:var(--green-ink)}
+.wg-j.sano .n{color:#eafff0}
+.wg-cifras .sano b{color:var(--green-ink)}
+/* Muerto: más oscuro y apagado */
+.wg-j.fuera{filter:saturate(.7)}
+.wg-j.fuera .sup{color:#ff6b62}
+.wg-j.fuera .nm{text-decoration:line-through;text-decoration-color:#d8381a;text-decoration-thickness:2px;opacity:.75}
+
+/* Rango en Mi Refugio */
+.wg-yo.sano{background:linear-gradient(135deg,rgba(0,200,55,.22),rgba(0,0,0,.25));border:1px solid rgba(0,200,55,.6)}
+.wg-rango{display:block;font-weight:800;color:var(--green-ink);margin-bottom:4px}
+
+/* Historial */
+.wg-hist{display:grid;gap:8px}
+.wg-hist-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wg-hist-cab b{font-family:var(--display);font-weight:400;font-size:1.2rem}
+.wg-hist-cab small{color:var(--muted)}
+.wg-hist-f{display:grid;gap:6px;padding:8px 10px;border-radius:10px;font-size:.9rem}
+.wg-hist-f > span{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.wg-hist-f > div{display:flex;flex-wrap:wrap;gap:4px}
+.wg-hist-f.inf{background:rgba(90,115,48,.25);border:1px solid #6e8c34}.wg-hist-f.inf > span{color:#c9e47a}
+.wg-hist-f.cur{background:rgba(63,167,201,.14);border:1px solid #3fa7c9}.wg-hist-f.cur > span{color:#8fd8f0}
+.wg-hist-f.muerto{background:rgba(179,23,27,.2);border:1px solid #b3171b}.wg-hist-f.muerto > span{color:#ff8a7a}
+.wg-hist-f.pasa{background:var(--green-soft);border:1px solid rgba(0,200,55,.5);color:var(--fg)}
+.wg-hist-f.nota{color:var(--muted);padding:4px 2px}
+.wg-chip{display:inline-block;background:rgba(0,0,0,.3);border-radius:999px;padding:3px 9px;font-size:.82rem;font-weight:700}
+.wg-chip.yo{background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold)}
+
+/* Terminar juego (equipo) */
+.wg-terminar{border:1.5px solid var(--green);background:linear-gradient(135deg,rgba(0,200,55,.16),transparent 70%),var(--panel)}
+.wg-terminar b{font-family:var(--display);font-weight:400;font-size:1.2rem}
+.wg-terminar p{color:var(--muted);margin:6px 0 10px}
+.wg-terminar .btn-grande{width:100%}
+.wg-terminar.hecho{border-color:var(--line);background:var(--panel)}
+.wg-hist-f.pasa,.wg-hist-f.nota{display:block}
+.wg-j.fuera .wg-sangre{opacity:.6}

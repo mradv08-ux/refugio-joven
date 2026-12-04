@@ -152,15 +152,13 @@ function pintarWild() {
   const caja = $('#m-wild');
   if (!wg) { caja.innerHTML = ''; return; }
   const yo = wg.yo, dentro = yo && !yo.salio;
+  const rangoYo = dentro ? WG.rango(WG.calcular(wg).pasados.get(yo.num)) : '';
   let estado;
-  if (!dentro) estado = wg.inscripciones
-    ? `<p>${yo ? 'Te saliste del juego.' : 'Aún no estás inscrito.'}</p><button class="btn btn-grande btn-sangre" data-wg="apuntar">${yo ? 'Volver a inscribirme' : '💀 Inscribirme'}</button>`
-    : '<p>Las inscripciones están cerradas.</p>';
-  else if (yo.eliminado) estado = `<div class="wg-yo fuera"><b>${WG.sup(yo.num)}</b>Has sido eliminado. ¡Gracias por jugar!</div>`;
-  else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.sup(yo.num)}</b>🧟 Estás infectado. ${yo.vence ? `Tienes hasta antes del <b>${WG.larga(yo.vence)}</b> para curarte` : 'Tienes hasta el próximo juego para curarte'}: habla con el equipo. Si no te curas, quedarás eliminado.</div>`;
-  else estado = `<div class="wg-yo"><b>${WG.sup(yo.num)}</b>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Estás dentro. Aguanta.'}</div>
-    ${wg.inscripciones ? '<button class="btn-salir-wg" data-wg="salir">Salirme del juego</button>' : '<p>🔒 Lista cerrada: ya eres jugador del Wild Game.</p>'}`;
-  caja.innerHTML = WG.cabecera(wg, estado) + WG.juegos(wg) + WG.rejilla(wg) + '<div class="wg-sep"></div>';
+  if (!dentro) estado = '<p>No participas en este Wild Game, pero puedes seguirlo aquí.</p>';
+  else if (yo.eliminado) estado = `<div class="wg-yo fuera"><b>${WG.sup(yo.num)}</b>💀 Estás muerto. ¡Gracias por jugar!</div>`;
+  else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.sup(yo.num)}</b>🧟 Estás infectado. ${yo.vence ? `Tienes hasta antes del <b>${WG.larga(yo.vence)}</b> para curarte` : 'Tienes hasta el próximo juego para curarte'}: habla con el equipo. Si no te curas, morirás.</div>`;
+  else estado = `<div class="wg-yo sano"><b>${WG.sup(yo.num)}</b><span class="wg-rango">🎖️ ${WG.esc(rangoYo)}</span>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Estás sano. Aguanta.'}</div>`;
+  caja.innerHTML = WG.cabecera(wg, estado) + WG.juegos(wg) + WG.rejilla(wg) + WG.historial(wg) + '<div class="wg-sep"></div>';
   mostrarAnuncioWild(dentro);
 }
 

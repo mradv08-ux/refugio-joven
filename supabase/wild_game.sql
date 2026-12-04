@@ -233,3 +233,10 @@ grant execute on function public.cj_wg_vencer() to authenticated;
 
 /* ---------- Pulseras (solo el equipo) ---------- */
 alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamptz;  -- null = pendiente
+
+/* ---------- Historial y rangos (04/12) ----------
+   cj_wg_dias.cerrado_en: el equipo termina el juego y quien lo pasó sano sube de rango.
+   cj_wg_eventos (infectado / curado / muerto por juego) se rellena solo con un trigger
+   sobre cj_wg_jugadores. cj_wg_portal devuelve 'eventos', 'cerrado' y 'elim_dia'.
+   Migración «wild_game_historial_rangos». Rangos (en wg-comun.js): Superviviente →
+   Superviviente experimentado → Rastreador del Yermo → Guardián del Refugio → Leyenda de la Zona Cero. */

@@ -2,12 +2,14 @@
 /* =========================================================
    Wild Game · piezas comunes (Mi Refugio y app del equipo)
    Datos normalizados:
-   { hoy, inicio, intro, inscripciones,
-     dias: [{ id, fecha, juego, normas, caidos }],           (ordenados por fecha)
-     jugadores: [{ num, nombre, yo, eliminado, en, juego, fecha, id,
-                   infectado, inf_en, inf_juego, inf_fecha, vence, curado, cura }] }
-   Estados: en juego → 🧟 infectado (cayó en un juego) → 💉 curado (lo decide el equipo)
-   o 💀 eliminado automáticamente al llegar el día del siguiente juego (vence).
+   { hoy, inicio, intro, aviso,
+     dias: [{ id, fecha, juego, normas, cerrado }],          (ordenados por fecha)
+     eventos: [{ num, tipo: infectado|curado|muerto, dia, nota }],
+     jugadores: [{ num, nombre, yo, eliminado, elim_dia, en, juego, fecha, id,
+                   infectado, inf_dia, inf_juego, inf_fecha, vence, curado, cura }] }
+   Estados: 🟩 sano → 🧟 infectado (pierde un juego) → 💉 vuelve a sano si el equipo lo cura,
+   o 💀 muerto al llegar el día del siguiente juego sin curarse.
+   Rangos: cada juego terminado que pasa sano, sube un rango.
    ========================================================= */
 const WG = (() => {
   const e = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,6 +25,29 @@ const WG = (() => {
     + '<path d="M-2 18c14 2 20 10 30 9s14-10 24-8" stroke-width="2.2"/><path d="M28 27c2 8-3 14-1 22" stroke-width="1.4"/><path d="M52 19c6-6 4-14 10-18" stroke-width="1.2"/>'
     + '<path d="M122 70c-12-3-18 4-28 1s-12-12-22-10" stroke-width="2.2"/><path d="M94 71c-1 8 4 12 2 20" stroke-width="1.4"/><path d="M72 61c-7 3-9-4-16-1" stroke-width="1.1"/>'
     + '<path d="M104 -2c-2 10 6 14 3 24s-10 10-9 18" stroke-width="1.6"/><path d="M8 92c4-10-4-16 2-26" stroke-width="1.5"/></g></svg>';
+
+  // Rangos: empiezan como Superviviente y suben uno por cada juego terminado que pasan sanos
+  const RANGOS = ['Superviviente', 'Superviviente experimentado', 'Rastreador del Yermo', 'Guardián del Refugio', 'Leyenda de la Zona Cero'];
+  const rango = n => RANGOS[Math.min(n || 0, RANGOS.length - 1)];
+
+  // Cuántos juegos terminados ha pasado sano cada jugador, y qué pasó en cada juego
+  function calcular(d) {
+    const evs = d.eventos || [];
+    const fecha = id => (d.dias.find(x => x.id === id) || {}).fecha || '';
+    const tiene = (num, tipo, dia) => evs.some(v => v.num === num && v.tipo === tipo && v.dia === dia);
+    // ¿Arrastra una infección sin curar de un juego anterior a «dia»? Entonces ya no juega ese día.
+    const muertoAntes = (num, dia) => evs.some(v => v.num === num && v.tipo === 'infectado' && fecha(v.dia) < fecha(dia) && !tiene(num, 'curado', v.dia));
+    const pasa = (num, x) => x.cerrado && !tiene(num, 'infectado', x.id) && !muertoAntes(num, x.id);
+    const pasados = new Map(d.jugadores.map(j => [j.num, d.dias.filter(x => pasa(j.num, x)).length]));
+    const historial = d.dias.filter(x => x.fecha <= d.hoy || x.cerrado).map(x => {
+      const de = tipo => evs.filter(v => v.tipo === tipo && v.dia === x.id).map(v => v.num);
+      const inf = [...new Set(de('infectado'))], cur = [...new Set(de('curado'))];
+      const muertos = d.jugadores.filter(j => j.eliminado && j.elim_dia === x.id).map(j => j.num);
+      const pasan = x.cerrado ? d.jugadores.filter(j => pasa(j.num, x)).length : null;
+      return { ...x, inf, cur, muertos, pasan, enJuego: inf.filter(n => !cur.includes(n) && !muertos.includes(n)) };
+    }).reverse();
+    return { pasados, historial };
+  }
 
   function cuentas(d) {
     const caidos = d.jugadores.filter(j => j.eliminado);
@@ -44,7 +69,7 @@ const WG = (() => {
       <div class="wg-intro">${e(d.intro)}</div>
       ${d.aviso && d.aviso.texto ? `<div class="wg-aviso">📣 ${e(d.aviso.texto)}</div>` : ''}
       ${ini ? `<div class="wg-inicio"><b>${e(ini.txt)}</b><span>${ini.falta}</span></div>` : ''}
-      <div class="wg-cifras"><div><b class="mono">${d.jugadores.length}</b><span>inscritos</span></div><div><b class="mono">${vivos.length}</b><span>sanos</span></div><div class="zombi"><b class="mono">${infectados.length}</b><span>infectados</span></div><div class="rojo"><b class="mono">${caidos.length}</b><span>eliminados</span></div></div>
+      <div class="wg-cifras"><div><b class="mono">${d.jugadores.length}</b><span>jugadores</span></div><div class="sano"><b class="mono">${vivos.length}</b><span>sanos</span></div><div class="zombi"><b class="mono">${infectados.length}</b><span>infectados</span></div><div class="rojo"><b class="mono">${caidos.length}</b><span>muertos</span></div></div>
       ${ganador ? `<div class="wg-ganador">🏆 ${e(sup(ganador.num))} · ${e(ganador.nombre)} es el último superviviente</div>` : ''}
       ${estado ? `<div class="wg-estado">${estado}</div>` : ''}
     </div>`;
@@ -56,7 +81,8 @@ const WG = (() => {
         <li><b>Cada día de juego hay una prueba distinta.</b> Lee abajo sus instrucciones para llegar preparado.</li>
         <li><b>Si pierdes, no quedas eliminado al momento:</b> te conviertes en <b>🧟 infectado</b>.</li>
         <li><b>Tienes hasta el siguiente juego para curarte 💉.</b> El equipo te dirá qué puedes hacer y decide quién se cura.</li>
-        <li><b>Si llega el día del siguiente juego y sigues infectado, quedas 💀 eliminado.</b></li>
+        <li><b>Si llega el día del siguiente juego y sigues infectado, mueres 💀.</b></li>
+        <li><b>Cada juego que pasas sano subes de rango:</b> ${RANGOS.map(e).join(' → ')}.</li>
         <li><b>Gana el último superviviente.</b> 🏆</li>
       </ol>
     </details>`;
@@ -64,37 +90,44 @@ const WG = (() => {
   const tarjetaJuego = (x, etiqueta) => `<div class="tarjeta wg-juego">${etiqueta ? `<div class="wg-etq">${e(etiqueta)}</div>` : ''}
     <div class="wg-fecha">${e(larga(x.fecha))}</div><div class="wg-nombre-juego">${e(x.juego)}</div>
     <div class="wg-normas">${e(x.normas) || '<span class="resumen">Las instrucciones se publicarán pronto.</span>'}</div></div>`;
-  // Normas generales, juego de hoy (o el próximo), próximos juegos y anteriores. Todo visible desde que se añade.
+  // Normas (plegadas), el juego de hoy y el próximo
   function juegos(d) {
     const ini = inicio(d);
-    const pasados = d.dias.filter(x => x.fecha < d.hoy);
     const deHoy = d.dias.filter(x => x.fecha === d.hoy);
-    const futuros = d.dias.filter(x => x.fecha > d.hoy);
-    let h = comoFunciona(!pasados.length && !deHoy.length);
-    if (deHoy.length) {
-      h += `<h2 class="seccion">Juego de hoy</h2>${deHoy.map(x => tarjetaJuego(x)).join('')}`;
-    } else if (futuros.length) {
-      h += `<h2 class="seccion">Próximo juego</h2>${tarjetaJuego(futuros[0], '📖 Léelo con tiempo')}`;
-    } else if (!pasados.length) {
-      h += `<div class="tarjeta"><p class="resumen">${ini ? e(ini.txt) + '. Pronto publicaremos el primer juego. ¡Atento!' : 'Pronto publicaremos el primer juego. ¡Atento!'}</p></div>`;
-    }
-    const resto = deHoy.length ? futuros : futuros.slice(1);
-    if (resto.length) h += `<h2 class="seccion">Próximos juegos</h2><div class="lista">${resto.map(x =>
-      `<details class="tarjeta wg-ant"><summary><span>${e(x.juego)}</span><small>${e(corta(x.fecha))}</small></summary><div class="wg-normas">${e(x.normas) || '<span class="resumen">Instrucciones pronto.</span>'}</div></details>`).join('')}</div>`;
-    if (pasados.length) h += `<h2 class="seccion">Juegos anteriores</h2><div class="lista">${pasados.slice().reverse().map(x =>
-      `<details class="tarjeta wg-ant"><summary><span>${e(x.juego)}</span><small>${e(corta(x.fecha))} · ${x.caidos} eliminado${x.caidos === 1 ? '' : 's'}</small></summary><div class="wg-normas">${e(x.normas)}</div></details>`).join('')}</div>`;
+    const sig = d.dias.filter(x => x.fecha > d.hoy)[0];
+    let h = comoFunciona(false);
+    if (deHoy.length) h += `<h2 class="seccion">🎯 Juego de hoy</h2>${deHoy.map(x => tarjetaJuego(x, x.cerrado ? '✅ Terminado' : '')).join('')}`;
+    if (sig) h += `<h2 class="seccion">⏭️ Próximo juego</h2>${tarjetaJuego(sig, '📖 Léelo con tiempo')}`;
+    if (!deHoy.length && !sig) h += `<div class="tarjeta"><p class="resumen">${ini ? e(ini.txt) + '. ' : ''}Pronto publicaremos el próximo juego. ¡Atento!</p></div>`;
     return h;
+  }
+  // Historial: qué causó cada juego
+  function historial(d) {
+    const { historial: hs } = calcular(d);
+    if (!hs.length) return '';
+    const porNum = new Map(d.jugadores.map(j => [j.num, j]));
+    const lista = nums => nums.map(n => { const j = porNum.get(n); return `<span class="wg-chip${j && j.yo ? ' yo' : ''}">nº ${n}${j ? ' ' + e(j.nombre) : ''}</span>`; }).join('');
+    return `<h2 class="seccion">📜 Historial de juegos</h2><div class="lista">${hs.map(x => `<div class="tarjeta wg-hist">
+      <div class="wg-hist-cab"><b>${e(x.juego)}</b><small>${e(corta(x.fecha))}${x.cerrado ? ' · terminado' : x.fecha === d.hoy ? ' · en juego' : ''}</small></div>
+      ${x.inf.length ? `<div class="wg-hist-f inf"><span>🧟 Infectó a</span><div>${lista(x.inf)}</div></div>` : ''}
+      ${x.cur.length ? `<div class="wg-hist-f cur"><span>💉 Se curaron</span><div>${lista(x.cur)}</div></div>` : ''}
+      ${x.muertos.length ? `<div class="wg-hist-f muerto"><span>💀 Mató a</span><div>${lista(x.muertos)}</div></div>` : ''}
+      ${x.enJuego.length && !x.muertos.length ? `<div class="wg-hist-f nota">⏳ Tienen hasta el próximo juego para curarse.</div>` : ''}
+      ${x.pasan != null ? `<div class="wg-hist-f pasa">✅ <b>${x.pasan}</b> pasaron sanos y subieron de rango</div>`
+        : (!x.inf.length ? '<div class="wg-hist-f nota">Aún no hay resultados.</div>' : '')}
+    </div>`).join('')}</div>`;
   }
   // Rejilla de jugadores. «botones(j)» añade controles (solo el equipo).
   // Tarjeta de un jugador según su estado
-  function tarjeta(j, ganador, botones) {
-    const clase = j.eliminado ? ' fuera' : j.infectado ? ' inf' : j.curado ? ' curado' : '';
+  function tarjeta(j, ganador, botones, pasados) {
+    const clase = j.eliminado ? ' fuera' : j.infectado ? ' inf' : ' sano';
+    const etiqueta = j.eliminado ? 'Muerto' : j.infectado ? 'Infectado' : rango(pasados.get(j.num));
     let pie = '';
-    if (j.eliminado) pie = `<span class="cayo">💀 ${j.juego ? e(j.juego) + ' · ' + e(corta(j.fecha)) : 'Eliminado'}</span>`;
+    if (j.eliminado) pie = `<span class="cayo">💀 ${j.juego ? e(j.juego) + ' · ' + e(corta(j.fecha)) : 'Muerto'}</span>`;
     else if (j.infectado) pie = `<span class="info-inf">🧟 Infectado${j.inf_juego ? ' · ' + e(j.inf_juego) : ''}</span><span class="plazo">${j.vence ? 'Se cura antes del ' + e(corta(j.vence)) : 'Se cura antes del próximo juego'}</span>`;
-    else if (j.curado) pie = `<span class="info-cura">💉 Curado${j.cura ? ' · ' + e(j.cura) : ''}</span>`;
+    else if (j.curado) pie = `<span class="info-cura">💉 Se curó${j.cura ? ' · ' + e(j.cura) : ''}</span>`;
     return `<div class="wg-j${clase}${j.yo ? ' yo' : ''}${ganador === j ? ' gana' : ''}">
-      ${j.eliminado ? SANGRE : j.infectado ? VENAS : ''}<span class="sup">Superviviente</span><span class="n mono">nº ${j.num}</span><span class="nm">${e(j.nombre)}${j.yo ? ' (tú)' : ''}</span>
+      ${j.eliminado ? SANGRE : j.infectado ? VENAS : ''}<span class="sup">${e(etiqueta)}</span><span class="n mono">nº ${j.num}</span><span class="nm">${e(j.nombre)}${j.yo ? ' (tú)' : ''}</span>
       ${pie}${botones(j)}</div>`;
   }
   // Rejilla de jugadores: primero infectados (para verlos bien), luego sanos y al final eliminados.
@@ -103,10 +136,11 @@ const WG = (() => {
     const { vivos, infectados, caidos, ganador } = cuentas(d);
     const porNum = (a, b) => a.num - b.num;
     const orden = infectados.slice().sort(porNum).concat(vivos.slice().sort(porNum), caidos.slice().sort((a, b) => String(b.en).localeCompare(String(a.en))));
+    const { pasados } = calcular(d);
     return `<h2 class="seccion">Jugadores <span class="mono">(${d.jugadores.length})</span></h2>
-      <div class="wg-leyenda"><span>🟩 En juego</span><span>🧟 Infectado</span><span>💉 Curado</span><span>💀 Eliminado</span></div>
-      <div class="wg-rejilla">${orden.map(j => tarjeta(j, ganador, botones)).join('')
+      <div class="wg-leyenda"><span>🟩 Sano</span><span>🧟 Infectado</span><span>💀 Muerto</span></div>
+      <div class="wg-rejilla">${orden.map(j => tarjeta(j, ganador, botones, pasados)).join('')
         || '<p class="resumen">Todavía no se ha inscrito nadie.</p>'}</div>`;
   }
-  return { num, sup, larga, corta, cuentas, cabecera, juegos, rejilla, esc: e };
+  return { num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
 })();
