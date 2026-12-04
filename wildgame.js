@@ -30,7 +30,7 @@ function datosWild() {
   const dia = id => WGE.dias.find(x => x.id === id);
   return {
     hoy: hoyISO(), inicio: WGE.cfg.inicio, intro: WGE.cfg.intro, inscripciones: WGE.cfg.inscripciones,
-    aviso: WGE.cfg.aviso ? { id: WGE.cfg.aviso_id, texto: WGE.cfg.aviso } : null,
+    aviso: WGE.cfg.aviso ? { id: WGE.cfg.aviso_id, texto: WGE.cfg.aviso } : null, curas: WGE.cfg.curas,
     dias: WGE.dias.map(x => ({ ...x, cerrado: !!x.cerrado_en, hora: x.hora ? x.hora.slice(0, 5) : null,
       empieza: x.hora ? new Date(`${x.fecha}T${x.hora.slice(0, 5)}`).toISOString() : null, caidos: WGE.jug.filter(j => j.eliminado_dia === x.id && !j.salio_en).length })),
     eventos: (WGE.eventos || []).map(v => ({ num: (WGE.jug.find(j => j.chaval_id === v.chaval_id) || {}).num, tipo: v.tipo, dia: v.dia_id, nota: v.nota })).filter(v => v.num),
@@ -80,6 +80,8 @@ function pintarWild(forzar = false) {
       const v = infectados.map(j => j.vence).filter(Boolean).sort()[0];
       return `<div class="tarjeta wg-aviso-inf">
       <b>🧟 ${infectados.length} infectado${infectados.length > 1 ? 's' : ''} sin curar</b>
+      <label>Formas de curarse (una por línea; las ven los infectados)<textarea id="wg-curas" rows="3" maxlength="1000">${esc(WGE.borradorCuras != null ? WGE.borradorCuras : (WGE.cfg.curas || ''))}</textarea></label>
+      <button type="button" class="btn btn-borde btn-peq" data-wg-curas-guardar>Guardar formas de curarse</button>
       <p>Pulsa <b>💉 Curar</b> en quien se recupere. ${v ? `Los que sigan infectados pasarán solos a <b>eliminados</b> el <b>${esc(WG.larga(v))}</b> (día del siguiente juego).` : 'Los que sigan infectados pasarán solos a <b>eliminados</b> cuando llegue el día del siguiente juego (todavía no lo has añadido).'}</p>
     </div>`; })() : ''}
     ${htmlTerminarWild()}
@@ -121,6 +123,11 @@ function enlazarWild() {
     const b = ev.target.closest('button'); if (!b) return;
     const d = b.dataset;
     const ok = r => { if (r.error) throw r.error; };
+    if ('wgCurasGuardar' in d) {
+      const t = ($('#wg-curas').value || '').trim();
+      WGE.borradorCuras = null;
+      return accionWild(() => E.sb.from('cj_wg_config').update({ curas: t || null }).eq('id', 1).then(ok), '💉 Formas de curarse guardadas');
+    }
     if (d.wgTerminar || d.wgReabrir) {
       const id = Number(d.wgTerminar || d.wgReabrir), x = WGE.dias.find(y => y.id === id);
       if (!x) return;
@@ -179,6 +186,7 @@ function enlazarWild() {
   v.addEventListener('input', ev => {
     if (ev.target.id === 'wg-buscar') pintarBusquedaWild();
     if (ev.target.id === 'wg-aviso-txt') WGE.borradorAviso = ev.target.value;
+    if (ev.target.id === 'wg-curas') WGE.borradorCuras = ev.target.value;
     if (ev.target.id === 'wg-puls-buscar') filtrarPulserasWild();
     if (['wg-fecha', 'wg-hora', 'wg-juego', 'wg-normas'].includes(ev.target.id)) {
       WGE.borrador = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value };

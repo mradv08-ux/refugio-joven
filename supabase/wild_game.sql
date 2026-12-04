@@ -242,3 +242,5 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
    Superviviente experimentado → Rastreador del Yermo → Guardián del Refugio → Leyenda de la Zona Cero. */
 -- 04/12: cj_wg_dias.hora (hora del juego) y cj_wg_portal devuelve 'hora' y 'empieza' para la cuenta atrás
 -- (migración «wild_game_hora_juego»). La orda: 19:00.
+-- 04/12: cj_wg_config.curas (formas de curarse, una por línea) y cj_wg_portal devuelve 'curas'
+-- (migración «wild_game_formas_curarse»).

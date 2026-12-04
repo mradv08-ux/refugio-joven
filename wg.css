@@ -161,3 +161,9 @@
   color:#ffd9d2;background:rgba(179,23,27,.35);border:1px solid #b3171b;border-radius:999px;padding:3px 10px}
 .wg-cuenta-cab{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 10px}
 .wg-cuenta-cab small{color:#ffbdb3;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+/* Formas de curarse */
+.wg-curas{margin-top:10px;text-align:left;background:linear-gradient(135deg,rgba(63,167,201,.18),rgba(0,0,0,.25));border:1px solid #3fa7c9;border-radius:12px;padding:12px;display:grid;gap:8px}
+.wg-curas b{color:#8fd8f0}
+.wg-curas ol{margin:0;padding-left:20px;display:grid;gap:6px;font-weight:700}
+.wg-curas small{color:var(--muted);text-align:center}
+.wg-ig{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;text-decoration:none;width:100%}

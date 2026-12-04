@@ -76,13 +76,22 @@ const WG = (() => {
       ${estado ? `<div class="wg-estado">${estado}</div>` : ''}
     </div>`;
   }
+  // Formas de curarse (las escribe el equipo, una por línea)
+  const IG = 'https://www.instagram.com/thewildside_es/';
+  function curas(d, titulo = '💉 Para curarte, haz UNA de estas:') {
+    const ls = String(d.curas || '').split('\n').map(x => x.trim()).filter(Boolean);
+    if (!ls.length) return '';
+    return `<div class="wg-curas"><b>${e(titulo)}</b><ol>${ls.map(x => `<li>${e(x)}</li>`).join('')}</ol>
+      <a class="btn btn-grande wg-ig" href="${IG}" target="_blank" rel="noopener">📲 Abrir Instagram de The Wild Side</a>
+      <small>Cuando lo hagas, enséñaselo al equipo en recepción y te curan.</small></div>`;
+  }
   // Normas generales del Wild Game (siempre visibles)
-  function comoFunciona(abierto = false) {
+  function comoFunciona(abierto = false, d = {}) {
     return `<details class="tarjeta wg-como"${abierto ? ' open' : ''}><summary>📜 Cómo funciona el Wild Game</summary>
       <ol>
         <li><b>Cada día de juego hay una prueba distinta.</b> Lee abajo sus instrucciones para llegar preparado.</li>
         <li><b>Si pierdes, no quedas eliminado al momento:</b> te conviertes en <b>🧟 infectado</b>.</li>
-        <li><b>Tienes hasta el siguiente juego para curarte 💉.</b> El equipo te dirá qué puedes hacer y decide quién se cura.</li>
+        <li><b>Tienes hasta el siguiente juego para curarte 💉.</b> ${d.curas ? 'Formas de curarse: ' + String(d.curas).split('\n').map(x => x.trim()).filter(Boolean).map(e).join(' · ') + '.' : 'El equipo te dirá qué puedes hacer'} El equipo decide quién se cura.</li>
         <li><b>Si llega el día del siguiente juego y sigues infectado, mueres 💀.</b></li>
         <li><b>Cada juego que pasas sano subes de rango:</b> ${RANGOS.map(e).join(' → ')}.</li>
         <li><b>Gana el último superviviente.</b> 🏆</li>
@@ -111,7 +120,7 @@ const WG = (() => {
     const ini = inicio(d);
     const deHoy = d.dias.filter(x => x.fecha === d.hoy);
     const sig = d.dias.filter(x => x.fecha > d.hoy)[0];
-    let h = comoFunciona(false);
+    let h = comoFunciona(false, d);
     if (deHoy.length) h += `<h2 class="seccion">🎯 Juego de hoy</h2>${deHoy.map(x => tarjetaJuego(x, x.cerrado ? '✅ Terminado' : '')).join('')}`;
     if (sig) h += `<h2 class="seccion">⏭️ Próximo juego</h2>${tarjetaJuego(sig, '📖 Léelo con tiempo')}`;
     if (!deHoy.length && !sig) h += `<div class="tarjeta"><p class="resumen">${ini ? e(ini.txt) + '. ' : ''}Pronto publicaremos el próximo juego. ¡Atento!</p></div>`;
@@ -158,5 +167,5 @@ const WG = (() => {
       <div class="wg-rejilla">${orden.map(j => tarjeta(j, ganador, botones, pasados)).join('')
         || '<p class="resumen">Todavía no se ha inscrito nadie.</p>'}</div>`;
   }
-  return { num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
+  return { curas, num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
 })();
