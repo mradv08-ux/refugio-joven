@@ -214,3 +214,15 @@
 .wg-partida .btn{white-space:normal}
 .wg-narr{min-width:0}
 .wg-narr .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Cartas de rol con las ilustraciones de The Wild Side */
+.wg-rol .wg-rol-logo{width:96px;height:96px;border-radius:50%;filter:drop-shadow(0 0 14px rgba(129,52,175,.7))}
+.wg-rol.zombi,.wg-rol.superv{position:relative;padding:0;overflow:hidden;min-height:0;display:block;background:#000}
+.wg-rol .wg-rol-img{display:block;width:100%;height:auto;max-height:62vh;object-fit:cover;object-position:top}
+.wg-rol-pie{position:absolute;left:0;right:0;bottom:0;display:grid;gap:4px;padding:40px 14px 12px;text-align:center;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.78) 40%,rgba(0,0,0,.92))}
+.wg-rol-pie .tit{font-family:var(--display);font-size:1.8rem;letter-spacing:.03em}
+.wg-rol.zombi .wg-rol-pie .tit{color:#c9e47a;text-shadow:0 0 14px rgba(143,176,66,.8)}
+.wg-rol.superv .wg-rol-pie .tit{color:#8fd8f0;text-shadow:0 0 14px rgba(63,167,201,.8)}
+.wg-rol-pie .txt{font-size:.92rem;color:#fff}
+.wg-rol-pie small{color:#bbb}
+.wg-rol-mini{width:90px;border-radius:10px;margin:4px auto}
