@@ -249,3 +249,6 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- 05/12: la infección dura dos juegos más (cj_wg_vence = 3.er juego después del de la infección,
 -- migración «wild_game_infeccion_dos_juegos»). Curarse cuesta 1 cura + 1 por cada juego jugado
 -- estando infectado (máx. 3); lo calcula WG.costeCura en wg-comun.js.
+-- 05/12: partidas con roles secretos (El Refugio): cj_wg_partidas, cj_wg_partida_jugadores,
+-- cj_wg_iniciar_partida(partida) reparte zombis (≤5: 1, ≤10: 2, más: 3). cj_wg_portal devuelve 'partida'
+-- con el rol del chaval solo cuando está en juego. Migración «wild_game_partidas_roles».

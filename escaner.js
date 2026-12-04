@@ -28,8 +28,10 @@ function codigoDeQR(texto) {
   return c.length === 8 ? c : null;
 }
 
-async function abrirEscaner() {
-  abrirModal('📷 Escanear entrada', `
+// opciones.titulo y opciones.alLeer(chaval) → { ok, html } para usar el escáner en otras cosas (p. ej. la partida)
+async function abrirEscaner(opciones = {}) {
+  if (opciones instanceof Event) opciones = {};
+  abrirModal(opciones.titulo || '📷 Escanear entrada', `
     <div class="escaner">
       <video id="esc-video" playsinline muted autoplay></video>
       <div class="esc-marco" aria-hidden="true"></div>
@@ -104,6 +106,13 @@ async function abrirEscaner() {
     if (!c) {
       flash(false); vibrar(200);
       apuntarLista(`<div class="esc-item mal">❓ QR no reconocido. Puede que sea un código antiguo: dale uno nuevo desde su ficha.</div>`);
+      return;
+    }
+    if (typeof opciones.alLeer === 'function') {
+      const r = await opciones.alLeer(c);
+      flash(r.ok); vibrar(r.ok ? 40 : 200);
+      apuntarLista(r.html);
+      if (r.estado) estado(r.estado);
       return;
     }
     const yaDentro = E.entradas.some(e => e.chaval_id === c.id && e.fecha === E.diaPuerta);

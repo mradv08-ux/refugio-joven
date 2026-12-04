@@ -184,3 +184,33 @@
 .wg-cura-check{flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-weight:700;font-size:.85rem;white-space:nowrap}
 .wg-cura-check input{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 .wg-sube{color:#ffd2b0;text-align:left}
+
+/* ---------- Partida con roles (El Refugio) ---------- */
+.wg-partida{display:grid;gap:10px;border:1.5px solid #8134af;background:linear-gradient(135deg,rgba(129,52,175,.22),transparent 70%),var(--panel)}
+.wg-partida.en-juego{border-color:var(--flame)}
+.wg-partida p{margin:0}
+.wg-partida-cuenta{font-weight:700}
+.wg-partida-cuenta b{font-size:1.25rem;color:var(--flame-hi)}
+.wg-partida-lista{display:flex;flex-wrap:wrap;gap:6px}
+.wg-partida-lista .wg-chip{display:inline-flex;align-items:center;gap:2px;padding-right:2px}
+.wg-narr{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line)}
+.wg-narr .nm{flex:1;font-weight:700}
+.wg-narr.zombi{border-color:#6e8c34;background:rgba(90,115,48,.25)}
+.wg-narr.superviviente{border-color:#3fa7c9;background:rgba(63,167,201,.12)}
+.wg-narr.fuera .nm{text-decoration:line-through;opacity:.6}
+.wg-partida-yo{margin-top:10px;display:grid;gap:8px;text-align:center;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid #8134af;color:#fff}
+.wg-partida-yo b{display:block;color:#e2c3ff}
+.wg-partida-yo small{color:var(--muted)}
+.wg-rol{display:grid;justify-items:center;gap:4px;width:100%;min-height:190px;align-content:center;border-radius:14px;border:2px dashed #8134af;cursor:pointer;color:#fff;padding:14px;
+  background:repeating-linear-gradient(45deg,#2a1638 0 12px,#341b46 12px 24px)}
+.wg-rol .ico{font-size:3rem;line-height:1}
+.wg-rol .tit{font-family:var(--display);font-size:1.7rem}
+.wg-rol .txt{font-size:.92rem;opacity:.9}
+.wg-rol.zombi{border:2px solid #8fb042;background:radial-gradient(120% 90% at 50% 0,#5a7330 0,#34451c 55%,#1f2911 100%)}
+.wg-rol.zombi .tit{color:#c9e47a}
+.wg-rol.superv{border:2px solid #3fa7c9;background:radial-gradient(120% 90% at 50% 0,#1f5a73 0,#153a4a 55%,#0d1f27 100%)}
+.wg-rol.superv .tit{color:#8fd8f0}
+.wg-partida{grid-template-columns:minmax(0,1fr)}
+.wg-partida .btn{white-space:normal}
+.wg-narr{min-width:0}
+.wg-narr .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
