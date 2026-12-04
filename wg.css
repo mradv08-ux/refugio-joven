@@ -179,3 +179,8 @@
 .wg-menu-cura.usada small{grid-column:1}
 .wg-menu-cura.usada .mini{grid-row:1 / span 2;grid-column:2}
 .wg-curas li.gastada{text-decoration:line-through;opacity:.55;font-weight:400}
+.wg-menu-coste{padding:10px 12px;border-radius:10px;background:rgba(240,106,18,.14);border:1px dashed var(--flame);color:#ffd2b0}
+.wg-menu-coste b{color:var(--flame-hi)}
+.wg-cura-check{flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-weight:700;font-size:.85rem;white-space:nowrap}
+.wg-cura-check input{width:22px;height:22px;min-height:0;accent-color:var(--green)}
+.wg-sube{color:#ffd2b0;text-align:left}

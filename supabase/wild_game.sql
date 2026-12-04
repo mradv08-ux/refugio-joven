@@ -246,3 +246,6 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- (migración «wild_game_formas_curarse»).
 -- 04/12: cj_wg_curas_usadas (chaval_id, opcion, dia_id): cada forma de curarse sirve una vez por jugador.
 -- cj_wg_portal devuelve yo.curas_usadas (migración «wild_game_curas_usadas»).
+-- 05/12: la infección dura dos juegos más (cj_wg_vence = 3.er juego después del de la infección,
+-- migración «wild_game_infeccion_dos_juegos»). Curarse cuesta 1 cura + 1 por cada juego jugado
+-- estando infectado (máx. 3); lo calcula WG.costeCura en wg-comun.js.

@@ -156,7 +156,7 @@ function pintarWild() {
   let estado;
   if (!dentro) estado = '<p>No participas en este Wild Game, pero puedes seguirlo aquí.</p>';
   else if (yo.eliminado) estado = `<div class="wg-yo fuera"><b>${WG.sup(yo.num)}</b>💀 Estás muerto. ¡Gracias por jugar!</div>`;
-  else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.sup(yo.num)}</b>🧟 Estás infectado. ${yo.vence ? `Tienes hasta antes del <strong>${WG.larga(yo.vence)}</strong> para curarte` : 'Tienes hasta el próximo juego para curarte'}: habla con el equipo. Si no te curas, morirás.</div>${WG.curas(wg, yo.curas_usadas || [])}`;
+  else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.sup(yo.num)}</b>🧟 Estás infectado. ${yo.vence ? `Si no te curas, morirás el <strong>${WG.larga(yo.vence)}</strong>` : 'Tienes dos juegos para curarte'}. Cuanto más tardes, más curas te costará.</div>${WG.curas(wg, yo.curas_usadas || [], WG.costeCura(wg, (wg.jugadores.find(x => x.yo) || {}).inf_dia))}`;
   else estado = `<div class="wg-yo sano"><b>${WG.sup(yo.num)}</b><span class="wg-rango">🎖️ ${WG.esc(rangoYo)}</span>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Estás sano. Aguanta.'}</div>`;
   caja.innerHTML = WG.cabecera(wg, estado) + WG.juegos(wg) + WG.rejilla(wg) + WG.historial(wg) + '<div class="wg-sep"></div>';
   mostrarAnuncioWild(dentro);
