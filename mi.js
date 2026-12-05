@@ -164,7 +164,6 @@ function pintarWild() {
 
 /* ---------- Partida con roles secretos (El Refugio) ---------- */
 let rolVisible = false;
-const ROLES_IMG = { zombi: ['merodeador', 'propagador'], superviviente: ['yaku', 'syba', 'superviviente'] };
 function htmlPartida(dentro, yo) {
   const p = wg && wg.partida;
   if (!p) return '';
@@ -177,19 +176,18 @@ function htmlPartida(dentro, yo) {
     return '';
   }
   if (!p.unido) return p.estado === 'en_juego' ? `<div class="wg-partida-yo"><b>🃏 «${WG.esc(juego)}» ha empezado</b>${p.jugadores} jugadores${zs}.</div>` : '';
-  const esZombi = p.rol === 'zombi';
+  const R = WG.rol(p.rol);
   // Ilustración del rol: siempre la misma para cada jugador (según su número)
-  const pool = ROLES_IMG[esZombi ? 'zombi' : 'superviviente'];
-  const img = `img/roles/${pool[(yo && yo.num ? yo.num : 0) % pool.length]}.jpg`;
+  const img = `img/roles/${R.img[(yo && yo.num ? yo.num : 0) % R.img.length]}.jpg`;
   if (!rolVisible) { const pre = new Image(); pre.src = img; }
-  if (p.estado === 'terminada') return `<div class="wg-partida-yo"><b>🃏 Partida terminada</b><img src="${img}" alt="" class="wg-rol-mini">Eras ${esZombi ? '🧟 ZOMBI' : '🛡️ SUPERVIVIENTE'}.</div>`;
+  if (p.estado === 'terminada') return `<div class="wg-partida-yo"><b>🃏 Partida terminada</b><img src="${img}" alt="" class="wg-rol-mini">Eras ${R.tit}.</div>`;
   return `<div class="wg-partida-yo">
     <b>🃏 «${WG.esc(juego)}» · ${p.jugadores} jugadores${zs}</b>
-    <button type="button" class="wg-rol ${rolVisible ? (esZombi ? 'zombi' : 'superv') : 'oculto-rol'}" data-wg-rol aria-label="${rolVisible ? 'Ocultar mi rol' : 'Ver mi rol en secreto'}">
+    <button type="button" class="wg-rol ${rolVisible ? 'abierto ' + (p.rol || 'superviviente') : 'oculto-rol'}" data-wg-rol aria-label="${rolVisible ? 'Ocultar mi rol' : 'Ver mi rol en secreto'}">
       ${rolVisible
         ? `<img src="${img}" alt="" class="wg-rol-img"><span class="wg-rol-pie">
-            <span class="tit">${esZombi ? '🧟 ZOMBI' : '🛡️ SUPERVIVIENTE'}</span>
-            <span class="txt">${esZombi ? 'Infecta a los supervivientes sin que te descubran.' : 'Descubre quién es zombi antes de que os infecten a todos.'}</span>
+            <span class="tit">${R.tit}</span>
+            <span class="txt">${R.txt}</span>
             <small>Toca para ocultarlo</small></span>`
         : '<img src="img/logo.png" alt="" class="wg-rol-logo"><span class="tit">Tu rol secreto</span><span class="txt">Tápate y toca para verlo. Que nadie lo vea.</span>'}
     </button>

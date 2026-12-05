@@ -256,3 +256,7 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- Coste: 1 cura hasta que termine el siguiente juego, 2 hasta el otro, 3 hasta el 3.º.
 -- Arreglo: 33 infectados de La orda pasados a muertos por la regla antigua vuelven a infectados
 -- (migración «wild_game_muere_al_terminar_4o»).
+
+-- 2026-12-05 · Roles sanadora (Kura) y ejecutor (Syba) en El Refugio
+-- rol check: ('zombi','superviviente','sanadora','ejecutor')
+-- cj_wg_iniciar_partida: tras los zombis, 1 sanadora si quedan ≥2 supervivientes y 1 ejecutor si quedan ≥3.

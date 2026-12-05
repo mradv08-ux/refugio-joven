@@ -179,5 +179,13 @@ const WG = (() => {
       <div class="wg-rejilla">${orden.map(j => tarjeta(j, ganador, botones, pasados)).join('')
         || '<p class="resumen">Todavía no se ha inscrito nadie.</p>'}</div>`;
   }
-  return { curas, costeCura, num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
+  // Roles de El Refugio (partida con roles secretos)
+  const ROLES = {
+    zombi:         { ico: '🧟', nombre: 'Zombi',         tit: '🧟 ZOMBI',         img: ['merodeador', 'propagador'], bando: 'zombi', txt: 'Infecta a los supervivientes sin que te descubran.' },
+    superviviente: { ico: '🛡️', nombre: 'Superviviente', tit: '🛡️ SUPERVIVIENTE', img: ['yaku'],  bando: 'superv', txt: 'Descubre quién es zombi antes de que os infecten a todos.' },
+    sanadora:      { ico: '💉', nombre: 'Sanadora',      tit: '💉 SANADORA',      img: ['kura'],  bando: 'superv', txt: 'Eres de los supervivientes. Cada noche puedes salvar a alguien de la infección (también a ti).' },
+    ejecutor:      { ico: '⚔️', nombre: 'Ejecutor',      tit: '⚔️ EJECUTOR',      img: ['syba'],  bando: 'superv', txt: 'Eres de los supervivientes. Puedes ejecutar a quien creas que es zombi… pero si fallas, cae un inocente.' },
+  };
+  const rol = r => ROLES[r] || ROLES.superviviente;
+  return { ROLES, rol, curas, costeCura, num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
 })();

@@ -228,3 +228,17 @@
 .wg-rol-mini{width:90px;border-radius:10px;margin:4px auto}
 .wg-tarde{border:1px dashed var(--gold);border-radius:10px;padding:8px 10px}
 .wg-tarde summary{cursor:pointer;font-weight:800;color:var(--gold);min-height:32px;display:flex;align-items:center}
+
+/* Roles especiales: sanadora y ejecutor */
+.wg-narr.sanadora{border-color:#e05a8a;background:rgba(224,90,138,.14)}
+.wg-narr.ejecutor{border-color:#d9a23a;background:rgba(217,162,58,.15)}
+.wg-narr-rol{font-weight:600;font-size:.75em;opacity:.85}
+.wg-rol.abierto{position:relative;padding:0;overflow:hidden;min-height:0;display:block;background:#000}
+.wg-rol.abierto.zombi{border:2px solid #8fb042}
+.wg-rol.abierto.superviviente{border:2px solid #3fa7c9}
+.wg-rol.abierto.sanadora{border:2px solid #e05a8a}
+.wg-rol.abierto.ejecutor{border:2px solid #d9a23a}
+.wg-rol.abierto.zombi .wg-rol-pie .tit{color:#c9e47a;text-shadow:0 0 14px rgba(143,176,66,.8)}
+.wg-rol.abierto.superviviente .wg-rol-pie .tit{color:#8fd8f0;text-shadow:0 0 14px rgba(63,167,201,.8)}
+.wg-rol.abierto.sanadora .wg-rol-pie .tit{color:#ffa3c4;text-shadow:0 0 14px rgba(224,90,138,.85)}
+.wg-rol.abierto.ejecutor .wg-rol-pie .tit{color:#ffd27a;text-shadow:0 0 14px rgba(217,162,58,.85)}
