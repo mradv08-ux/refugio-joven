@@ -239,7 +239,7 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
    cj_wg_eventos (infectado / curado / muerto por juego) se rellena solo con un trigger
    sobre cj_wg_jugadores. cj_wg_portal devuelve 'eventos', 'cerrado' y 'elim_dia'.
    Migración «wild_game_historial_rangos». Rangos (en wg-comun.js): Superviviente →
-   Superviviente experimentado → Rastreador del Yermo → Guardián del Refugio → Leyenda de la Zona Cero. */
+   Superviviente experimentado → Saqueador → Guardián del Refugio → Leyenda de la Zona Cero. */
 -- 04/12: cj_wg_dias.hora (hora del juego) y cj_wg_portal devuelve 'hora' y 'empieza' para la cuenta atrás
 -- (migración «wild_game_hora_juego»). La orda: 19:00.
 -- 04/12: cj_wg_config.curas (formas de curarse, una por línea) y cj_wg_portal devuelve 'curas'

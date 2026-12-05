@@ -27,7 +27,7 @@ const WG = (() => {
     + '<path d="M104 -2c-2 10 6 14 3 24s-10 10-9 18" stroke-width="1.6"/><path d="M8 92c4-10-4-16 2-26" stroke-width="1.5"/></g></svg>';
 
   // Rangos: empiezan como Superviviente y suben uno por cada juego terminado que pasan sanos
-  const RANGOS = ['Superviviente', 'Superviviente experimentado', 'Rastreador del Yermo', 'Guardián del Refugio', 'Leyenda de la Zona Cero'];
+  const RANGOS = ['Superviviente', 'Superviviente experimentado', 'Saqueador', 'Guardián del Refugio', 'Leyenda de la Zona Cero'];
   const rango = n => RANGOS[Math.min(n || 0, RANGOS.length - 1)];
 
   // Cuántos juegos terminados ha pasado sano cada jugador, y qué pasó en cada juego
