@@ -86,7 +86,7 @@ function pintarWild(forzar = false) {
       <b>🧟 ${infectados.length} infectado${infectados.length > 1 ? 's' : ''} sin curar</b>
       <label>Formas de curarse (una por línea; las ven los infectados)<textarea id="wg-curas" rows="3" maxlength="1000">${esc(WGE.borradorCuras != null ? WGE.borradorCuras : (WGE.cfg.curas || ''))}</textarea></label>
       <button type="button" class="btn btn-borde btn-peq" data-wg-curas-guardar>Guardar formas de curarse</button>
-      <p>Pulsa <b>💉 Curar</b> en quien se recupere. ${v ? `El primero que muera si no se cura será el <b>${esc(WG.larga(v))}</b> (3.er juego desde que se infectó). Curarse cuesta 1 cura más por cada juego que pasan infectados.` : 'Mueren al llegar el 3.er juego desde que se infectaron (aún no están añadidos). Curarse cuesta 1 cura más por cada juego que pasan infectados.'}</p>
+      <p>Pulsa <b>💉 Curar</b> en quien se recupere. ${v ? `Si no se curan, morirán al <b>terminar el juego del ${esc(WG.larga(v))}</b> (3.er juego después del que se infectaron). Curarse cuesta 1 cura hasta que termine el siguiente juego, luego 2 y luego 3.` : 'Si no se curan, mueren al terminar el 3.er juego después del que se infectaron (aún no está añadido). Curarse cuesta 1 cura hasta que termine el siguiente juego, luego 2 y luego 3.'}</p>
     </div>`; })() : ''}
     ${htmlTerminarWild()}
     ${htmlPartidaWild()}

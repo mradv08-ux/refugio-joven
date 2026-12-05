@@ -92,7 +92,7 @@ const WG = (() => {
     const quedan = ls.filter(x => !usadas.includes(x));
     if (quedan.length < coste) return `<div class="wg-curas"><b>💉 Curarte ahora cuesta ${coste} curas y te quedan ${quedan.length}.</b><small>Habla con el equipo en recepción.</small></div>`;
     return `<div class="wg-curas"><b>💉 Curarte ahora te cuesta ${coste === 1 ? '1 cura' : coste + ' curas'} (te quedan ${quedan.length}). Haz ${coste === 1 ? 'UNA' : coste} de estas:</b>
-      ${coste < 3 ? '<small class="wg-sube">⚠️ Cada juego que pases infectado, curarte costará 1 cura más.</small>' : ''}<ol>${ls.map(x => usadas.includes(x)
+      ${coste < 3 ? `<small class="wg-sube">⚠️ Cuando termine el próximo juego, curarte costará ${coste + 1} curas.</small>` : '<small class="wg-sube">⚠️ Última oportunidad: si termina el próximo juego sin curarte, mueres.</small>'}<ol>${ls.map(x => usadas.includes(x)
       ? `<li class="gastada">${e(x)} <small>· ya la usaste</small></li>` : `<li>${e(x)}</li>`).join('')}</ol>
       <a class="btn btn-grande wg-ig" href="${IG}" target="_blank" rel="noopener">📲 Abrir Instagram de The Wild Side</a>
       <small>Cuando lo hagas, enséñaselo al equipo en recepción y te curan.</small></div>`;
@@ -103,8 +103,8 @@ const WG = (() => {
       <ol>
         <li><b>Cada día de juego hay una prueba distinta.</b> Lee abajo sus instrucciones para llegar preparado.</li>
         <li><b>Si pierdes, no quedas eliminado al momento:</b> te conviertes en <b>🧟 infectado</b>.</li>
-        <li><b>Puedes seguir infectado dos juegos más, pero curarte cada vez cuesta más 💉:</b> 1 cura antes del siguiente juego, 2 curas si ya has pasado un juego infectado y 3 si has pasado dos. Cada cura sirve una sola vez. ${d.curas ? 'Curas: ' + String(d.curas).split('\n').map(x => x.trim()).filter(Boolean).map(e).join(' · ') + '.' : ''} El equipo decide quién se cura.</li>
-        <li><b>Si llega el 3.er juego desde que te infectaste y sigues infectado, mueres 💀.</b></li>
+        <li><b>Puedes seguir infectado, pero curarte cada vez cuesta más 💉:</b> 1 cura hasta que termine el siguiente juego, luego 2 curas hasta que termine el otro, y luego 3. Cada cura sirve una sola vez. ${d.curas ? 'Curas: ' + String(d.curas).split('\n').map(x => x.trim()).filter(Boolean).map(e).join(' · ') + '.' : ''} El equipo decide quién se cura.</li>
+        <li><b>Si termina el 3.er juego después del que te infectaste y sigues infectado, mueres 💀.</b></li>
         <li><b>Cada juego que pasas sano subes de rango:</b> ${RANGOS.map(e).join(' → ')}.</li>
         <li><b>Gana el último superviviente.</b> 🏆</li>
       </ol>
@@ -161,7 +161,7 @@ const WG = (() => {
     const etiqueta = j.eliminado ? 'Muerto' : j.infectado ? 'Infectado' : rango(pasados.get(j.num));
     let pie = '';
     if (j.eliminado) pie = `<span class="cayo">💀 ${j.juego ? e(j.juego) + ' · ' + e(corta(j.fecha)) : 'Muerto'}</span>`;
-    else if (j.infectado) pie = `<span class="info-inf">🧟 Infectado${j.inf_juego ? ' · ' + e(j.inf_juego) : ''}</span><span class="plazo">${j.vence ? 'Muere el ' + e(corta(j.vence)) + ' si no se cura' : 'Tiene 2 juegos para curarse'}</span>`;
+    else if (j.infectado) pie = `<span class="info-inf">🧟 Infectado${j.inf_juego ? ' · ' + e(j.inf_juego) : ''}</span><span class="plazo">${j.vence ? 'Muere al acabar el juego del ' + e(corta(j.vence)) : 'Aún puede curarse'}</span>`;
     else if (j.curado) pie = `<span class="info-cura">💉 Se curó${j.cura ? ' · ' + e(j.cura) : ''}</span>`;
     return `<div class="wg-j${clase}${j.yo ? ' yo' : ''}${ganador === j ? ' gana' : ''}">
       ${j.eliminado ? SANGRE : j.infectado ? VENAS : ''}<span class="sup">${e(etiqueta)}</span><span class="n mono">nº ${j.num}</span><span class="nm">${e(j.nombre)}${j.yo ? ' (tú)' : ''}</span>

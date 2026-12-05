@@ -252,3 +252,7 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- 05/12: partidas con roles secretos (El Refugio): cj_wg_partidas, cj_wg_partida_jugadores,
 -- cj_wg_iniciar_partida(partida) reparte zombis (≤5: 1, ≤10: 2, más: 3). cj_wg_portal devuelve 'partida'
 -- con el rol del chaval solo cuando está en juego. Migración «wild_game_partidas_roles».
+-- 05/12: muere al TERMINAR el 3.er juego después del de la infección (cj_wg_caducada), no al llegar su día.
+-- Coste: 1 cura hasta que termine el siguiente juego, 2 hasta el otro, 3 hasta el 3.º.
+-- Arreglo: 33 infectados de La orda pasados a muertos por la regla antigua vuelven a infectados
+-- (migración «wild_game_muere_al_terminar_4o»).
