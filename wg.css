@@ -226,3 +226,5 @@
 .wg-rol-pie .txt{font-size:.92rem;color:#fff}
 .wg-rol-pie small{color:#bbb}
 .wg-rol-mini{width:90px;border-radius:10px;margin:4px auto}
+.wg-tarde{border:1px dashed var(--gold);border-radius:10px;padding:8px 10px}
+.wg-tarde summary{cursor:pointer;font-weight:800;color:var(--gold);min-height:32px;display:flex;align-items:center}
