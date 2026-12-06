@@ -286,8 +286,8 @@ let rolVisible = false;
 function htmlQRJuego(dentro, yo) {
   if (!dentro || yo.eliminado) return '';
   const p = wg.partida;
-  if (p && p.unido && p.estado !== 'terminada') return '';
   const hoy = wg.dias.find(x => x.fecha === wg.hoy && !x.cerrado);
+  if (p && p.unido && (p.estado !== 'terminada' || (hoy && !hoy.roles))) return '';
   if (!hoy) return '';
   return `<div class="wg-qr-juego">
     <b>🎟️ Tu QR para «${WG.esc(hoy.juego)}»</b>
@@ -299,7 +299,10 @@ function htmlQRJuego(dentro, yo) {
 function htmlPartida(dentro, yo) {
   const p = wg && wg.partida;
   if (!p) return '';
-  const juego = (wg.dias.find(x => x.id === p.dia) || {}).juego || 'el juego';
+  const diaP = wg.dias.find(x => x.id === p.dia) || {};
+  const juego = diaP.juego || 'el juego';
+  // Juego sin roles: solo una lista de quién juega
+  if (!diaP.roles) return p.unido && p.estado === 'abierta' ? `<div class="wg-partida-yo lista"><b>✅ Estás en la lista de «${WG.esc(juego)}»</b><small>${p.jugadores} jugadores apuntados</small></div>` : '';
   const zs = p.zombis != null ? ` · ${p.zombis} zombi${p.zombis === 1 ? '' : 's'}` : '';
   if (p.estado === 'abierta') {
     if (p.unido) return `<div class="wg-partida-yo"><b>🃏 Estás dentro de «${WG.esc(juego)}»</b>Espera a que el narrador empiece la partida. Entonces verás aquí tu rol secreto. <small>${p.jugadores} jugadores dentro</small></div>`;

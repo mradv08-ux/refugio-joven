@@ -66,7 +66,7 @@ function pintarWild(forzar = false) {
   const pasados = WGE.dias.filter(x => x.fecha <= hoy);
   const porDefecto = WGE.diaElim && WGE.dias.some(x => x.id === WGE.diaElim) ? WGE.diaElim : (pasados.length ? pasados[pasados.length - 1].id : (WGE.dias[0] || {}).id);
   const ed = WGE.editando && WGE.dias.find(x => x.id === WGE.editando);
-  const bz = WGE.borrador || { fecha: ed ? ed.fecha : hoy, hora: ed && ed.hora ? ed.hora.slice(0, 5) : '19:00', juego: ed ? ed.juego : '', normas: ed ? ed.normas : '' };
+  const bz = WGE.borrador || { fecha: ed ? ed.fecha : hoy, hora: ed && ed.hora ? ed.hora.slice(0, 5) : '19:00', juego: ed ? ed.juego : '', normas: ed ? ed.normas : '', roles: ed ? !!ed.roles : false };
   const nOpc = opcionesCura().length;
   const botonCuras = j => nOpc ? `<button class="btn btn-borde btn-curas" data-wg-curar="${j.id}">💉 Curas ${usadasDe(j.id).length}/${nOpc}</button>` : '';
   const botones = j => j.eliminado
@@ -103,6 +103,7 @@ function pintarWild(forzar = false) {
         <label style="flex:1">Hora<input type="time" id="wg-hora" value="${esc(bz.hora || '')}"></label></div>
       <label>Nombre del juego<input id="wg-juego" required maxlength="80" placeholder="Ej.: Luz roja, luz verde" value="${esc(bz.juego)}"></label>
       <label>Explicación y normas<textarea id="wg-normas" rows="6" maxlength="3000" placeholder="Cómo se juega, qué está prohibido y cuándo se elimina a alguien">${esc(bz.normas)}</textarea></label>
+      <label class="check"><input type="checkbox" id="wg-roles" ${bz.roles ? 'checked' : ''}> 🃏 Juego con roles secretos (tipo El Refugio)</label>
       <div class="fila-botones">${ed ? '<button type="button" class="btn btn-borde" data-wg-cancelar>Cancelar</button>' : ''}<button class="btn btn-verde" type="submit">${ed ? 'Guardar' : 'Añadir juego'}</button></div>
       <p class="resumen">Los chavales ven cada juego y sus instrucciones en cuanto lo añades, para que lleguen preparados.</p>
     </form>
@@ -196,8 +197,8 @@ function enlazarWild() {
     if (ev.target.id === 'wg-aviso-txt') WGE.borradorAviso = ev.target.value;
     if (ev.target.id === 'wg-curas') WGE.borradorCuras = ev.target.value;
     if (ev.target.id === 'wg-puls-buscar') filtrarPulserasWild();
-    if (['wg-fecha', 'wg-hora', 'wg-juego', 'wg-normas'].includes(ev.target.id)) {
-      WGE.borrador = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value };
+    if (['wg-fecha', 'wg-hora', 'wg-juego', 'wg-normas', 'wg-roles'].includes(ev.target.id)) {
+      WGE.borrador = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value, roles: $('#wg-roles').checked };
     }
   });
   // Al dejar de escribir, si llegó una actualización mientras tanto, se pinta
@@ -211,7 +212,7 @@ function enlazarWild() {
   v.addEventListener('submit', ev => {
     if (ev.target.id !== 'wg-form') return;
     ev.preventDefault();
-    const datos = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value || null, juego: $('#wg-juego').value.trim(), normas: $('#wg-normas').value.trim() };
+    const datos = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value || null, juego: $('#wg-juego').value.trim(), normas: $('#wg-normas').value.trim(), roles: $('#wg-roles').checked };
     if (!datos.fecha || !datos.juego) return aviso('Pon el día y el nombre del juego.', true);
     const id = WGE.editando;
     accionWild(async () => {
@@ -412,6 +413,7 @@ function htmlPartidaWild() {
   const hoy = WGE.dias.find(x => x.fecha === hoyISO());
   if (!hoy) return '';
   const p = WGE.partida, js = WGE.partidaJug || [];
+  if (!hoy.roles) return htmlListaWild(hoy, p, js);
   if (!p || p.estado === 'terminada') return `<h2 class="seccion">🃏 Partida con roles</h2>
     <div class="tarjeta wg-partida">
       <p>Para juegos como <b>${esc(hoy.juego)}</b>: escaneas el QR de quien juega y la app reparte en secreto <b>zombis</b>, <b>supervivientes</b>, una <b>💉 sanadora</b> y un <b>⚔️ ejecutor</b>. Tú haces de narrador.</p>
@@ -467,9 +469,37 @@ function htmlPartidaWild() {
     </div>`;
 }
 
+// Juego sin roles: solo pasar lista de quién juega hoy (escaneando su QR)
+function htmlListaWild(hoy, p, js) {
+  const n = js.length;
+  const chips = js.slice().sort((a, b) => (jugadorWG(a.chaval_id) || {}).num - (jugadorWG(b.chaval_id) || {}).num)
+    .map(x => `<span class="wg-chip">${esc(nombreWG(x.chaval_id))}${p && p.estado === 'abierta' ? `<button type="button" class="mini" data-wg-partida-quitar="${x.chaval_id}" aria-label="Quitar de la lista">✕</button>` : ''}</span>`).join('');
+  if (!p) return `<h2 class="seccion">📋 Quién juega hoy</h2>
+    <div class="tarjeta wg-partida">
+      <p>Escanea el QR de Mi Refugio de cada jugador para saber quién juega a <b>${esc(hoy.juego)}</b>.</p>
+      <button type="button" class="btn btn-verde btn-grande" data-wg-partida-abrir>📋 Empezar a pasar lista</button>
+    </div>`;
+  return `<h2 class="seccion">📋 Quién juega hoy · ${esc(hoy.juego)}</h2>
+    <div class="tarjeta wg-partida">
+      <div class="wg-partida-cuenta"><b class="mono">${n}</b> jugador${n === 1 ? '' : 'es'} en la lista</div>
+      ${p.estado === 'abierta' ? `<button type="button" class="btn btn-verde btn-grande" data-wg-partida-escanear>📷 Escanear QR de los jugadores</button>` : ''}
+      <div class="wg-partida-lista">${chips || '<span class="resumen">Aún no hay nadie. Que enseñen su QR de Mi Refugio.</span>'}</div>
+      ${p.estado === 'abierta' ? `<details><summary class="resumen" style="cursor:pointer">Añadir a mano (sin QR)</summary>
+        <select id="wg-partida-mano" style="margin-top:8px"><option value="">Elige un jugador…</option>${WGE.jug.filter(j => !j.salio_en && !j.eliminado_en && !js.some(x => x.chaval_id === j.chaval_id)).sort((a, b) => a.num - b.num)
+          .map(j => `<option value="${j.chaval_id}">${esc(nombreWG(j.chaval_id))}</option>`).join('')}</select></details>
+      <button type="button" class="btn btn-borde" data-wg-lista-cerrar>✅ Cerrar la lista</button>` : '<p class="resumen">Lista cerrada.</p><button type="button" class="btn btn-borde" data-wg-lista-reabrir>Reabrir la lista</button>'}
+    </div>`;
+}
+document.addEventListener('click', (ev) => {
+  const reabrir = !!ev.target.closest('[data-wg-lista-reabrir]');
+  if (!reabrir && !ev.target.closest('[data-wg-lista-cerrar]')) return;
+  if (reabrir) return accionWild(() => E.sb.from('cj_wg_partidas').update({ estado: 'abierta' }).eq('id', WGE.partida.id).then(r => { if (r.error) throw r.error; }), 'Lista abierta otra vez');
+  accionWild(() => E.sb.from('cj_wg_partidas').update({ estado: 'terminada' }).eq('id', WGE.partida.id).then(r => { if (r.error) throw r.error; }), 'Lista cerrada');
+});
+
 async function unirPartidaWild(c) {
   const p = WGE.partida;
-  if (!p || p.estado !== 'abierta') return { ok: false, html: '<div class="esc-item mal">La partida no está abierta.</div>' };
+  if (!p || p.estado !== 'abierta') return { ok: false, html: '<div class="esc-item mal">La lista no está abierta.</div>' };
   const j = jugadorWG(c.id);
   if (!j) return { ok: false, html: `<div class="esc-item mal">❌ <b>${esc(c.nombre)}</b> no está en el Wild Game.</div>` };
   if (j.eliminado_en) return { ok: false, html: `<div class="esc-item mal">💀 <b>${esc(c.nombre)}</b> está muerto: no puede jugar.</div>` };
@@ -480,7 +510,7 @@ async function unirPartidaWild(c) {
   pintarWild(true);
   const n = WGE.partidaJug.length;
   return { ok: true, html: `<div class="esc-item ok">✅ <b>${esc(nombreWG(c.id))}</b>${j.infectado_en ? ' · 🧟 infectado' : ''} entra en la partida</div>`,
-           estado: `Apunta al siguiente · <b class="mono">${n}</b> jugadores · ${zombisPara(n)} zombi${zombisPara(n) > 1 ? 's' : ''}` };
+           estado: `Apunta al siguiente · <b class="mono">${n}</b> jugadores${(WGE.dias.find(x => x.id === p.dia_id) || {}).roles ? ` · ${zombisPara(n)} zombi${zombisPara(n) > 1 ? 's' : ''}` : ''}` };
 }
 
 document.addEventListener('click', async (ev) => {
@@ -489,7 +519,7 @@ document.addEventListener('click', async (ev) => {
   const d = b.dataset, ok = r => { if (r.error) throw r.error; };
   const hoy = WGE.dias.find(x => x.fecha === hoyISO());
   if ('wgPartidaAbrir' in d) {
-    return accionWild(() => E.sb.from('cj_wg_partidas').insert({ dia_id: hoy.id }).then(ok), '🃏 Partida abierta: escanea a los jugadores');
+    return accionWild(() => E.sb.from('cj_wg_partidas').insert({ dia_id: hoy.id }).then(ok), hoy.roles ? '🃏 Partida abierta: escanea a los jugadores' : '📋 Lista abierta: escanea a los jugadores');
   }
   if ('wgPartidaEscanear' in d) {
     return abrirEscaner({ titulo: '📷 Entrar en la partida', alLeer: unirPartidaWild });

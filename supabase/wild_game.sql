@@ -264,3 +264,7 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- 2026-12-06 · Los avisos caducan a medianoche (migración cj_wg_aviso_caduca)
 -- cj_wg_config.aviso_dia (lo pone el trigger cj_wg_aviso_dia al cambiar aviso/aviso_id);
 -- cj_wg_portal solo devuelve el aviso si aviso_dia >= hoy (Europe/Madrid).
+
+-- 2026-12-06 · Juegos con o sin roles (migración cj_wg_dias_roles)
+-- cj_wg_dias.roles (bool, por defecto false; El Refugio = true). cj_wg_portal devuelve 'roles' en cada día.
+-- Sin roles, la «partida» sirve solo como lista de quién juega (escaneando el QR).

@@ -329,3 +329,5 @@
 @media (prefers-reduced-motion:reduce){
   .wg-ecg .pulso,.wg-j-ico.bio,.wg-yo-ico.bio,.wg-rejilla .wg-j.inf,.wg-rejilla .wg-j.inf .n,.wg-yo.zombi{animation:none!important}
 }
+.wg-partida-yo.lista{border-color:rgba(0,200,55,.6)}
+.wg-partida-yo.lista b{color:var(--green-ink)}
