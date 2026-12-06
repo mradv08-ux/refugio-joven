@@ -250,3 +250,82 @@
 .wg-qr-juego small{color:var(--muted)}
 .wg-qr-mini{width:min(56vw,200px);padding:8px;border:0;border-radius:12px;background:#fff;cursor:pointer;line-height:0}
 .wg-qr-mini svg{display:block;width:100%;height:auto}
+
+/* =========================================================
+   Estados de los jugadores (v2): ficha con constantes vitales
+   ========================================================= */
+.wg-rejilla{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.wg-rejilla .wg-j{padding:10px 8px 8px;gap:3px;border-radius:14px;min-height:118px;animation:none}
+.wg-j-cab{display:flex;align-items:center;justify-content:center;gap:6px}
+.wg-j-cab .insignia{width:26px;height:28px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.wg-rejilla .wg-j .n{font-size:1.5rem;line-height:1}
+.wg-rejilla .wg-j .n::before{content:"nº";font-size:.55em;opacity:.6;margin-right:2px}
+.wg-rejilla .wg-j .nm{font-size:.86rem}
+.wg-rejilla .wg-j .sup{font-size:.58rem;line-height:1.15;min-height:1.15em}
+.wg-j-ico{font-size:1.3rem;line-height:1}
+.wg-j-ico.bio{color:#d9f08f;text-shadow:0 0 8px rgba(143,176,66,.9);animation:wg-bio 2.2s ease-in-out infinite}
+@keyframes wg-bio{50%{transform:scale(1.15) rotate(8deg)}}
+.wg-tu{position:absolute!important;top:6px;right:-20px;z-index:2!important;transform:rotate(45deg);width:64px;text-align:center;font-size:.56rem;font-weight:900;letter-spacing:.08em;
+  background:var(--green);color:#03250d;padding:1px 0}
+
+/* Línea de constantes vitales */
+.wg-ecg{width:100%;height:16px;margin:2px 0 1px;overflow:visible}
+.wg-ecg path{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.28}
+.wg-ecg .pulso{opacity:1;stroke-dasharray:26 140;stroke-dashoffset:166;animation:wg-pulso 2.4s linear infinite;filter:drop-shadow(0 0 2px currentColor)}
+@keyframes wg-pulso{to{stroke-dashoffset:0}}
+.sano .wg-ecg,.wg-j.sano .wg-ecg{color:#5cff8a}.sano .wg-ecg path{stroke:#5cff8a}
+.inf .wg-ecg,.zombi .wg-ecg{color:#d9f08f}.inf .wg-ecg path,.zombi .wg-ecg path{stroke:#d9f08f}
+.inf .wg-ecg .pulso,.zombi .wg-ecg .pulso{animation:wg-pulso 1.3s steps(14) infinite}
+.fuera .wg-ecg{color:#ff3b30}.fuera .wg-ecg path{stroke:#ff3b30;opacity:.8}
+.fuera .wg-ecg .pulso{display:none}
+
+/* Sano */
+.wg-rejilla .wg-j.sano{border:1.5px solid rgba(0,200,55,.5);
+  background:linear-gradient(180deg,rgba(0,200,55,.18),rgba(0,200,55,.02) 65%),repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),var(--panel)}
+.wg-rejilla .wg-j.sano .sup{color:var(--gold)}
+.wg-rejilla .wg-j.curado{border-color:#3fa7c9;box-shadow:inset 0 0 0 1px rgba(63,167,201,.25)}
+.wg-rejilla .wg-j .info-cura{font-size:.64rem;color:#8fd8f0;line-height:1.2}
+
+/* Infectado */
+.wg-rejilla .wg-j.inf{border:1.5px solid #a8d45a;
+  background:radial-gradient(120% 80% at 50% 0,#62803a 0,#36481d 55%,#1c260f 100%);
+  box-shadow:0 0 0 1px rgba(143,176,66,.25),0 0 16px rgba(143,176,66,.35);animation:wg-latido 2.6s ease-in-out infinite}
+.wg-rejilla .wg-j.inf .n{color:#eaffb0;animation:wg-glitch 3.5s steps(1) infinite}
+@keyframes wg-glitch{0%,90%,100%{transform:none;text-shadow:0 1px 0 #000}92%{transform:translateX(-2px);text-shadow:2px 0 #ff3b30,-2px 0 #5cff8a}95%{transform:translateX(2px);text-shadow:-2px 0 #ff3b30,2px 0 #5cff8a}}
+.wg-rejilla .wg-j.inf .sup{color:#eaffb0;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:99px}
+.wg-rejilla .wg-j.inf .plazo{font-size:.62rem;font-weight:700;color:#d9f08f;background:rgba(0,0,0,.4);border-radius:8px;padding:2px 5px;line-height:1.2}
+
+/* Caído */
+.wg-rejilla .wg-j.fuera{border:1.5px solid #4a1a1a;background:radial-gradient(120% 90% at 50% 0,#2a1414 0,#150b0b 70%);filter:grayscale(.35)}
+.wg-rejilla .wg-j.fuera .n,.wg-rejilla .wg-j.fuera .nm{color:#9a8686;text-decoration:none}
+.wg-rejilla .wg-j.fuera .nm{opacity:.8}
+.wg-rejilla .wg-j.fuera .sup{color:#ff6b62}
+.wg-rejilla .wg-j.fuera .wg-sangre{opacity:.5}
+.wg-sello-caido{margin:2px 0;transform:rotate(-8deg);
+  font-weight:900;font-size:.95rem;letter-spacing:.18em;color:#ff3b30;border:2.5px solid #ff3b30;border-radius:6px;padding:1px 8px;
+  background:rgba(20,6,6,.55);text-shadow:0 0 6px rgba(255,59,48,.5);pointer-events:none}
+.wg-rejilla .wg-j.fuera .cayo{font-size:.62rem;color:#c98a85}
+
+.wg-rejilla .wg-j.yo{box-shadow:0 0 0 2px var(--green),0 0 18px rgba(0,200,55,.45)}
+.wg-rejilla .wg-j.gana{border:2px solid var(--gold);box-shadow:0 0 20px rgba(198,167,76,.5)}
+.wg-leyenda .l-sano{color:#5cff8a}.wg-leyenda .l-inf{color:#d9f08f}.wg-leyenda .l-fuera{color:#ff6b62}
+
+/* Mi estado (arriba, en Mi Refugio) */
+.wg-yo{display:grid;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;position:relative;overflow:hidden}
+.wg-yo-cab{display:flex;align-items:center;gap:12px}
+.wg-yo-cab .insignia{width:48px;height:52px}
+.wg-yo-cab b{display:block;margin:0;font-size:1.25rem}
+.wg-yo-est{font-weight:800;font-size:.95rem}
+.wg-yo.sano .wg-yo-est{color:var(--gold)}
+.wg-yo.zombi .wg-yo-est{color:#eaffb0}
+.wg-yo.fuera .wg-yo-est{color:#ff6b62}
+.wg-yo-ico{font-size:2.4rem;line-height:1;width:48px;text-align:center}
+.wg-yo-ico.bio{color:#d9f08f;text-shadow:0 0 12px rgba(143,176,66,.9);animation:wg-bio 2.2s ease-in-out infinite}
+.wg-yo .wg-ecg{height:22px;margin:4px 0}
+.wg-yo p{margin:0;font-weight:600;font-size:.9rem;line-height:1.35}
+.wg-yo.zombi{animation:wg-latido 2.6s ease-in-out infinite}
+.wg-yo.fuera{background:radial-gradient(120% 90% at 50% 0,#3a1414 0,#170b0b 75%);border:1px solid #5a1c1c}
+
+@media (prefers-reduced-motion:reduce){
+  .wg-ecg .pulso,.wg-j-ico.bio,.wg-yo-ico.bio,.wg-rejilla .wg-j.inf,.wg-rejilla .wg-j.inf .n,.wg-yo.zombi{animation:none!important}
+}

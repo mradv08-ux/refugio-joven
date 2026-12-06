@@ -156,15 +156,28 @@ const WG = (() => {
   }
   // Rejilla de jugadores. «botones(j)» añade controles (solo el equipo).
   // Tarjeta de un jugador según su estado
+  // Línea de constantes vitales: latido normal, irregular o plana
+  const ECG = {
+    sano: 'M0 10 H22 L25 10 L28 3 L31 17 L34 10 H60 L63 10 L66 3 L69 17 L72 10 H100',
+    inf: 'M0 10 H12 L14 6 L16 15 L18 9 H30 L32 3 L34 17 L35 7 L38 12 H52 L54 8 L56 13 H66 L68 2 L71 18 L73 10 H84 L86 7 L88 13 H100',
+    fuera: 'M0 10 H100',
+  };
+  const ecg = k => `<svg class="wg-ecg" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="${ECG[k]}"/><path class="pulso" d="${ECG[k]}"/></svg>`;
   function tarjeta(j, ganador, botones, pasados) {
-    const clase = j.eliminado ? ' fuera' : j.infectado ? ' inf' : ' sano';
-    const etiqueta = j.eliminado ? 'Muerto' : j.infectado ? 'Infectado' : rango(pasados.get(j.num));
+    const est = j.eliminado ? 'fuera' : j.infectado ? 'inf' : 'sano';
+    const n = pasados.get(j.num) || 0;
+    const etiqueta = j.eliminado ? 'Caído' : j.infectado ? 'Infectado' : rango(n);
+    const icono = j.eliminado ? '<span class="wg-j-ico">💀</span>' : j.infectado ? '<span class="wg-j-ico bio">☣</span>' : insignia(n);
     let pie = '';
-    if (j.eliminado) pie = `<span class="cayo">💀 ${j.juego ? e(j.juego) + ' · ' + e(corta(j.fecha)) : 'Muerto'}</span>`;
-    else if (j.infectado) pie = `<span class="info-inf">🧟 Infectado${j.inf_juego ? ' · ' + e(j.inf_juego) : ''}</span><span class="plazo">${j.vence ? 'Muere al acabar el juego del ' + e(corta(j.vence)) : 'Aún puede curarse'}</span>`;
-    else if (j.curado) pie = `<span class="info-cura">💉 Se curó${j.cura ? ' · ' + e(j.cura) : ''}</span>`;
-    return `<div class="wg-j${clase}${j.yo ? ' yo' : ''}${ganador === j ? ' gana' : ''}">
-      ${j.eliminado ? SANGRE : j.infectado ? VENAS : ''}<span class="sup">${e(etiqueta)}</span><span class="n mono">nº ${j.num}</span><span class="nm">${e(j.nombre)}${j.yo ? ' (tú)' : ''}</span>
+    if (j.eliminado) pie = `<span class="cayo">${j.juego ? e(j.juego) + ' · ' + e(corta(j.fecha)) : 'Muerto'}</span>`;
+    else if (j.infectado) pie = `<span class="plazo">⏳ ${j.vence ? 'Muere tras el juego del ' + e(corta(j.vence)) : 'Aún puede curarse'}</span>`;
+    else if (j.curado) pie = `<span class="info-cura">💉 Curado${j.cura ? ' · ' + e(j.cura) : ''}</span>`;
+    return `<div class="wg-j ${est}${j.curado && !j.infectado && !j.eliminado ? ' curado' : ''}${j.yo ? ' yo' : ''}${ganador === j ? ' gana' : ''}">
+      ${j.eliminado ? SANGRE : j.infectado ? VENAS : ''}${j.yo ? '<span class="wg-tu">TÚ</span>' : ''}
+      <div class="wg-j-cab">${icono}<span class="n mono">${j.num}</span></div>
+      <span class="nm">${e(j.nombre)}</span>
+      ${j.eliminado ? '<span class="wg-sello-caido">CAÍDO</span>' : `<span class="sup">${e(etiqueta)}</span>`}
+      ${ecg(est)}
       ${pie}${botones(j)}</div>`;
   }
   // Rejilla de jugadores: primero infectados (para verlos bien), luego sanos y al final eliminados.
@@ -175,7 +188,7 @@ const WG = (() => {
     const orden = infectados.slice().sort(porNum).concat(vivos.slice().sort(porNum), caidos.slice().sort((a, b) => String(b.en).localeCompare(String(a.en))));
     const { pasados } = calcular(d);
     return `<h2 class="seccion">Jugadores <span class="mono">(${d.jugadores.length})</span></h2>
-      <div class="wg-leyenda"><span>🟩 Sano</span><span>🧟 Infectado</span><span>💀 Muerto</span></div>
+      <div class="wg-leyenda"><span class="l-sano">● Sano</span><span class="l-inf">☣ Infectado</span><span class="l-fuera">💀 Caído</span></div>
       <div class="wg-rejilla">${orden.map(j => tarjeta(j, ganador, botones, pasados)).join('')
         || '<p class="resumen">Todavía no se ha inscrito nadie.</p>'}</div>`;
   }
@@ -220,5 +233,5 @@ const WG = (() => {
       ${emblema}
     </svg>`;
   }
-  return { insignia, ROLES, rol, curas, costeCura, num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
+  return { ecg, insignia, ROLES, rol, curas, costeCura, num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
 })();

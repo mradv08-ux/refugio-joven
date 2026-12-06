@@ -266,10 +266,14 @@ function pintarWild() {
   const yo = wg.yo, dentro = yo && !yo.salio;
   const rangoYo = dentro ? WG.rango(WG.calcular(wg).pasados.get(yo.num)) : '';
   let estado;
+  const nPas = dentro ? Math.min(WG.calcular(wg).pasados.get(yo.num) || 0, 4) : 0;
   if (!dentro) estado = '<p>No participas en este Wild Game, pero puedes seguirlo aquí.</p>';
-  else if (yo.eliminado) estado = `<div class="wg-yo fuera"><b>${WG.sup(yo.num)}</b>💀 Estás muerto. ¡Gracias por jugar!</div>`;
-  else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.sup(yo.num)}</b>🧟 Estás infectado. ${yo.vence ? `Si no te curas, morirás al acabar el juego del <strong>${WG.larga(yo.vence)}</strong>` : 'Aún tienes tiempo para curarte'}. Cuanto más tardes, más curas te costará.</div>${WG.curas(wg, yo.curas_usadas || [], WG.costeCura(wg, (wg.jugadores.find(x => x.yo) || {}).inf_dia))}`;
-  else estado = `<div class="wg-yo sano"><b>${WG.sup(yo.num)}</b><span class="wg-rango">🎖️ ${WG.esc(rangoYo)}</span>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Estás sano. Aguanta.'}</div>`;
+  else if (yo.eliminado) estado = `<div class="wg-yo fuera"><div class="wg-yo-cab"><span class="wg-yo-ico">💀</span><div><b>${WG.sup(yo.num)}</b><span class="wg-yo-est">Has caído</span></div></div>
+      ${WG.ecg('fuera')}<p>Tu Wild Game ha terminado. ¡Gracias por jugar, superviviente!</p></div>`;
+  else if (yo.infectado) estado = `<div class="wg-yo zombi"><div class="wg-yo-cab"><span class="wg-yo-ico bio">☣</span><div><b>${WG.sup(yo.num)}</b><span class="wg-yo-est">Estás infectado</span></div></div>
+      ${WG.ecg('inf')}<p>${yo.vence ? `Si no te curas, morirás al acabar el juego del <strong>${WG.larga(yo.vence)}</strong>` : 'Aún tienes tiempo para curarte'}. Cuanto más tardes, más curas te costará.</p></div>${WG.curas(wg, yo.curas_usadas || [], WG.costeCura(wg, (wg.jugadores.find(x => x.yo) || {}).inf_dia))}`;
+  else estado = `<div class="wg-yo sano"><div class="wg-yo-cab">${WG.insignia(nPas)}<div><b>${WG.sup(yo.num)}</b><span class="wg-yo-est">${WG.esc(rangoYo)}</span></div></div>
+      ${WG.ecg('sano')}<p>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Constantes estables. Sigue así y aguanta.'}</p></div>`;
   caja.innerHTML = WG.cabecera(wg, estado + htmlPartida(dentro, yo) + htmlQRJuego(dentro, yo)) + WG.juegos(wg) + WG.rejilla(wg) + WG.historial(wg) + '<div class="wg-sep"></div>';
   mostrarAnuncioWild(dentro);
 }
