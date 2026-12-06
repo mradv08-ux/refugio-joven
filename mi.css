@@ -1,7 +1,7 @@
 /* =========================================================
    Mi Refugio · portal de los chavales
    ========================================================= */
-#m-app{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#m-app{padding-bottom:calc(var(--barra) + env(safe-area-inset-bottom) + 16px)}
 #m-main{max-width:560px;margin:0 auto;padding:14px 16px}
 .centro-txt{text-align:center}
 .codigo-input{text-align:center;font-size:1.5rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
@@ -133,12 +133,21 @@
 /* Las tarjetas entran una detrás de otra al abrir */
 .carnet.entra{animation:cn-entra .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cn-entra{from{opacity:0;transform:translateY(18px) scale(.97)}}
-#m-main.entrando>*{animation:cn-entra .5s cubic-bezier(.2,.8,.2,1) both}
-#m-main.entrando>*:nth-child(2){animation-delay:.08s}#m-main.entrando>*:nth-child(3){animation-delay:.16s}
-#m-main.entrando>*:nth-child(4){animation-delay:.24s}#m-main.entrando>*:nth-child(5){animation-delay:.32s}
-#m-main.entrando>*:nth-child(n+6){animation-delay:.4s}
+#m-main.entrando .mv>*{animation:cn-entra .5s cubic-bezier(.2,.8,.2,1) both}
+#m-main.entrando .mv>*:nth-child(2){animation-delay:.08s}#m-main.entrando .mv>*:nth-child(3){animation-delay:.16s}
+#m-main.entrando .mv>*:nth-child(4){animation-delay:.24s}#m-main.entrando .mv>*:nth-child(n+5){animation-delay:.32s}
 
 @media (prefers-reduced-motion:reduce){
   .carnet-in{transition:none}
-  .carnet *,.carnet,#m-main.entrando>*{animation:none!important}
+  .carnet *,.carnet,#m-main.entrando .mv>*{animation:none!important}
 }
+
+/* ---------- Pestañas ---------- */
+.mv{display:flex;flex-direction:column;animation:mv-entra .25s ease-out}
+.mv>.seccion:first-child{margin-top:4px}
+@keyframes mv-entra{from{opacity:0;transform:translateY(6px)}}
+#m-app .barra .tab span{font-size:.74rem;text-align:center;line-height:1.1}
+.tab-punto{position:absolute;top:10px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--flame-hi);box-shadow:0 0 8px var(--flame-hi);animation:cn-pista 1.6s ease-in-out infinite}
+#m-app .toast{bottom:calc(var(--barra) + 14px + env(safe-area-inset-bottom))}
+#mv-juegos .yo-caja{margin:0 0 10px}
+#mv-juegos #m-juegos{margin-top:4px}

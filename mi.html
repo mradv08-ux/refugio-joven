@@ -63,17 +63,38 @@
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10 17v-3H3v-4h7V7l5 5-5 5zm2-15h7a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-7v-2h7V4h-7V2z"/></svg>
     </button>
   </header>
-  <main class="vista" id="m-main">
-    <div id="m-carnet"></div>
-    <div id="m-wild"></div>
-    <div id="m-yo"></div>
-    <h2 class="seccion">Juegos y listas de espera</h2>
-    <p class="resumen">Se actualiza solo. Cuando te toque, ve a recepción: allí os dan el juego.</p>
-    <div id="m-aviso-reserva"></div>
-    <div id="m-juegos" class="lista"></div>
-    <div id="m-faltas"></div>
+  <main id="m-main">
+    <section class="mv" id="mv-dni">
+      <div id="m-carnet"></div>
+      <div id="m-faltas"></div>
+    </section>
+    <section class="mv oculto" id="mv-juegos">
+      <h2 class="seccion">Juegos y listas de espera</h2>
+      <div id="m-yo"></div>
+      <p class="resumen">Se actualiza solo. Cuando te toque, ve a recepción: allí os dan el juego.</p>
+      <div id="m-aviso-reserva"></div>
+      <div id="m-juegos" class="lista"></div>
+    </section>
+    <section class="mv oculto" id="mv-wild">
+      <div id="m-wild"></div>
+    </section>
     <p class="pie centro-txt">by The Wild Side · Que la plaga se propague ☢️</p>
   </main>
+
+  <nav class="barra" aria-label="Secciones">
+    <button class="tab activo" data-mv="dni">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM8.5 8a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM13 17H4v-1c0-1.7 3-2.6 4.5-2.6S13 14.3 13 16v1zm7-3h-5v-2h5v2zm0-4h-5V8h5v2z"/></svg>
+      <span>Mi DNI</span>
+    </button>
+    <button class="tab" data-mv="juegos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+      <span>Juegos y reservas</span><i class="tab-punto oculto" id="mv-punto-juegos"></i>
+    </button>
+    <button class="tab oculto" data-mv="wild" id="mv-tab-wild">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.7 3 10.5c0 2.8 1.3 5 3.4 6.5V20a2 2 0 0 0 2 2h7.2a2 2 0 0 0 2-2v-3c2.1-1.5 3.4-3.7 3.4-6.5C21 5.7 17.1 2 12 2zM8.5 13a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm7 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM10 20v-2h1v2h-1zm3 0v-2h1v2h-1z"/></svg>
+      <span>Wild Game</span><i class="tab-punto oculto" id="mv-punto-wild"></i>
+    </button>
+  </nav>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

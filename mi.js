@@ -136,6 +136,8 @@ function pintar() {
     </div>`;
   }).join('');
 
+  pintarPestanas();
+
   // Mis faltas
   $('#m-faltas').innerHTML = d.faltas.length ? `
     <h2 class="seccion">Mis faltas <span class="mono">(${d.faltas.length})</span></h2>
@@ -143,6 +145,31 @@ function pintar() {
       <div class="info"><span class="meta"><span class="pildora p-${f.gravedad}">${f.gravedad}</span> ${fechaCorta(f.fecha)}</span>
       <p>${esc(f.motivo)}</p></div></div>`).join('')}</div>` : '';
 }
+
+/* ---------- Pestañas: Mi DNI · Juegos y reservas · Wild Game ---------- */
+let pestanasListas = false;
+let pestana = (() => { try { return sessionStorage.getItem('cj-mi-pestana') || 'dni'; } catch (e) { return 'dni'; } })();
+function cambiarPestana(v) {
+  if (v === 'wild' && !wg) v = 'dni';
+  pestana = v;
+  try { sessionStorage.setItem('cj-mi-pestana', v); } catch (e) { /* nada */ }
+  document.querySelectorAll('.barra .tab').forEach(t => t.classList.toggle('activo', t.dataset.mv === v));
+  document.querySelectorAll('.mv').forEach(s => s.classList.toggle('oculto', s.id !== 'mv-' + v));
+  window.scrollTo({ top: 0 });
+}
+function pintarPestanas() {
+  $('#mv-tab-wild').classList.toggle('oculto', !wg);
+  // Punto en «Juegos» si estás jugando o en una lista; en «Wild Game» si hay partida o aviso sin leer
+  const enJuego = datos && datos.juegos.some(j => (j.uso && j.uso.yo) || j.espera.some(e => e.yo));
+  $('#mv-punto-juegos').classList.toggle('oculto', !enJuego);
+  const p = wg && wg.partida;
+  $('#mv-punto-wild').classList.toggle('oculto', !(wg && ((p && p.unido && p.estado === 'en_juego') || (wg.aviso && !wg.aviso.visto))));
+  if (!pestanasListas || (pestana === 'wild' && !wg)) { pestanasListas = true; cambiarPestana(pestana); }
+}
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('.barra .tab');
+  if (t) { cambiarPestana(t.dataset.mv); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* nada */ } }
+});
 
 /* ---------- Carnet de superviviente (se voltea y enseña el QR) ---------- */
 let carnetVuelto = false, carnetPintado = false;
@@ -180,7 +207,7 @@ function pintarCarnet(est, r) {
          aria-label="${carnetVuelto ? 'Ocultar mi pase' : 'Enseñar mi pase para entrar'}">
       <div class="carnet-in">
         <div class="carnet-cara frente">
-          <div class="cn-cab"><img src="img/logo.png" alt=""><div><b>REFUGIO JOVEN</b><small>Carnet de superviviente</small></div>
+          <div class="cn-cab"><img src="img/logo.png" alt=""><div><b>REFUGIO JOVEN</b><small>DNI de superviviente</small></div>
             ${enWG ? `<span class="cn-num mono">Nº ${yo.num}</span>` : ''}</div>
           <div class="cn-nombre">${esc(d.nombre)}</div>
           <div class="cn-fila">${estadoWG ? `<span class="cn-estado ${estadoWG[0]}">${estadoWG[1]}</span>` : '<span></span>'}<div class="cn-sello ${sello[0]}">${sello[1]}</div></div>
