@@ -62,8 +62,10 @@ async function entrar(c, silencioso = false) {
       return;
     }
     codigo = c; datos = d; guardar(c);
+    const primera = $('#m-app').classList.contains('oculto');
     pintar();
     mostrar('#m-app');
+    if (primera) { const m = $('#m-main'); m.classList.add('entrando'); setTimeout(() => m.classList.remove('entrando'), 1200); }
   } catch (e) {
     if (silencioso) return;
     $('#m-carga-error').classList.remove('oculto');
@@ -84,12 +86,7 @@ function pintar() {
   else if (r.moderada) est = { c: 'var(--flame)', e: '🟠', t: 'Cuidado con el comportamiento', s: `Tienes ${r.moderada} falta${r.moderada > 1 ? 's' : ''} moderada${r.moderada > 1 ? 's' : ''}${r.leve ? ` y ${r.leve} leve${r.leve > 1 ? 's' : ''}` : ''}.` };
   else if (r.leve) est = { c: 'var(--flame-hi)', e: '🟡', t: 'Vas bien, pero ojo', s: `Tienes ${r.leve} falta${r.leve > 1 ? 's' : ''} leve${r.leve > 1 ? 's' : ''}.` };
   else est = { c: 'var(--green)', e: '🟢', t: 'Te estás portando de lujo', s: 'Sin faltas. Así sí, superviviente. 🔥' };
-  $('#m-estado').innerHTML = `
-    <div class="estado-caja" style="--c:${est.c}"><span class="emoji">${est.e}</span><div><b>${esc(est.t)}</b><span>${esc(est.s)}</span></div></div>
-    <div class="dias">
-      <div class="stat"><span class="mono">${d.dias_mes}</span><small>Días este mes</small></div>
-      <div class="stat"><span class="mono">${d.dias_total}</span><small>Días en total</small></div>
-    </div>`;
+  pintarCarnet(est, r);
 
   // Lo mío ahora: jugando o esperando
   const yo = [];
@@ -146,6 +143,91 @@ function pintar() {
       <div class="info"><span class="meta"><span class="pildora p-${f.gravedad}">${f.gravedad}</span> ${fechaCorta(f.fecha)}</span>
       <p>${esc(f.motivo)}</p></div></div>`).join('')}</div>` : '';
 }
+
+/* ---------- Carnet de superviviente (se voltea y enseña el QR) ---------- */
+let carnetVuelto = false, carnetPintado = false;
+function qrSVG() {
+  const base = location.href.split('#')[0].split('?')[0];
+  try {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(`${base}#${codigo}`);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  } catch (e) { return '<p>No se ha podido dibujar el QR. Di tu código en recepción.</p>'; }
+}
+function pintarCarnet(est, r) {
+  const d = datos, yo = wg && wg.yo, enWG = yo && !yo.salio && yo.num;
+  const n = enWG ? Math.min(WG.calcular(wg).pasados.get(yo.num) || 0, WG.RANGOS.length - 1) : 0;
+  const sello = r.grave ? ['grave', 'AVISO GRAVE'] : r.moderada ? ['moderada', 'EN OBSERVACIÓN'] : r.leve ? ['leve', 'OJO'] : ['bien', 'CONDUCTA EJEMPLAR'];
+  const estadoWG = !enWG ? '' : yo.eliminado ? ['muerto', '💀 Muerto'] : yo.infectado ? ['inf', '🧟 Infectado'] : ['sano', '🟢 Sano'];
+  const siguiente = WG.RANGOS[n + 1];
+  const rango = enWG ? `
+      <div class="cn-rango">
+        ${WG.insignia(n)}
+        <div class="cn-rango-txt">
+          <small>Rango ${n + 1} de ${WG.RANGOS.length}</small>
+          <b>${esc(WG.RANGOS[n])}</b>
+          <div class="cn-barra" aria-hidden="true">${WG.RANGOS.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
+          <span>${yo.eliminado ? 'Tu Wild Game ha terminado' : siguiente ? `Pasa sano el próximo juego → <b>${esc(siguiente)}</b>` : '¡Rango máximo! 🏆'}</span>
+        </div>
+      </div>` : `
+      <div class="cn-rango cn-sin">
+        ${WG.insignia(0)}
+        <div class="cn-rango-txt"><small>Rango</small><b>Superviviente</b><span>Juega al Wild Game para subir de rango</span></div>
+      </div>`;
+  $('#m-carnet').innerHTML = `
+    <div class="carnet ${carnetVuelto ? 'vuelto' : ''} ${carnetPintado ? '' : 'entra'}" role="button" tabindex="0" data-carnet
+         aria-label="${carnetVuelto ? 'Ocultar mi pase' : 'Enseñar mi pase para entrar'}">
+      <div class="carnet-in">
+        <div class="carnet-cara frente">
+          <div class="cn-cab"><img src="img/logo.png" alt=""><div><b>REFUGIO JOVEN</b><small>Carnet de superviviente</small></div>
+            ${enWG ? `<span class="cn-num mono">Nº ${yo.num}</span>` : ''}</div>
+          <div class="cn-nombre">${esc(d.nombre)}</div>
+          <div class="cn-fila">${estadoWG ? `<span class="cn-estado ${estadoWG[0]}">${estadoWG[1]}</span>` : '<span></span>'}<div class="cn-sello ${sello[0]}">${sello[1]}</div></div>
+          ${rango}
+          <div class="cn-datos">
+            <div><b class="mono" data-cuenta="${d.dias_mes}">${carnetPintado ? d.dias_mes : 0}</b><small>días este mes</small></div>
+            <div><b class="mono" data-cuenta="${d.dias_total}">${carnetPintado ? d.dias_total : 0}</b><small>días en total</small></div>
+          </div>
+          <div class="cn-pie">↻ Toca para enseñar tu pase</div>
+        </div>
+        <div class="carnet-cara dorso">
+          <div class="cn-qr">${carnetVuelto || carnetPintado ? qrSVG() : ''}</div>
+          <div class="cn-cod mono">${esc(bonito(codigo))}</div>
+          <div class="cn-dorso-pie">Enséñalo en recepción · <button type="button" class="btn-enlace" data-pase-grande>Ampliar</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="estado-mini" style="--c:${est.c}">${est.e} <b>${esc(est.t)}</b> <span>${esc(est.s)}</span></div>`;
+  if (!carnetPintado) { carnetPintado = true; contar(); }
+}
+// Los números del carnet suben contando la primera vez
+function contar() {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('#m-carnet [data-cuenta]').forEach(el => {
+    const fin = Number(el.dataset.cuenta) || 0;
+    if (quieto || !fin) { el.textContent = fin; return; }
+    const t0 = performance.now(), dur = 900;
+    const paso = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    setTimeout(() => requestAnimationFrame(paso), 350);
+  });
+}
+function voltearCarnet() {
+  carnetVuelto = !carnetVuelto;
+  const c = $('#m-carnet .carnet');
+  if (carnetVuelto && !$('.cn-qr svg', c)) $('.cn-qr', c).innerHTML = qrSVG();
+  c.classList.remove('entra');
+  c.classList.toggle('vuelto', carnetVuelto);
+  c.setAttribute('aria-label', carnetVuelto ? 'Ocultar mi pase' : 'Enseñar mi pase para entrar');
+  try { navigator.vibrate && navigator.vibrate(15); } catch (e) { /* nada */ }
+}
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-pase-grande]')) { ev.stopPropagation(); return abrirPase(); }
+  if (ev.target.closest('[data-carnet]')) voltearCarnet();
+});
+document.addEventListener('keydown', (ev) => {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[data-carnet]')) { ev.preventDefault(); voltearCarnet(); }
+});
 
 /* ---------- Wild Game ---------- */
 function pintarWild() {
@@ -308,22 +390,11 @@ $('#m-juegos').addEventListener('click', async (ev) => {
 /* ---------- Pase con QR ---------- */
 function abrirPase() {
   if (!codigo || !datos) return;
-  const base = location.href.split('#')[0].split('?')[0];
-  let svg = '';
-  try {
-    const qr = window.qrcode(0, 'M');
-    qr.addData(`${base}#${codigo}`);
-    qr.make();
-    svg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
-  } catch (e) {
-    svg = '<p>No se ha podido dibujar el QR. Di tu código en recepción.</p>';
-  }
-  $('#m-pase-qr').innerHTML = svg;
+  $('#m-pase-qr').innerHTML = qrSVG();
   $('#m-pase-nombre').textContent = datos.nombre;
   $('#m-pase-cod').textContent = bonito(codigo);
   $('#m-pase').classList.remove('oculto');
 }
-$('#m-pase-btn').addEventListener('click', abrirPase);
 $('#m-pase-cerrar').addEventListener('click', () => $('#m-pase').classList.add('oculto'));
 
 /* ---------- Eventos ---------- */

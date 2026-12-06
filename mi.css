@@ -53,3 +53,92 @@
 #m-wild .seccion{margin-top:16px}
 #m-wild .wg-rejilla{margin-top:8px}
 .wg-sep{height:1px;background:var(--line);margin:20px 0 14px}
+
+/* ---------- Carnet de superviviente ---------- */
+#m-carnet{margin-bottom:14px}
+.carnet{perspective:1200px;cursor:pointer;outline:none;-webkit-user-select:none;user-select:none}
+.carnet:focus-visible .carnet-in{box-shadow:0 0 0 3px var(--green-ink)}
+.carnet-in{position:relative;display:grid;border-radius:20px;transform-style:preserve-3d;
+  transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.carnet.vuelto .carnet-in{transform:rotateY(180deg)}
+.carnet:active .carnet-in{scale:.985}
+.carnet-cara{grid-area:1/1;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;position:relative}
+.frente{padding:16px 16px 12px;color:var(--fg);border:1.5px solid #3a4a3d;
+  background:
+    radial-gradient(120% 70% at 100% 0,rgba(0,200,55,.18),transparent 60%),
+    radial-gradient(90% 60% at 0 100%,rgba(240,106,18,.14),transparent 60%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px),
+    linear-gradient(160deg,#1c261f,#101612 70%);
+  box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+/* Brillo que cruza el carnet al abrir la app */
+.frente::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%)}
+.carnet.entra .frente::after{animation:cn-brillo 1.3s .5s ease-out both}
+@keyframes cn-brillo{to{transform:translateX(120%)}}
+.dorso{transform:rotateY(180deg);background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;border:1.5px solid #ddd}
+.cn-cab{display:flex;align-items:center;gap:10px}
+.cn-cab img{width:40px;height:40px;border-radius:50%}
+.cn-cab b{display:block;font-weight:800;letter-spacing:.14em;font-size:.82rem}
+.cn-cab small{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.cn-num{margin-left:auto;font-weight:700;font-size:1.15rem;color:var(--gold);border:1.5px solid var(--gold);border-radius:8px;padding:2px 8px;background:var(--gold-soft)}
+.cn-nombre{font-family:var(--display);font-size:clamp(1.6rem,7.5vw,2.1rem);line-height:1.1;margin:12px 0 4px;overflow-wrap:anywhere}
+.cn-estado{display:inline-block;font-size:.8rem;font-weight:800;padding:2px 10px;border-radius:99px;margin-bottom:6px}
+.cn-estado.sano{background:var(--green-soft);color:var(--green-ink)}
+.cn-estado.inf{background:rgba(110,140,52,.3);color:#c9e47a;animation:cn-late 1.6s ease-in-out infinite}
+.cn-estado.muerto{background:rgba(255,59,48,.18);color:#ff8a80}
+@keyframes cn-late{50%{box-shadow:0 0 12px rgba(143,176,66,.7)}}
+.cn-rango{display:flex;gap:12px;align-items:center;margin:8px 0 10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)}
+.cn-sin{opacity:.6}
+.insignia{width:64px;height:70px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.insignia.t3{filter:drop-shadow(0 0 8px rgba(0,200,55,.55))}
+.insignia.t4{filter:drop-shadow(0 0 10px rgba(240,106,18,.75));animation:cn-fuego 2.4s ease-in-out infinite}
+@keyframes cn-fuego{50%{filter:drop-shadow(0 0 16px rgba(255,204,46,.8))}}
+.carnet.entra .insignia{animation:cn-insignia .7s .25s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes cn-insignia{from{transform:scale(.3) rotate(-25deg);opacity:0}}
+.cn-rango-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cn-rango-txt small{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}
+.cn-rango-txt>b{font-family:var(--display);font-weight:400;font-size:1.2rem;line-height:1.1;color:var(--gold)}
+.cn-rango-txt span{font-size:.8rem;color:var(--muted)}
+.cn-rango-txt span b{color:var(--fg)}
+.cn-barra{display:flex;gap:4px;margin:2px 0}
+.cn-barra i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+.cn-barra i.on{background:linear-gradient(90deg,var(--gold),var(--flame-hi))}
+.carnet.entra .cn-barra i.on{animation:cn-barra .5s both}
+.carnet.entra .cn-barra i:nth-child(2){animation-delay:.6s}.carnet.entra .cn-barra i:nth-child(3){animation-delay:.75s}
+.carnet.entra .cn-barra i:nth-child(4){animation-delay:.9s}.carnet.entra .cn-barra i:nth-child(5){animation-delay:1.05s}
+.carnet.entra .cn-barra i:first-child{animation-delay:.45s}
+@keyframes cn-barra{from{transform:scaleX(0);transform-origin:left}}
+.cn-datos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cn-datos div{display:flex;align-items:baseline;gap:6px}
+.cn-datos b{font-size:1.7rem;color:var(--green-ink)}
+.cn-datos small{color:var(--muted);font-size:.78rem}
+.cn-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
+.cn-fila .cn-estado{margin:0}
+.cn-sello{transform:rotate(-8deg);white-space:nowrap;font-weight:800;font-size:.78rem;letter-spacing:.1em;
+  padding:4px 8px;border:2.5px solid currentColor;border-radius:6px;opacity:.9;mix-blend-mode:screen}
+.cn-sello.bien{color:var(--green-ink)}.cn-sello.leve{color:var(--leve)}.cn-sello.moderada{color:var(--moderada)}.cn-sello.grave{color:var(--grave)}
+.carnet.entra .cn-sello{animation:cn-sello .45s 1.1s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes cn-sello{from{transform:rotate(-30deg) scale(2.2);opacity:0}to{transform:rotate(-8deg)}}
+.cn-pie{margin-top:10px;text-align:center;font-size:.8rem;font-weight:700;color:var(--green-ink);letter-spacing:.04em}
+.carnet.entra .cn-pie{animation:cn-pista 1.6s 1.8s ease-in-out 2}
+@keyframes cn-pista{50%{opacity:.35}}
+.cn-qr{width:min(64vw,250px)}
+.cn-qr svg{display:block;width:100%;height:auto}
+.cn-cod{font-size:1.3rem;font-weight:700;letter-spacing:.15em}
+.cn-dorso-pie{font-size:.82rem;color:#555}
+.dorso .btn-enlace{color:#0a7a2a;font-weight:800;padding:0}
+.estado-mini{margin-top:8px;padding:8px 12px;border-radius:12px;border-left:4px solid var(--c);background:var(--panel);font-size:.88rem}
+.estado-mini span{color:var(--muted)}
+
+/* Las tarjetas entran una detrás de otra al abrir */
+.carnet.entra{animation:cn-entra .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cn-entra{from{opacity:0;transform:translateY(18px) scale(.97)}}
+#m-main.entrando>*{animation:cn-entra .5s cubic-bezier(.2,.8,.2,1) both}
+#m-main.entrando>*:nth-child(2){animation-delay:.08s}#m-main.entrando>*:nth-child(3){animation-delay:.16s}
+#m-main.entrando>*:nth-child(4){animation-delay:.24s}#m-main.entrando>*:nth-child(5){animation-delay:.32s}
+#m-main.entrando>*:nth-child(n+6){animation-delay:.4s}
+
+@media (prefers-reduced-motion:reduce){
+  .carnet-in{transition:none}
+  .carnet *,.carnet,#m-main.entrando>*{animation:none!important}
+}

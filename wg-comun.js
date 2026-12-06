@@ -187,5 +187,38 @@ const WG = (() => {
     ejecutor:      { ico: '⚔️', nombre: 'Ejecutor',      tit: '⚔️ EJECUTOR',      img: ['syba'],  bando: 'superv', txt: 'Eres de los supervivientes. Puedes ejecutar a quien creas que es zombi… pero si fallas, cae un inocente.' },
   };
   const rol = r => ROLES[r] || ROLES.superviviente;
-  return { ROLES, rol, curas, costeCura, num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
+
+  // Insignia de cada rango (0..4), en SVG: escudo cada vez más imponente
+  const TIER = [
+    ['#b07a46', '#5b3a1c', '#e2b07a'],   // Superviviente: bronce oxidado
+    ['#a9b4b8', '#4c5659', '#e8f0f2'],   // Experimentado: acero
+    ['#c6a74c', '#5e4a14', '#ffe08a'],   // Saqueador: oro sucio
+    ['#00c837', '#0b4a1c', '#7dffa0'],   // Guardián: verde Wild Side
+    ['#f06a12', '#5a1405', '#ffcc2e'],   // Leyenda: fuego
+  ];
+  function insignia(n) {
+    n = Math.max(0, Math.min(n || 0, 4));
+    const [c, o, l] = TIER[n], id = 'ins' + n;
+    const chev = k => Array.from({ length: k }, (_, i) =>
+      `<path d="M30 ${70 - i * 9} l20 -9 l20 9" fill="none" stroke="${l}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+    const emblema = [
+      chev(1),
+      chev(2),
+      // Saqueador: palanca y llave cruzadas
+      `<g stroke="${l}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M34 34 L66 70"/><path d="M66 34 L34 70"/><path d="M30 30 q-4 6 4 8"/><circle cx="70" cy="30" r="5"/></g>`,
+      // Guardián: escudo dentro de laureles
+      `<g fill="none" stroke="${l}" stroke-width="4" stroke-linecap="round"><path d="M24 70 q-6 -22 8 -38"/><path d="M76 70 q6 -22 -8 -38"/><path d="M50 32 l14 6 v12 q0 14 -14 20 q-14 -6 -14 -20 v-12 z" fill="${o}"/></g>`,
+      // Leyenda: símbolo radiactivo en llamas
+      `<g><path d="M50 18 q10 12 4 20 q12 -4 10 -16 q14 14 6 34 h-40 q-8 -20 6 -34 q-2 12 10 16 q-6 -8 4 -20z" fill="${l}" opacity=".85"/>
+        <circle cx="50" cy="56" r="17" fill="${o}"/><circle cx="50" cy="56" r="4" fill="${l}"/>
+        ${[0, 120, 240].map(a => `<path d="M50 56 L${50 + 15 * Math.cos((a - 90 - 30) * Math.PI / 180)} ${56 + 15 * Math.sin((a - 90 - 30) * Math.PI / 180)} A15 15 0 0 1 ${50 + 15 * Math.cos((a - 90 + 30) * Math.PI / 180)} ${56 + 15 * Math.sin((a - 90 + 30) * Math.PI / 180)} Z" fill="${l}"/>`).join('')}</g>`,
+    ][n];
+    return `<svg class="insignia t${n}" viewBox="0 0 100 110" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${o}"/></linearGradient></defs>
+      <path d="M50 4 L92 18 V52 Q92 88 50 106 Q8 88 8 52 V18 Z" fill="url(#${id})" stroke="${o}" stroke-width="3"/>
+      <path d="M50 13 L83 24 V52 Q83 81 50 96 Q17 81 17 52 V24 Z" fill="${o}" opacity=".55"/>
+      ${emblema}
+    </svg>`;
+  }
+  return { insignia, ROLES, rol, curas, costeCura, num, sup, larga, corta, cuentas, calcular, rango, RANGOS, cabecera, juegos, historial, rejilla, esc: e };
 })();
