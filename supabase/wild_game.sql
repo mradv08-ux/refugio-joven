@@ -260,3 +260,7 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- 2026-12-05 · Roles sanadora (Kura) y ejecutor (Syba) en El Refugio
 -- rol check: ('zombi','superviviente','sanadora','ejecutor')
 -- cj_wg_iniciar_partida: tras los zombis, 1 sanadora si quedan ≥2 supervivientes y 1 ejecutor si quedan ≥3.
+
+-- 2026-12-06 · Los avisos caducan a medianoche (migración cj_wg_aviso_caduca)
+-- cj_wg_config.aviso_dia (lo pone el trigger cj_wg_aviso_dia al cambiar aviso/aviso_id);
+-- cj_wg_portal solo devuelve el aviso si aviso_dia >= hoy (Europe/Madrid).

@@ -19,6 +19,9 @@ async function cargarWild() {
   ]);
   for (const r of [c, d, j]) if (r.error) throw r.error;
   WGE.cfg = c.data; WGE.dias = d.data; WGE.jug = j.data; WGE.eventos = ev.error ? [] : ev.data; WGE.curasUsadas = cu.error ? [] : cu.data;
+  // Los avisos solo duran el día en que se publican: uno de otro día ya no sale
+  WGE.avisoViejo = null;
+  if (WGE.cfg && WGE.cfg.aviso && WGE.cfg.aviso_dia && WGE.cfg.aviso_dia < hoyISO()) { WGE.avisoViejo = WGE.cfg.aviso_dia; WGE.cfg.aviso = null; }
   await cargarPartidaWild();
   // Quién ha leído el aviso actual
   WGE.vistos = new Set();
@@ -305,9 +308,9 @@ function htmlAvisoWild() {
           <b class="mono">${activos - pend.length} / ${activos}</b> lo han leído
           ${pend.length ? `<details><summary>Faltan ${pend.length}: díselo en persona</summary>
             <ol class="wg-inscritos">${pend.map(j => `<li><span class="mono">nº ${j.num}</span> ${esc((chaval(j.chaval_id) || {}).nombre || '¿?')}</li>`).join('')}</ol></details>` : ' · ✅ ¡Todos!'}
-        </div>` : '<p class="resumen">Ahora no hay ningún aviso publicado.</p>'}
+        </div>` : `<p class="resumen">${WGE.avisoViejo ? `El último aviso era del ${esc(WG.larga(WGE.avisoViejo))} y ya no les sale: cada aviso dura solo el día en que lo publicas.` : 'Ahora no hay ningún aviso publicado.'}</p>`}
       <label>Texto del aviso<textarea id="wg-aviso-txt" rows="4" maxlength="600" placeholder="Ej.: Mañana a las 19:00 empieza el primer juego">${esc(texto)}</textarea></label>
-      <p class="resumen">Al publicarlo, a cada jugador le salta a pantalla completa en Mi Refugio hasta que pulsa «¡Entendido!». Si cambias el texto y lo publicas, les vuelve a saltar a todos.</p>
+      <p class="resumen">Al publicarlo, a cada jugador le salta a pantalla completa en Mi Refugio hasta que pulsa «¡Entendido!». Si cambias el texto y lo publicas, les vuelve a saltar a todos. Se quita solo a medianoche.</p>
       <div class="fila-botones">
         ${WGE.cfg.aviso ? '<button type="button" class="btn btn-borde" data-wg-aviso-quitar>Quitar aviso</button>' : ''}
         <button type="button" class="btn btn-verde" data-wg-aviso-publicar>${WGE.cfg.aviso ? 'Publicar de nuevo' : 'Publicar aviso'}</button>
