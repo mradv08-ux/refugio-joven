@@ -77,6 +77,7 @@ function pintar() {
   const d = datos;
   pintarWild();
   $('#m-nombre').textContent = `Hola, ${d.nombre.split(' ')[0]} 👋`;
+  const navidad = !!(window.NAVIDAD && NAVIDAD.activa(d.hoy));
 
   // Comportamiento
   const r = { leve: 0, moderada: 0, grave: 0 };
@@ -85,7 +86,7 @@ function pintar() {
   if (r.grave) est = { c: 'var(--grave)', e: '🔴', t: 'Tienes faltas graves', s: 'Habla con el equipo para arreglarlo.' };
   else if (r.moderada) est = { c: 'var(--flame)', e: '🟠', t: 'Cuidado con el comportamiento', s: `Tienes ${r.moderada} falta${r.moderada > 1 ? 's' : ''} moderada${r.moderada > 1 ? 's' : ''}${r.leve ? ` y ${r.leve} leve${r.leve > 1 ? 's' : ''}` : ''}.` };
   else if (r.leve) est = { c: 'var(--flame-hi)', e: '🟡', t: 'Vas bien, pero ojo', s: `Tienes ${r.leve} falta${r.leve > 1 ? 's' : ''} leve${r.leve > 1 ? 's' : ''}.` };
-  else est = { c: 'var(--green)', e: '🟢', t: 'Te estás portando de lujo', s: 'Sin faltas. Así sí, superviviente. 🔥' };
+  else est = { c: 'var(--green)', e: '🟢', t: 'Te estás portando de lujo', s: navidad ? NAVIDAD.textoConducta : 'Sin faltas. Así sí, superviviente. 🔥' };
   pintarCarnet(est, r);
 
   // Lo mío ahora: jugando o esperando
@@ -137,6 +138,7 @@ function pintar() {
   }).join('');
 
   pintarPestanas();
+  if (navidad) NAVIDAD.pintar(d);
 
   // Mis faltas
   $('#m-faltas').innerHTML = d.faltas.length ? `
@@ -209,6 +211,7 @@ function pintarCarnet(est, r) {
         <div class="carnet-cara frente">
           <div class="cn-cab"><img src="img/logo.png" alt=""><div><b>REFUGIO JOVEN</b><small>DNI de superviviente</small></div>
             ${enWG ? `<span class="cn-num mono">Nº ${yo.num}</span>` : ''}</div>
+          ${window.NAVIDAD && NAVIDAD.activa(d.hoy) ? '<div class="cn-navidad">❄ Edición Invierno Nuclear ❄</div>' : ''}
           <div class="cn-nombre">${esc(d.nombre)}</div>
           <div class="cn-fila">${estadoWG ? `<span class="cn-estado ${estadoWG[0]}">${estadoWG[1]}</span>` : '<span></span>'}<div class="cn-sello ${sello[0]}">${sello[1]}</div></div>
           ${rango}

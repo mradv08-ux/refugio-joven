@@ -151,3 +151,31 @@
 #m-app .toast{bottom:calc(var(--barra) + 14px + env(safe-area-inset-bottom))}
 #mv-juegos .yo-caja{margin:0 0 10px}
 #mv-juegos #m-juegos{margin-top:4px}
+
+/* =========================================================
+   Navidad en el Yermo (del 1 de diciembre al 6 de enero)
+   ========================================================= */
+.logo-nav{position:relative;display:inline-block;flex:none;line-height:0}
+.logo-nav .gorro{position:absolute;width:34px;left:-6px;top:-15px;transform:rotate(-18deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));pointer-events:none}
+.navidad #m-app .cabecera{padding-bottom:16px}
+.guirnalda{position:absolute;left:0;right:0;bottom:-9px;width:100%;height:16px;pointer-events:none;overflow:visible}
+.guirnalda .bomb ellipse{animation:nav-luz 2.4s var(--d) ease-in-out infinite;filter:drop-shadow(0 0 1.5px currentColor)}
+.guirnalda .bomb.fundida ellipse{fill:#3a3a3a!important;animation:none;filter:none}
+.guirnalda .bomb.parpadea ellipse{animation:nav-fallo 3.2s steps(1) infinite}
+@keyframes nav-luz{50%{opacity:.55}}
+@keyframes nav-fallo{0%,62%,70%,100%{opacity:1}64%,68%,84%{opacity:.12}}
+.nieve{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.navidad #m-main{position:relative;z-index:1}
+.nieve i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.75);
+  animation:nav-nieve var(--t) var(--d) linear infinite;opacity:.7}
+.nieve i.rad{background:#7dffa0;box-shadow:0 0 6px #00c837;opacity:.8}
+@keyframes nav-nieve{to{transform:translate(var(--x),105vh)}}
+.cn-navidad{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#cfe9ff;background:linear-gradient(90deg,rgba(196,22,28,.35),rgba(0,200,55,.25));border:1px solid rgba(207,233,255,.35)}
+.navidad .frente{box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(207,233,255,.12),inset 0 0 22px rgba(207,233,255,.10)}
+.navidad .frente::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:20px;
+  background:radial-gradient(60% 18% at 50% 0,rgba(255,255,255,.10),transparent 70%),radial-gradient(30% 25% at 0 100%,rgba(207,233,255,.10),transparent 70%)}
+
+@media (prefers-reduced-motion:reduce){
+  .guirnalda .bomb ellipse{animation:none!important}
+}
