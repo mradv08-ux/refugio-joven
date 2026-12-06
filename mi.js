@@ -150,9 +150,11 @@ function pintar() {
 
 /* ---------- Pestañas: Mi DNI · Juegos y reservas · Wild Game ---------- */
 let pestanasListas = false;
+// Solo ven la pestaña Wild Game los que juegan (aunque hayan caído)
+const juegaWG = () => !!(wg && wg.yo && !wg.yo.salio && wg.yo.num);
 let pestana = (() => { try { return sessionStorage.getItem('cj-mi-pestana') || 'dni'; } catch (e) { return 'dni'; } })();
 function cambiarPestana(v) {
-  if (v === 'wild' && !wg) v = 'dni';
+  if (v === 'wild' && !juegaWG()) v = 'dni';
   pestana = v;
   try { sessionStorage.setItem('cj-mi-pestana', v); } catch (e) { /* nada */ }
   document.querySelectorAll('.barra .tab').forEach(t => t.classList.toggle('activo', t.dataset.mv === v));
@@ -160,13 +162,13 @@ function cambiarPestana(v) {
   window.scrollTo({ top: 0 });
 }
 function pintarPestanas() {
-  $('#mv-tab-wild').classList.toggle('oculto', !wg);
+  $('#mv-tab-wild').classList.toggle('oculto', !juegaWG());
   // Punto en «Juegos» si estás jugando o en una lista; en «Wild Game» si hay partida o aviso sin leer
   const enJuego = datos && datos.juegos.some(j => (j.uso && j.uso.yo) || j.espera.some(e => e.yo));
   $('#mv-punto-juegos').classList.toggle('oculto', !enJuego);
   const p = wg && wg.partida;
-  $('#mv-punto-wild').classList.toggle('oculto', !(wg && ((p && p.unido && p.estado === 'en_juego') || (wg.aviso && !wg.aviso.visto))));
-  if (!pestanasListas || (pestana === 'wild' && !wg)) { pestanasListas = true; cambiarPestana(pestana); }
+  $('#mv-punto-wild').classList.toggle('oculto', !(juegaWG() && ((p && p.unido && p.estado === 'en_juego') || (wg.aviso && !wg.aviso.visto))));
+  if (!pestanasListas || (pestana === 'wild' && !juegaWG())) { pestanasListas = true; cambiarPestana(pestana); }
 }
 document.addEventListener('click', (ev) => {
   const t = ev.target.closest('.barra .tab');
