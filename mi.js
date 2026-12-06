@@ -270,12 +270,26 @@ function pintarWild() {
   else if (yo.eliminado) estado = `<div class="wg-yo fuera"><b>${WG.sup(yo.num)}</b>💀 Estás muerto. ¡Gracias por jugar!</div>`;
   else if (yo.infectado) estado = `<div class="wg-yo zombi"><b>${WG.sup(yo.num)}</b>🧟 Estás infectado. ${yo.vence ? `Si no te curas, morirás al acabar el juego del <strong>${WG.larga(yo.vence)}</strong>` : 'Aún tienes tiempo para curarte'}. Cuanto más tardes, más curas te costará.</div>${WG.curas(wg, yo.curas_usadas || [], WG.costeCura(wg, (wg.jugadores.find(x => x.yo) || {}).inf_dia))}`;
   else estado = `<div class="wg-yo sano"><b>${WG.sup(yo.num)}</b><span class="wg-rango">🎖️ ${WG.esc(rangoYo)}</span>${WG.cuentas(wg).ganador ? '¡Eres el último superviviente! 🏆' : 'Estás sano. Aguanta.'}</div>`;
-  caja.innerHTML = WG.cabecera(wg, estado + htmlPartida(dentro, yo)) + WG.juegos(wg) + WG.rejilla(wg) + WG.historial(wg) + '<div class="wg-sep"></div>';
+  caja.innerHTML = WG.cabecera(wg, estado + htmlPartida(dentro, yo) + htmlQRJuego(dentro, yo)) + WG.juegos(wg) + WG.rejilla(wg) + WG.historial(wg) + '<div class="wg-sep"></div>';
   mostrarAnuncioWild(dentro);
 }
 
 /* ---------- Partida con roles secretos (El Refugio) ---------- */
 let rolVisible = false;
+// QR del jugador para que el equipo lo añada al juego de hoy
+function htmlQRJuego(dentro, yo) {
+  if (!dentro || yo.eliminado) return '';
+  const p = wg.partida;
+  if (p && p.unido && p.estado !== 'terminada') return '';
+  const hoy = wg.dias.find(x => x.fecha === wg.hoy && !x.cerrado);
+  if (!hoy) return '';
+  return `<div class="wg-qr-juego">
+    <b>🎟️ Tu QR para «${WG.esc(hoy.juego)}»</b>
+    <button type="button" class="wg-qr-mini" data-wg-qr aria-label="Ampliar mi QR">${qrSVG()}</button>
+    <span>${WG.esc(WG.sup(yo.num))} · Enséñaselo al equipo para entrar en el juego de hoy</span>
+    <small>Toca el QR para verlo en grande</small>
+  </div>`;
+}
 function htmlPartida(dentro, yo) {
   const p = wg && wg.partida;
   if (!p) return '';
@@ -283,8 +297,6 @@ function htmlPartida(dentro, yo) {
   const zs = p.zombis != null ? ` · ${p.zombis} zombi${p.zombis === 1 ? '' : 's'}` : '';
   if (p.estado === 'abierta') {
     if (p.unido) return `<div class="wg-partida-yo"><b>🃏 Estás dentro de «${WG.esc(juego)}»</b>Espera a que el narrador empiece la partida. Entonces verás aquí tu rol secreto. <small>${p.jugadores} jugadores dentro</small></div>`;
-    if (dentro && !yo.eliminado) return `<div class="wg-partida-yo"><b>🃏 ¿Juegas a «${WG.esc(juego)}»?</b>Enseña tu QR al narrador para entrar en la partida.
-      <button type="button" class="btn btn-grande btn-sangre" data-wg-qr>🎟️ Enseñar mi QR</button></div>`;
     return '';
   }
   if (!p.unido) return p.estado === 'en_juego' ? `<div class="wg-partida-yo"><b>🃏 «${WG.esc(juego)}» ha empezado</b>${p.jugadores} jugadores${zs}.</div>` : '';

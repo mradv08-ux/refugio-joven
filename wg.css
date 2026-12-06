@@ -242,3 +242,11 @@
 .wg-rol.abierto.superviviente .wg-rol-pie .tit{color:#8fd8f0;text-shadow:0 0 14px rgba(63,167,201,.8)}
 .wg-rol.abierto.sanadora .wg-rol-pie .tit{color:#ffa3c4;text-shadow:0 0 14px rgba(224,90,138,.85)}
 .wg-rol.abierto.ejecutor .wg-rol-pie .tit{color:#ffd27a;text-shadow:0 0 14px rgba(217,162,58,.85)}
+
+/* QR del jugador para entrar en el juego de hoy (Mi Refugio) */
+.wg-qr-juego{margin-top:10px;display:grid;justify-items:center;gap:6px;text-align:center;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);color:#fff}
+.wg-qr-juego b{color:#ffd27a}
+.wg-qr-juego span{font-size:.88rem}
+.wg-qr-juego small{color:var(--muted)}
+.wg-qr-mini{width:min(56vw,200px);padding:8px;border:0;border-radius:12px;background:#fff;cursor:pointer;line-height:0}
+.wg-qr-mini svg{display:block;width:100%;height:auto}
