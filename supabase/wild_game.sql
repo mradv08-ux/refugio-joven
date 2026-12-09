@@ -268,3 +268,9 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- 2026-12-06 · Juegos con o sin roles (migración cj_wg_dias_roles)
 -- cj_wg_dias.roles (bool, por defecto false; El Refugio = true). cj_wg_portal devuelve 'roles' en cada día.
 -- Sin roles, la «partida» sirve solo como lista de quién juega (escaneando el QR).
+
+-- 2026-12-09 · Infección secreta (migración cj_wg_infeccion_secreta)
+-- cj_wg_dias.modo: 'lista' | 'roles' | 'infeccion'. Rol nuevo 'portador' (el infectado oculto).
+-- cj_wg_infecciones (de → a, adivina, acierto, resuelto). RPC anon: cj_inf_infectar, cj_inf_adivinar.
+-- RPC equipo: cj_inf_resolver, cj_inf_nuevo_portador. cj_wg_iniciar_partida elige 1 portador en modo infeccion.
+-- cj_wg_portal: 'modo' en cada día y 'inf' (lista, adivinar, esperando, mio, hechas, portadores, ganador) en la partida.

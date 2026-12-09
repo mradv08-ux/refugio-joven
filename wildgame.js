@@ -66,7 +66,7 @@ function pintarWild(forzar = false) {
   const pasados = WGE.dias.filter(x => x.fecha <= hoy);
   const porDefecto = WGE.diaElim && WGE.dias.some(x => x.id === WGE.diaElim) ? WGE.diaElim : (pasados.length ? pasados[pasados.length - 1].id : (WGE.dias[0] || {}).id);
   const ed = WGE.editando && WGE.dias.find(x => x.id === WGE.editando);
-  const bz = WGE.borrador || { fecha: ed ? ed.fecha : hoy, hora: ed && ed.hora ? ed.hora.slice(0, 5) : '19:00', juego: ed ? ed.juego : '', normas: ed ? ed.normas : '', roles: ed ? !!ed.roles : false };
+  const bz = WGE.borrador || { fecha: ed ? ed.fecha : hoy, hora: ed && ed.hora ? ed.hora.slice(0, 5) : '19:00', juego: ed ? ed.juego : '', normas: ed ? ed.normas : '', roles: ed ? !!ed.roles : false, modo: ed ? (ed.modo || (ed.roles ? 'roles' : 'lista')) : 'lista' };
   const nOpc = opcionesCura().length;
   const botonCuras = j => nOpc ? `<button class="btn btn-borde btn-curas" data-wg-curar="${j.id}">💉 Curas ${usadasDe(j.id).length}/${nOpc}</button>` : '';
   const botones = j => j.eliminado
@@ -103,7 +103,11 @@ function pintarWild(forzar = false) {
         <label style="flex:1">Hora<input type="time" id="wg-hora" value="${esc(bz.hora || '')}"></label></div>
       <label>Nombre del juego<input id="wg-juego" required maxlength="80" placeholder="Ej.: Luz roja, luz verde" value="${esc(bz.juego)}"></label>
       <label>Explicación y normas<textarea id="wg-normas" rows="6" maxlength="3000" placeholder="Cómo se juega, qué está prohibido y cuándo se elimina a alguien">${esc(bz.normas)}</textarea></label>
-      <label class="check"><input type="checkbox" id="wg-roles" ${bz.roles ? 'checked' : ''}> 🃏 Juego con roles secretos (tipo El Refugio)</label>
+      <label>Tipo de juego<select id="wg-modo">
+        <option value="lista" ${bz.modo === 'lista' ? 'selected' : ''}>📋 Normal (solo pasar lista con QR)</option>
+        <option value="roles" ${bz.modo === 'roles' ? 'selected' : ''}>🃏 Roles secretos (tipo El Refugio)</option>
+        <option value="infeccion" ${bz.modo === 'infeccion' ? 'selected' : ''}>☣ Infección secreta (un infectado oculto)</option>
+      </select></label>
       <div class="fila-botones">${ed ? '<button type="button" class="btn btn-borde" data-wg-cancelar>Cancelar</button>' : ''}<button class="btn btn-verde" type="submit">${ed ? 'Guardar' : 'Añadir juego'}</button></div>
       <p class="resumen">Los chavales ven cada juego y sus instrucciones en cuanto lo añades, para que lleguen preparados.</p>
     </form>
@@ -197,8 +201,8 @@ function enlazarWild() {
     if (ev.target.id === 'wg-aviso-txt') WGE.borradorAviso = ev.target.value;
     if (ev.target.id === 'wg-curas') WGE.borradorCuras = ev.target.value;
     if (ev.target.id === 'wg-puls-buscar') filtrarPulserasWild();
-    if (['wg-fecha', 'wg-hora', 'wg-juego', 'wg-normas', 'wg-roles'].includes(ev.target.id)) {
-      WGE.borrador = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value, roles: $('#wg-roles').checked };
+    if (['wg-fecha', 'wg-hora', 'wg-juego', 'wg-normas', 'wg-modo'].includes(ev.target.id)) {
+      WGE.borrador = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value, juego: $('#wg-juego').value, normas: $('#wg-normas').value, modo: $('#wg-modo').value };
     }
   });
   // Al dejar de escribir, si llegó una actualización mientras tanto, se pinta
@@ -212,7 +216,7 @@ function enlazarWild() {
   v.addEventListener('submit', ev => {
     if (ev.target.id !== 'wg-form') return;
     ev.preventDefault();
-    const datos = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value || null, juego: $('#wg-juego').value.trim(), normas: $('#wg-normas').value.trim(), roles: $('#wg-roles').checked };
+    const datos = { fecha: $('#wg-fecha').value, hora: $('#wg-hora').value || null, juego: $('#wg-juego').value.trim(), normas: $('#wg-normas').value.trim(), modo: $('#wg-modo').value, roles: $('#wg-modo').value === 'roles' };
     if (!datos.fecha || !datos.juego) return aviso('Pon el día y el nombre del juego.', true);
     const id = WGE.editando;
     accionWild(async () => {
@@ -404,7 +408,13 @@ async function cargarPartidaWild() {
   WGE.partida = p.data[0];
   const j = await E.sb.from('cj_wg_partida_jugadores').select('*').eq('partida_id', WGE.partida.id).order('unido_en');
   if (!j.error) WGE.partidaJug = j.data;
+  WGE.infecciones = [];
+  if (modoDia(hoy) === 'infeccion') {
+    const i = await E.sb.from('cj_wg_infecciones').select('*').eq('partida_id', WGE.partida.id).order('id');
+    if (!i.error) WGE.infecciones = i.data;
+  }
 }
+const modoDia = d => (d && (d.modo || (d.roles ? 'roles' : 'lista'))) || 'lista';
 const zombisPara = n => n <= 5 ? 1 : n <= 10 ? 2 : 3;
 function jugadorWG(id) { return WGE.jug.find(j => j.chaval_id === id && !j.salio_en); }
 function nombreWG(id) { const j = jugadorWG(id); return `nº ${j ? j.num : '?'} ${(chaval(id) || {}).nombre || '¿?'}`; }
@@ -413,7 +423,8 @@ function htmlPartidaWild() {
   const hoy = WGE.dias.find(x => x.fecha === hoyISO());
   if (!hoy) return '';
   const p = WGE.partida, js = WGE.partidaJug || [];
-  if (!hoy.roles) return htmlListaWild(hoy, p, js);
+  if (modoDia(hoy) === 'lista') return htmlListaWild(hoy, p, js);
+  if (modoDia(hoy) === 'infeccion') return htmlInfeccionWild(hoy, p, js);
   if (!p || p.estado === 'terminada') return `<h2 class="seccion">🃏 Partida con roles</h2>
     <div class="tarjeta wg-partida">
       <p>Para juegos como <b>${esc(hoy.juego)}</b>: escaneas el QR de quien juega y la app reparte en secreto <b>zombis</b>, <b>supervivientes</b>, una <b>💉 sanadora</b> y un <b>⚔️ ejecutor</b>. Tú haces de narrador.</p>
@@ -469,6 +480,75 @@ function htmlPartidaWild() {
     </div>`;
 }
 
+/* ---------- Infección secreta: un infectado oculto infecta desde su móvil;
+   la víctima cae salvo que adivine quién fue (entonces cae el infectado) ---------- */
+function htmlInfeccionWild(hoy, p, js) {
+  const n = js.length;
+  const chips = arr => arr.map(x => `<span class="wg-chip">${esc(nombreWG(x.chaval_id))}${p && p.estado === 'abierta' ? `<button type="button" class="mini" data-wg-partida-quitar="${x.chaval_id}" aria-label="Sacar de la partida">✕</button>` : ''}</span>`).join('');
+  const manual = `<details><summary class="resumen" style="cursor:pointer">Añadir a mano (sin QR)</summary>
+        <select id="wg-partida-mano" style="margin-top:8px"><option value="">Elige un jugador…</option>${WGE.jug.filter(j => !j.salio_en && !j.eliminado_en && !js.some(x => x.chaval_id === j.chaval_id)).sort((a, b) => a.num - b.num)
+          .map(j => `<option value="${j.chaval_id}">${esc(nombreWG(j.chaval_id))}</option>`).join('')}</select></details>`;
+  if (!p) return `<h2 class="seccion">☣ Infección secreta</h2>
+    <div class="tarjeta wg-partida">
+      <p>Escanea el QR de quien juega a <b>${esc(hoy.juego)}</b>. Al empezar, la app elige en secreto a 1 infectado, que infectará a los demás desde su móvil.</p>
+      <button type="button" class="btn btn-verde btn-grande" data-wg-partida-abrir>☣ Abrir partida</button>
+    </div>`;
+  if (p.estado === 'abierta') return `<h2 class="seccion">☣ Infección secreta · ${esc(hoy.juego)}</h2>
+    <div class="tarjeta wg-partida">
+      <div class="wg-partida-cuenta"><b class="mono">${n}</b> jugador${n === 1 ? '' : 'es'} · habrá <b>1</b> infectado oculto</div>
+      <button type="button" class="btn btn-verde btn-grande" data-wg-partida-escanear>📷 Escanear QR de los jugadores</button>
+      <div class="wg-partida-lista">${chips(js) || '<span class="resumen">Aún no ha entrado nadie. Que enseñen su QR de Mi Refugio.</span>'}</div>
+      ${manual}
+      <button type="button" class="btn btn-llama btn-grande" data-wg-partida-iniciar ${n < 3 ? 'disabled' : ''}>▶ Empezar y elegir al infectado</button>
+      ${n < 3 ? '<p class="resumen">Hacen falta al menos 3 jugadores.</p>' : ''}
+      <button type="button" class="btn-enlace" data-wg-partida-cancelar>Cancelar partida</button>
+    </div>`;
+  const ver = !!WGE.verRoles, infs = WGE.infecciones || [];
+  const portadores = js.filter(x => x.rol === 'portador'), vivo = portadores.find(x => !x.fuera);
+  const vivos = js.filter(x => !x.fuera && x.rol !== 'portador').length;
+  const pend = infs.find(i => !i.resuelto);
+  const nm = id => esc(nombreWG(id));
+  const quien = id => ver ? nm(id) : '<span class="wg-oculto">❔ oculto</span>';
+  const log = infs.slice().reverse().map(i => !i.resuelto
+    ? `<div class="wg-inf-log pend">⏳ ${quien(i.de)} ha infectado a <b>${nm(i.a)}</b> · está adivinando…
+        <div class="fila-botones"><button type="button" class="btn btn-verde btn-peq" data-wg-inf-resolver="${i.id}" data-acierto="1">✅ Acertó</button>
+        <button type="button" class="btn btn-peligro btn-peq" data-wg-inf-resolver="${i.id}" data-acierto="0">❌ Falló</button></div>
+        <small>Solo si su móvil falla: lo normal es que lo elija él en Mi Refugio.</small></div>`
+    : i.acierto ? `<div class="wg-inf-log bien">🎯 <b>${nm(i.a)}</b> adivinó: ${quien(i.de)} queda eliminado</div>`
+      : `<div class="wg-inf-log mal">💀 <b>${nm(i.a)}</b> falló${i.adivina ? ` (dijo ${nm(i.adivina)})` : ''} y queda eliminado</div>`).join('');
+  const fin = p.estado === 'terminada';
+  return `<h2 class="seccion">☣ ${fin ? 'Partida terminada' : 'Partida en juego'} · ${esc(hoy.juego)}</h2>
+    <div class="tarjeta wg-partida en-juego wg-inf">
+      ${fin ? `<div class="wg-inf-fin ${p.ganador === 'infectado' ? 'gana-inf' : 'gana-sup'}">${p.ganador === 'infectado' ? '☣ ¡Gana el infectado!' : '🛡️ ¡Ganan los supervivientes!'}
+          <small>El infectado era ${portadores.map(x => nm(x.chaval_id)).join(' y ')}</small></div>`
+        : `<div class="wg-partida-cuenta">🛡️ <b class="mono">${vivos}</b> superviviente${vivos === 1 ? '' : 's'} en pie${pend ? ' · ⏳ alguien está adivinando' : ''}</div>`}
+      ${fin ? '' : `<button type="button" class="btn ${ver ? 'btn-borde' : 'btn-llama'} btn-grande" data-wg-partida-ver>${ver ? '🙈 Ocultar' : '👁️ Ver quién es el infectado (solo narrador)'}</button>
+        ${ver ? `<div class="wg-inf-portador">☣ Infectado: <b>${vivo ? nm(vivo.chaval_id) : '—'}</b></div>` : ''}`}
+      ${log ? `<div class="wg-inf-logs">${log}</div>` : (fin ? '' : '<p class="resumen">Aún no ha infectado a nadie. Cuando lo haga, a la víctima le saltará en el móvil para que adivine quién fue.</p>')}
+      <div class="wg-partida-lista">${js.slice().sort((a, b) => (jugadorWG(a.chaval_id) || {}).num - (jugadorWG(b.chaval_id) || {}).num)
+        .map(x => `<span class="wg-chip ${x.fuera ? 'fuera' : ''}">${x.fuera ? '💀 ' : ''}${nm(x.chaval_id)}</span>`).join('')}</div>
+      <div class="fila-botones">
+        ${fin && p.ganador === 'supervivientes' && js.filter(x => !x.fuera).length >= 3 ? '<button type="button" class="btn btn-llama" data-wg-inf-nuevo>☣ Nuevo infectado y seguir</button>' : ''}
+        <button type="button" class="btn btn-borde" data-wg-partida-repartir>🔀 Empezar de cero</button>
+        ${fin ? '' : '<button type="button" class="btn btn-peligro" data-wg-partida-terminar>⏹ Terminar partida</button>'}
+      </div>
+      ${fin ? '<button type="button" class="btn-enlace" data-wg-partida-abrir>Abrir otra partida nueva</button>' : ''}
+    </div>`;
+}
+document.addEventListener('click', (ev) => {
+  const r = ev.target.closest('[data-wg-inf-resolver]'), nv = ev.target.closest('[data-wg-inf-nuevo]');
+  if (r) {
+    const bien = r.dataset.acierto === '1';
+    if (!confirm(bien ? '¿Marcar que ACERTÓ? El infectado queda eliminado.' : '¿Marcar que FALLÓ? Queda eliminado.')) return;
+    return accionWild(async () => { const x = await E.sb.rpc('cj_inf_resolver', { p_inf: Number(r.dataset.wgInfResolver), p_acierto: bien }); if (x.error) throw x.error; }, bien ? '🎯 Acertó: el infectado cae' : '💀 Falló: queda eliminado');
+  }
+  if (nv) {
+    if (!confirm('¿Elegir en secreto otro infectado entre los que siguen en pie y continuar?')) return;
+    WGE.verRoles = false;
+    return accionWild(async () => { const x = await E.sb.rpc('cj_inf_nuevo_portador', { p_partida: WGE.partida.id }); if (x.error) throw x.error; if (x.data && !x.data.ok) throw new Error('Quedan muy pocos jugadores'); }, '☣ Hay un nuevo infectado. ¡Seguimos!');
+  }
+});
+
 // Juego sin roles: solo pasar lista de quién juega hoy (escaneando su QR)
 function htmlListaWild(hoy, p, js) {
   const n = js.length;
@@ -510,7 +590,7 @@ async function unirPartidaWild(c) {
   pintarWild(true);
   const n = WGE.partidaJug.length;
   return { ok: true, html: `<div class="esc-item ok">✅ <b>${esc(nombreWG(c.id))}</b>${j.infectado_en ? ' · 🧟 infectado' : ''} entra en la partida</div>`,
-           estado: `Apunta al siguiente · <b class="mono">${n}</b> jugadores${(WGE.dias.find(x => x.id === p.dia_id) || {}).roles ? ` · ${zombisPara(n)} zombi${zombisPara(n) > 1 ? 's' : ''}` : ''}` };
+           estado: `Apunta al siguiente · <b class="mono">${n}</b> jugadores${modoDia(WGE.dias.find(x => x.id === p.dia_id)) === 'roles' ? ` · ${zombisPara(n)} zombi${zombisPara(n) > 1 ? 's' : ''}` : ''}` };
 }
 
 document.addEventListener('click', async (ev) => {
@@ -519,7 +599,7 @@ document.addEventListener('click', async (ev) => {
   const d = b.dataset, ok = r => { if (r.error) throw r.error; };
   const hoy = WGE.dias.find(x => x.fecha === hoyISO());
   if ('wgPartidaAbrir' in d) {
-    return accionWild(() => E.sb.from('cj_wg_partidas').insert({ dia_id: hoy.id }).then(ok), hoy.roles ? '🃏 Partida abierta: escanea a los jugadores' : '📋 Lista abierta: escanea a los jugadores');
+    return accionWild(() => E.sb.from('cj_wg_partidas').insert({ dia_id: hoy.id }).then(ok), modoDia(hoy) === 'lista' ? '📋 Lista abierta: escanea a los jugadores' : '🃏 Partida abierta: escanea a los jugadores');
   }
   if ('wgPartidaEscanear' in d) {
     return abrirEscaner({ titulo: '📷 Entrar en la partida', alLeer: unirPartidaWild });
@@ -529,11 +609,14 @@ document.addEventListener('click', async (ev) => {
   }
   if ('wgPartidaIniciar' in d || 'wgPartidaRepartir' in d) {
     const n = WGE.partidaJug.length;
-    const txt = 'wgPartidaRepartir' in d ? `¿Repartir los roles otra vez? Cambiarán para todos.` : `¿Iniciar con ${n} jugadores? Habrá ${zombisPara(n)} zombi${zombisPara(n) > 1 ? 's' : ''}${n - zombisPara(n) >= 2 ? ', una sanadora' : ''}${n - zombisPara(n) >= 3 ? ' y un ejecutor' : ''}, y cada uno verá su rol en Mi Refugio.`;
+    const inf = modoDia(hoy) === 'infeccion';
+    if (inf && n < 3) return aviso('Hacen falta al menos 3 jugadores', true);
+    const txt = inf ? ('wgPartidaRepartir' in d ? '¿Empezar de cero? Se elegirá otro infectado y todos vuelven a la partida.' : `¿Empezar con ${n} jugadores? La app elegirá en secreto a 1 infectado.`)
+      : 'wgPartidaRepartir' in d ? `¿Repartir los roles otra vez? Cambiarán para todos.` : `¿Iniciar con ${n} jugadores? Habrá ${zombisPara(n)} zombi${zombisPara(n) > 1 ? 's' : ''}${n - zombisPara(n) >= 2 ? ', una sanadora' : ''}${n - zombisPara(n) >= 3 ? ' y un ejecutor' : ''}, y cada uno verá su rol en Mi Refugio.`;
     if (!confirm(txt)) return;
     WGE.verRoles = false;
     return accionWild(async () => { const r = await E.sb.rpc('cj_wg_iniciar_partida', { p_partida: WGE.partida.id }); ok(r); if (r.data && !r.data.ok) throw new Error('Hacen falta al menos 2 jugadores'); },
-      '🃏 Roles repartidos. ¡Que empiece el juego!');
+      inf ? '☣ Infectado elegido en secreto. ¡Que empiece el juego!' : '🃏 Roles repartidos. ¡Que empiece el juego!');
   }
   if ('wgPartidaCancelar' in d) {
     if (!confirm('¿Cancelar la partida? Se borra la lista de jugadores.')) return;

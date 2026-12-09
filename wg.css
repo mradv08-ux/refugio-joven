@@ -331,3 +331,56 @@
 }
 .wg-partida-yo.lista{border-color:rgba(0,200,55,.6)}
 .wg-partida-yo.lista b{color:var(--green-ink)}
+
+/* =========================================================
+   Infección secreta
+   ========================================================= */
+.wg-partida-yo.inf{border-color:rgba(168,212,90,.55)}
+.wg-partida-yo.inf b{color:#d9f08f}
+.wg-partida-yo.caido{border-color:#5a1c1c;background:radial-gradient(120% 90% at 50% 0,#3a1414 0,#170b0b 75%)}
+.wg-partida-yo.caido b{color:#ff8a80}
+.wg-partida-yo.fin.gana-sup b{color:#5cff8a}
+.wg-partida-yo.fin.gana-inf b{color:#d9f08f}
+.inf-carta{display:grid;justify-items:center;gap:6px;width:100%;margin-top:8px;padding:18px 14px;border-radius:16px;font:inherit;color:#fff;cursor:pointer;text-align:center;
+  border:2px dashed rgba(255,255,255,.25);background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 6px,transparent 6px 14px),#11160f}
+.inf-carta .tit{font-family:var(--display);font-size:1.5rem;letter-spacing:.04em}
+.inf-carta .txt{font-size:.92rem;line-height:1.4;color:#e8efe4}
+.inf-carta small{color:var(--muted)}
+.inf-cand{font-size:2rem}
+.inf-ico{font-size:2.8rem;line-height:1}
+.inf-ico.bio{color:#d9f08f;text-shadow:0 0 16px rgba(143,176,66,.95);animation:wg-bio 2.2s ease-in-out infinite}
+.inf-carta.sano{border:2px solid #00c837;background:radial-gradient(120% 80% at 50% 0,rgba(0,200,55,.3),transparent 70%),#0f1a12}
+.inf-carta.sano .tit{color:#5cff8a}
+.inf-carta.portador{border:2px solid #a8d45a;background:radial-gradient(120% 90% at 50% 0,#62803a 0,#2b3a17 60%,#141c0b 100%);box-shadow:0 0 20px rgba(143,176,66,.45)}
+.inf-carta.portador .tit{color:#eaffb0;text-shadow:0 0 12px rgba(143,176,66,.9)}
+.inf-hechas{font-size:.82rem;background:rgba(0,0,0,.35);border-radius:10px;padding:4px 8px}
+.inf-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:10px 0 8px}
+.inf-j{display:flex;align-items:center;gap:6px;padding:9px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--fg);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;text-align:left}
+.inf-j .mono{font-size:1.05rem;color:var(--gold);min-width:1.6em}
+.inf-j.elegido{border-color:#ff3b30;background:rgba(255,59,48,.18);box-shadow:0 0 0 2px rgba(255,59,48,.35)}
+.inf-alerta{margin-top:10px;padding:16px 14px;border-radius:16px;border:2px solid #ff3b30;text-align:center;
+  background:radial-gradient(120% 80% at 50% 0,rgba(255,59,48,.35),transparent 70%),radial-gradient(100% 100% at 50% 100%,rgba(143,176,66,.25),transparent 70%),#1a0b0b;
+  animation:inf-alarma 1.2s ease-in-out infinite}
+@keyframes inf-alarma{50%{box-shadow:0 0 26px rgba(255,59,48,.75)}}
+.inf-alerta-tit{font-family:var(--display);font-size:1.7rem;color:#ff6b62;text-shadow:0 0 12px rgba(255,59,48,.8)}
+.inf-alerta p{margin:6px 0 0}
+.inf-aviso{margin-top:8px;padding:8px 10px;border-radius:10px;font-weight:700}
+.inf-aviso.bien{background:rgba(0,200,55,.18);color:#5cff8a}
+/* Narrador */
+.wg-inf-logs{display:grid;gap:6px;margin:8px 0}
+.wg-inf-log{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.3);border-left:4px solid var(--line);font-size:.92rem}
+.wg-inf-log.pend{border-left-color:var(--flame-hi)}
+.wg-inf-log.pend .fila-botones{margin-top:6px}
+.wg-inf-log.pend small{display:block;color:var(--muted);margin-top:4px}
+.wg-inf-log.bien{border-left-color:#00c837}
+.wg-inf-log.mal{border-left-color:#ff3b30}
+.wg-oculto{color:var(--muted);font-style:italic}
+.wg-inf-portador{padding:8px 10px;border-radius:10px;background:rgba(143,176,66,.25);border:1px solid #a8d45a;color:#eaffb0}
+.wg-inf-fin{display:grid;gap:4px;padding:12px;border-radius:12px;font-weight:800;font-size:1.15rem;text-align:center}
+.wg-inf-fin small{font-weight:600;font-size:.88rem;color:var(--fg)}
+.wg-inf-fin.gana-sup{background:rgba(0,200,55,.18);color:#5cff8a}
+.wg-inf-fin.gana-inf{background:rgba(143,176,66,.25);color:#d9f08f}
+.wg-chip.fuera{opacity:.55;text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){.inf-alerta,.inf-ico.bio{animation:none}}
+.inf-n{font-weight:800;color:#fff}
+.wg-partida-yo.inf.fin{text-align:center}
