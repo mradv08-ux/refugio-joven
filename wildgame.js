@@ -506,6 +506,7 @@ function htmlInfeccionWild(hoy, p, js) {
   const ver = !!WGE.verRoles, infs = WGE.infecciones || [];
   const portadores = js.filter(x => x.rol === 'portador'), vivo = portadores.find(x => !x.fuera);
   const vivos = js.filter(x => !x.fuera).length;
+  // (entre rondas: no hay infectado hasta que el narrador pulse «Siguiente ronda»)
   const pend = infs.find(i => !i.resuelto);
   const nm = id => esc(nombreWG(id));
   const quien = id => ver ? nm(id) : '<span class="wg-oculto">❔ oculto</span>';
@@ -522,10 +523,12 @@ function htmlInfeccionWild(hoy, p, js) {
     <div class="tarjeta wg-partida en-juego wg-inf">
       ${fin ? `<div class="wg-inf-fin gana-sup">🏆 ¡${(() => { const u = js.find(x => !x.fuera); return u ? nm(u.chaval_id) + ' es el último superviviente' : 'Partida terminada'; })()}!
           <small>${resueltas} ronda${resueltas === 1 ? '' : 's'}</small></div>`
-        : `<div class="wg-partida-cuenta">☣ <b>Ronda ${resueltas + 1}</b> · 🛡️ <b class="mono">${vivos}</b> superviviente${vivos === 1 ? '' : 's'} en pie${pend ? ' · ⏳ alguien está adivinando' : ''}</div>`}
-      ${fin ? '' : `<button type="button" class="btn ${ver ? 'btn-borde' : 'btn-llama'} btn-grande" data-wg-partida-ver>${ver ? '🙈 Ocultar' : '👁️ Ver quién es el infectado (solo narrador)'}</button>
+        : `<div class="wg-partida-cuenta">${!vivo && !pend ? '⏸ <b>Entre rondas</b>' : `☣ <b>Ronda ${resueltas + 1}</b>`} · 🛡️ <b class="mono">${vivos}</b> superviviente${vivos === 1 ? '' : 's'} en pie${pend ? ' · ⏳ alguien está adivinando' : ''}</div>`}
+      ${!fin && !vivo && !pend ? `<div class="wg-inf-entre">⏸ Ronda ${resueltas} terminada. Cuando quieras, empieza la siguiente: la app elegirá en secreto al nuevo infectado.</div>
+        <button type="button" class="btn btn-llama btn-grande" data-wg-inf-siguiente>▶ Siguiente ronda (ronda ${resueltas + 1})</button>` : ''}
+      ${fin || (!vivo && !pend) ? '' : `<button type="button" class="btn ${ver ? 'btn-borde' : 'btn-llama'} btn-grande" data-wg-partida-ver>${ver ? '🙈 Ocultar' : '👁️ Ver quién es el infectado (solo narrador)'}</button>
         ${ver ? `<div class="wg-inf-portador">☣ Infectado de esta ronda: <b>${vivo ? nm(vivo.chaval_id) : '—'}</b></div>` : ''}`}
-      ${log ? `<div class="wg-inf-logs">${log}</div>` : (fin ? '' : '<p class="resumen">Aún no ha infectado a nadie. Cuando lo haga, a la víctima le saltará en el móvil para que adivine quién fue. Al resolverse, la app elige otro infectado y empieza la siguiente ronda.</p>')}
+      ${log ? `<div class="wg-inf-logs">${log}</div>` : (fin ? '' : '<p class="resumen">Aún no ha infectado a nadie. Cuando lo haga, a la víctima le saltará en el móvil para que adivine quién fue. Al resolverse, tú das paso a la siguiente ronda.</p>')}
       <div class="wg-partida-lista">${js.slice().sort((a, b) => (jugadorWG(a.chaval_id) || {}).num - (jugadorWG(b.chaval_id) || {}).num)
         .map(x => `<span class="wg-chip ${x.fuera ? 'fuera' : ''}">${x.fuera ? '💀 ' : ''}${nm(x.chaval_id)}</span>`).join('')}</div>
       <div class="fila-botones">
@@ -537,6 +540,11 @@ function htmlInfeccionWild(hoy, p, js) {
 }
 document.addEventListener('click', (ev) => {
   const r = ev.target.closest('[data-wg-inf-resolver]'), nv = ev.target.closest('[data-wg-inf-nuevo]');
+  if (ev.target.closest('[data-wg-inf-siguiente]')) {
+    WGE.verRoles = false;
+    vibrar(40);
+    return accionWild(async () => { const x = await E.sb.rpc('cj_inf_siguiente_ronda', { p_partida: WGE.partida.id }); if (x.error) throw x.error; if (x.data && !x.data.ok) throw new Error(x.data.motivo === 'pendiente' ? 'Alguien está adivinando todavía' : 'No se puede empezar otra ronda'); }, '☣ Nueva ronda: hay un nuevo infectado secreto');
+  }
   if (r) {
     const bien = r.dataset.acierto === '1';
     if (!confirm(bien ? '¿Marcar que ACERTÓ? El infectado queda eliminado.' : '¿Marcar que FALLÓ? Queda eliminado.')) return;

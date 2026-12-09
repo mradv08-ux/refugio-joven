@@ -299,7 +299,7 @@ function htmlQRJuego(dentro, yo) {
 /* ---------- Infección secreta ----------
    Todos ven «Tu estado secreto». El infectado elige a quién infectar desde aquí;
    a la víctima le salta la pantalla para adivinar quién fue. */
-let infVisible = false, infOcultar = null, infElegido = null, infRondas = null;
+let infVisible = false, infOcultar = null, infElegido = null, infRondas = null, infEntre = null;
 function botonesJugadores(inf, accion) {
   return `<div class="inf-lista">${inf.lista.filter(x => !x.yo && !x.fuera).map(x =>
     `<button type="button" class="inf-j ${infElegido === x.num ? 'elegido' : ''}" data-inf-elegir="${x.num}"><span class="mono">${x.num}</span>${WG.esc(x.nombre)}</button>`).join('')}</div>
@@ -326,6 +326,10 @@ function htmlInfeccion(p, juego) {
     if (infRondas !== null) { try { navigator.vibrate && navigator.vibrate([60, 60, 60]); } catch (e) { /* nada */ } }
     infRondas = rondas.length;
   }
+  // El narrador ha empezado una ronda nueva: se avisa con vibración
+  const entre = !!inf.entre_rondas;
+  if (infEntre === true && !entre) { infVisible = false; infElegido = null; try { navigator.vibrate && navigator.vibrate([80, 60, 80, 60, 200]); } catch (e) { /* nada */ } }
+  infEntre = entre;
   const cabRonda = ult ? `<div class="inf-ronda">Ronda ${rondas.length}: ${txtRonda(ult)}</div>` : '';
   // Me han infectado: tengo que adivinar
   if (inf.adivinar) return `<div class="inf-alerta" role="alert">
@@ -341,6 +345,11 @@ function htmlInfeccion(p, juego) {
       <small>La partida sigue: ${inf.lista.filter(x => !x.fuera).length} en pie.</small></div>`;
   }
   const ultimo = inf.mio && inf.mio.acierto && ult && inf.mio.id === ult.id ? `<div class="inf-aviso bien">🎯 ¡Acertaste! ${nombreDe(inf.mio.dijo)} era el infectado.</div>` : '';
+  if (entre) return `<div class="wg-partida-yo inf">
+    <b>⏸ Fin de la ronda ${rondas.length} · ${inf.lista.filter(x => !x.fuera).length} en pie</b>
+    ${cabRonda}${ultimo}
+    <div class="inf-espera">Espera al narrador. Cuando empiece la ronda ${rondas.length + 1} habrá un nuevo infectado secreto y te vibrará el móvil: mira entonces tu estado.</div>
+  </div>`;
   let dentroCarta;
   if (!infVisible) dentroCarta = `<span class="inf-cand">🔒</span><span class="tit">Tu estado en la ronda ${rondas.length + 1}</span><span class="txt">Tápate y toca para verlo. Que nadie lo vea.</span>`;
   else if (!soyPortador) dentroCarta = `<span class="inf-ico">🟢</span><span class="tit">SANO</span>

@@ -277,3 +277,5 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- 2026-12-09 · Infección secreta por rondas (migración cj_inf_rondas): tras cada ronda resuelta,
 -- cj_inf_comprobar elige un nuevo portador al azar (distinto del anterior). Gana el último en pie (ganador = 'superviviente').
 -- cj_inf_estado devuelve 'rondas' (públicas una vez resueltas).
+-- 2026-12-09 · Ronda manual (migración cj_inf_ronda_manual): tras resolver no hay infectado hasta que el
+-- equipo llama a cj_inf_siguiente_ronda(partida). cj_inf_estado devuelve 'entre_rondas'.
