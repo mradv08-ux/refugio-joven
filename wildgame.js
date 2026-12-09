@@ -505,30 +505,30 @@ function htmlInfeccionWild(hoy, p, js) {
     </div>`;
   const ver = !!WGE.verRoles, infs = WGE.infecciones || [];
   const portadores = js.filter(x => x.rol === 'portador'), vivo = portadores.find(x => !x.fuera);
-  const vivos = js.filter(x => !x.fuera && x.rol !== 'portador').length;
+  const vivos = js.filter(x => !x.fuera).length;
   const pend = infs.find(i => !i.resuelto);
   const nm = id => esc(nombreWG(id));
   const quien = id => ver ? nm(id) : '<span class="wg-oculto">❔ oculto</span>';
+  const resueltas = infs.filter(i => i.resuelto).length;
   const log = infs.slice().reverse().map(i => !i.resuelto
     ? `<div class="wg-inf-log pend">⏳ ${quien(i.de)} ha infectado a <b>${nm(i.a)}</b> · está adivinando…
         <div class="fila-botones"><button type="button" class="btn btn-verde btn-peq" data-wg-inf-resolver="${i.id}" data-acierto="1">✅ Acertó</button>
         <button type="button" class="btn btn-peligro btn-peq" data-wg-inf-resolver="${i.id}" data-acierto="0">❌ Falló</button></div>
         <small>Solo si su móvil falla: lo normal es que lo elija él en Mi Refugio.</small></div>`
-    : i.acierto ? `<div class="wg-inf-log bien">🎯 <b>${nm(i.a)}</b> adivinó: ${quien(i.de)} queda eliminado</div>`
-      : `<div class="wg-inf-log mal">💀 <b>${nm(i.a)}</b> falló${i.adivina ? ` (dijo ${nm(i.adivina)})` : ''} y queda eliminado</div>`).join('');
+    : i.acierto ? `<div class="wg-inf-log bien">🎯 <b>${nm(i.a)}</b> adivinó que era ${nm(i.de)}: cae ${nm(i.de)}</div>`
+      : `<div class="wg-inf-log mal">💀 ${nm(i.de)} infectó a <b>${nm(i.a)}</b>, que falló${i.adivina ? ` (dijo ${nm(i.adivina)})` : ''}: cae ${nm(i.a)}</div>`).join('');
   const fin = p.estado === 'terminada';
   return `<h2 class="seccion">☣ ${fin ? 'Partida terminada' : 'Partida en juego'} · ${esc(hoy.juego)}</h2>
     <div class="tarjeta wg-partida en-juego wg-inf">
-      ${fin ? `<div class="wg-inf-fin ${p.ganador === 'infectado' ? 'gana-inf' : 'gana-sup'}">${p.ganador === 'infectado' ? '☣ ¡Gana el infectado!' : '🛡️ ¡Ganan los supervivientes!'}
-          <small>El infectado era ${portadores.map(x => nm(x.chaval_id)).join(' y ')}</small></div>`
-        : `<div class="wg-partida-cuenta">🛡️ <b class="mono">${vivos}</b> superviviente${vivos === 1 ? '' : 's'} en pie${pend ? ' · ⏳ alguien está adivinando' : ''}</div>`}
+      ${fin ? `<div class="wg-inf-fin gana-sup">🏆 ¡${(() => { const u = js.find(x => !x.fuera); return u ? nm(u.chaval_id) + ' es el último superviviente' : 'Partida terminada'; })()}!
+          <small>${resueltas} ronda${resueltas === 1 ? '' : 's'}</small></div>`
+        : `<div class="wg-partida-cuenta">☣ <b>Ronda ${resueltas + 1}</b> · 🛡️ <b class="mono">${vivos}</b> superviviente${vivos === 1 ? '' : 's'} en pie${pend ? ' · ⏳ alguien está adivinando' : ''}</div>`}
       ${fin ? '' : `<button type="button" class="btn ${ver ? 'btn-borde' : 'btn-llama'} btn-grande" data-wg-partida-ver>${ver ? '🙈 Ocultar' : '👁️ Ver quién es el infectado (solo narrador)'}</button>
-        ${ver ? `<div class="wg-inf-portador">☣ Infectado: <b>${vivo ? nm(vivo.chaval_id) : '—'}</b></div>` : ''}`}
-      ${log ? `<div class="wg-inf-logs">${log}</div>` : (fin ? '' : '<p class="resumen">Aún no ha infectado a nadie. Cuando lo haga, a la víctima le saltará en el móvil para que adivine quién fue.</p>')}
+        ${ver ? `<div class="wg-inf-portador">☣ Infectado de esta ronda: <b>${vivo ? nm(vivo.chaval_id) : '—'}</b></div>` : ''}`}
+      ${log ? `<div class="wg-inf-logs">${log}</div>` : (fin ? '' : '<p class="resumen">Aún no ha infectado a nadie. Cuando lo haga, a la víctima le saltará en el móvil para que adivine quién fue. Al resolverse, la app elige otro infectado y empieza la siguiente ronda.</p>')}
       <div class="wg-partida-lista">${js.slice().sort((a, b) => (jugadorWG(a.chaval_id) || {}).num - (jugadorWG(b.chaval_id) || {}).num)
         .map(x => `<span class="wg-chip ${x.fuera ? 'fuera' : ''}">${x.fuera ? '💀 ' : ''}${nm(x.chaval_id)}</span>`).join('')}</div>
       <div class="fila-botones">
-        ${fin && p.ganador === 'supervivientes' && js.filter(x => !x.fuera).length >= 3 ? '<button type="button" class="btn btn-llama" data-wg-inf-nuevo>☣ Nuevo infectado y seguir</button>' : ''}
         <button type="button" class="btn btn-borde" data-wg-partida-repartir>🔀 Empezar de cero</button>
         ${fin ? '' : '<button type="button" class="btn btn-peligro" data-wg-partida-terminar>⏹ Terminar partida</button>'}
       </div>
@@ -611,7 +611,7 @@ document.addEventListener('click', async (ev) => {
     const n = WGE.partidaJug.length;
     const inf = modoDia(hoy) === 'infeccion';
     if (inf && n < 3) return aviso('Hacen falta al menos 3 jugadores', true);
-    const txt = inf ? ('wgPartidaRepartir' in d ? '¿Empezar de cero? Se elegirá otro infectado y todos vuelven a la partida.' : `¿Empezar con ${n} jugadores? La app elegirá en secreto a 1 infectado.`)
+    const txt = inf ? ('wgPartidaRepartir' in d ? '¿Empezar de cero? Se elegirá otro infectado y todos vuelven a la partida.' : `¿Empezar con ${n} jugadores? La app elegirá en secreto a 1 infectado y lo cambiará en cada ronda.`)
       : 'wgPartidaRepartir' in d ? `¿Repartir los roles otra vez? Cambiarán para todos.` : `¿Iniciar con ${n} jugadores? Habrá ${zombisPara(n)} zombi${zombisPara(n) > 1 ? 's' : ''}${n - zombisPara(n) >= 2 ? ', una sanadora' : ''}${n - zombisPara(n) >= 3 ? ' y un ejecutor' : ''}, y cada uno verá su rol en Mi Refugio.`;
     if (!confirm(txt)) return;
     WGE.verRoles = false;

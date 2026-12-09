@@ -274,3 +274,6 @@ alter table public.cj_wg_jugadores add column if not exists pulsera_en timestamp
 -- cj_wg_infecciones (de → a, adivina, acierto, resuelto). RPC anon: cj_inf_infectar, cj_inf_adivinar.
 -- RPC equipo: cj_inf_resolver, cj_inf_nuevo_portador. cj_wg_iniciar_partida elige 1 portador en modo infeccion.
 -- cj_wg_portal: 'modo' en cada día y 'inf' (lista, adivinar, esperando, mio, hechas, portadores, ganador) en la partida.
+-- 2026-12-09 · Infección secreta por rondas (migración cj_inf_rondas): tras cada ronda resuelta,
+-- cj_inf_comprobar elige un nuevo portador al azar (distinto del anterior). Gana el último en pie (ganador = 'superviviente').
+-- cj_inf_estado devuelve 'rondas' (públicas una vez resueltas).

@@ -384,3 +384,4 @@
 @media (prefers-reduced-motion:reduce){.inf-alerta,.inf-ico.bio{animation:none}}
 .inf-n{font-weight:800;color:#fff}
 .wg-partida-yo.inf.fin{text-align:center}
+.inf-ronda{margin-top:6px;font-size:.82rem;color:var(--muted);background:rgba(0,0,0,.3);border-radius:8px;padding:4px 8px}

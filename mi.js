@@ -299,7 +299,7 @@ function htmlQRJuego(dentro, yo) {
 /* ---------- Infección secreta ----------
    Todos ven «Tu estado secreto». El infectado elige a quién infectar desde aquí;
    a la víctima le salta la pantalla para adivinar quién fue. */
-let infVisible = false, infOcultar = null, infElegido = null;
+let infVisible = false, infOcultar = null, infElegido = null, infRondas = null;
 function botonesJugadores(inf, accion) {
   return `<div class="inf-lista">${inf.lista.filter(x => !x.yo && !x.fuera).map(x =>
     `<button type="button" class="inf-j ${infElegido === x.num ? 'elegido' : ''}" data-inf-elegir="${x.num}"><span class="mono">${x.num}</span>${WG.esc(x.nombre)}</button>`).join('')}</div>
@@ -312,34 +312,45 @@ function htmlInfeccion(p, juego) {
   const inf = p.inf || { lista: [], hechas: [] };
   const soyPortador = p.rol === 'portador';
   const nombreDe = n => { const x = inf.lista.find(y => y.num === n); return x ? `nº ${n} ${WG.esc(x.nombre)}` : `nº ${n}`; };
+  const rondas = inf.rondas || [], ult = rondas[rondas.length - 1];
+  const txtRonda = r => r.acierto ? `nº ${r.a} adivinó que era nº ${r.de} → cae nº ${r.de}` : `nº ${r.de} infectó a nº ${r.a}, que falló → cae nº ${r.a}`;
   if (p.estado === 'terminada') {
-    const ganaInf = inf.ganador === 'infectado';
-    return `<div class="wg-partida-yo inf fin ${ganaInf ? 'gana-inf' : 'gana-sup'}">
-      <b>${ganaInf ? '☣ ¡Ha ganado el infectado!' : '🛡️ ¡Han ganado los supervivientes!'}</b>
-      ${(inf.portadores || []).length ? `El infectado era <span class="inf-n">${inf.portadores.map(nombreDe).join(' y ')}</span>` : ''}
-      <small>${soyPortador ? 'Tú eras el infectado ☣' : p.fuera ? 'Caíste en la partida 💀' : 'Aguantaste sano hasta el final 🟢'}</small></div>`;
+    const ultimo = inf.lista.find(x => !x.fuera);
+    return `<div class="wg-partida-yo inf fin gana-sup">
+      <b>🏆 ${ultimo ? `¡${nombreDe(ultimo.num)} es el último superviviente!` : '¡Partida terminada!'}</b>
+      <small>${ultimo && ultimo.yo ? '¡Has ganado! 🟢' : 'Caíste en la partida 💀'} · ${rondas.length} ronda${rondas.length === 1 ? '' : 's'}</small></div>`;
   }
+  // Nueva ronda: se tapa el estado y se avisa
+  if (rondas.length !== infRondas) {
+    if (infRondas !== null && infVisible) { infVisible = false; infElegido = null; }
+    if (infRondas !== null) { try { navigator.vibrate && navigator.vibrate([60, 60, 60]); } catch (e) { /* nada */ } }
+    infRondas = rondas.length;
+  }
+  const cabRonda = ult ? `<div class="inf-ronda">Ronda ${rondas.length}: ${txtRonda(ult)}</div>` : '';
   // Me han infectado: tengo que adivinar
   if (inf.adivinar) return `<div class="inf-alerta" role="alert">
       <div class="inf-alerta-tit">☣ ¡TE HAN INFECTADO!</div>
       <p>Adivina quién te infectó. <span class="inf-n">Si aciertas, cae él. Si fallas, caes tú.</span></p>
       ${botonesJugadores(inf, 'adivinar')}
     </div>`;
-  if (p.fuera) return `<div class="wg-partida-yo inf caido"><b>💀 Has caído en «${WG.esc(juego)}»</b>
-      ${inf.mio && inf.mio.acierto === false ? `Dijiste ${nombreDe(inf.mio.dijo)}, y no era.` : soyPortador ? 'Te han descubierto: eras el infectado.' : ''}
-      <small>No digas nada: la partida sigue.</small></div>`;
-  const ultimo = inf.mio && inf.mio.acierto ? `<div class="inf-aviso bien">🎯 ¡Acertaste! ${nombreDe(inf.mio.dijo)} era el infectado.</div>` : '';
+  const yoNum = (inf.lista.find(x => x.yo) || {}).num;
+  if (p.fuera) {
+    const mia = rondas.slice().reverse().find(r => (r.a === yoNum && !r.acierto) || (r.de === yoNum && r.acierto));
+    return `<div class="wg-partida-yo inf caido"><b>💀 Has caído en «${WG.esc(juego)}»</b>
+      ${mia ? (mia.a === yoNum ? `Dijiste ${inf.mio && inf.mio.dijo ? nombreDe(inf.mio.dijo) : 'otro'}, pero fue ${nombreDe(mia.de)}` : `Te descubrieron: eras el infectado de esa ronda.`) : ''}
+      <small>La partida sigue: ${inf.lista.filter(x => !x.fuera).length} en pie.</small></div>`;
+  }
+  const ultimo = inf.mio && inf.mio.acierto && ult && inf.mio.id === ult.id ? `<div class="inf-aviso bien">🎯 ¡Acertaste! ${nombreDe(inf.mio.dijo)} era el infectado.</div>` : '';
   let dentroCarta;
-  if (!infVisible) dentroCarta = `<span class="inf-cand">🔒</span><span class="tit">Tu estado secreto</span><span class="txt">Tápate y toca para verlo. Que nadie lo vea.</span>`;
+  if (!infVisible) dentroCarta = `<span class="inf-cand">🔒</span><span class="tit">Tu estado en la ronda ${rondas.length + 1}</span><span class="txt">Tápate y toca para verlo. Que nadie lo vea.</span>`;
   else if (!soyPortador) dentroCarta = `<span class="inf-ico">🟢</span><span class="tit">SANO</span>
-      <span class="txt">Alguien de la partida está infectado. Si te infecta, te saltará aquí y tendrás que adivinar quién fue.</span><small>Toca para ocultarlo</small>`;
+      <span class="txt">En esta ronda hay un infectado escondido. Si te infecta, te saltará aquí y tendrás que adivinar quién fue.</span><small>Toca para ocultarlo</small>`;
   else dentroCarta = `<span class="inf-ico bio">☣</span><span class="tit">ERES EL INFECTADO</span>
-      <span class="txt">${inf.esperando ? `Has infectado a <span class="inf-n">${nombreDe(inf.esperando)}</span>, que está adivinando quién fue… Disimula.` : 'Elige a quién infectar. Que nadie te vea hacerlo.'}</span>
-      ${(inf.hechas || []).length ? `<span class="inf-hechas">${inf.hechas.map(h => `${h.acierto ? '🎯' : '💀'} ${nombreDe(h.num)}`).join(' · ')}</span>` : ''}
+      <span class="txt">${inf.esperando ? `Has infectado a <span class="inf-n">${nombreDe(inf.esperando)}</span>, que está adivinando quién fue… Disimula.` : 'En esta ronda eres tú. Elige a quién infectar sin que nadie te vea.'}</span>
       <small>Toca aquí arriba para ocultarlo</small>`;
   return `<div class="wg-partida-yo inf">
-    <b>☣ «${WG.esc(juego)}» · ${inf.lista.filter(x => !x.fuera).length} en pie</b>
-    ${ultimo}
+    <b>☣ Ronda ${rondas.length + 1} · ${inf.lista.filter(x => !x.fuera).length} en pie</b>
+    ${cabRonda}${ultimo}
     <button type="button" class="inf-carta ${infVisible ? (soyPortador ? 'portador' : 'sano') : 'oculta'}" data-inf-ver aria-label="${infVisible ? 'Ocultar mi estado' : 'Ver mi estado en secreto'}">${dentroCarta}</button>
     ${infVisible && soyPortador && !inf.esperando ? botonesJugadores(inf, 'infectar') : ''}
   </div>`;
@@ -376,7 +387,7 @@ document.addEventListener('click', async (ev) => {
     infElegido = null;
     if (!r || !r.ok) alert(MOTIVOS_INF[r && r.motivo] || 'No se ha podido. Inténtalo otra vez.');
     else if (infectar) { try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (e) { /* nada */ } }
-    else alert(r.acierto ? '🎯 ¡ACERTASTE! Él era el infectado y queda eliminado.' : '💀 No era él… Has caído. No digas nada: la partida sigue.');
+    else alert(r.acierto ? '🎯 ¡ACERTASTE! Él era el infectado y queda eliminado. Empieza otra ronda.' : '💀 No era él… Has caído. Empieza otra ronda.');
     await refrescarWG();
   } catch (e) { alert('Sin conexión. Inténtalo otra vez.'); accion.disabled = false; }
 });
