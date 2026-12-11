@@ -161,13 +161,15 @@ function pintar() {
 
 /* ---------- Pestañas: Mi DNI · Juegos y reservas · Wild Game ---------- */
 let acts = [];
+// La pestaña Actividades sale si hay actividades o si hay un Wild Game en marcha
+const hayActs = () => acts.length > 0 || !!wg;
 let pestanasListas = false;
 // Solo ven la pestaña Wild Game los que juegan (aunque hayan caído)
 const juegaWG = () => !!(wg && wg.yo && !wg.yo.salio && wg.yo.num);
 let pestana = (() => { try { return sessionStorage.getItem('cj-mi-pestana') || 'dni'; } catch (e) { return 'dni'; } })();
 function cambiarPestana(v) {
   if (v === 'wild' && !juegaWG()) v = 'dni';
-  if (v === 'act' && !acts.length) v = 'dni';
+  if (v === 'act' && !hayActs()) v = 'dni';
   if (v === 'act') { actVistas(acts.map(a => a.id)); const pt = $('#mv-punto-act'); if (pt) pt.classList.add('oculto'); }
   pestana = v;
   try { sessionStorage.setItem('cj-mi-pestana', v); } catch (e) { /* nada */ }
@@ -177,7 +179,7 @@ function cambiarPestana(v) {
 }
 function pintarPestanas() {
   $('#mv-tab-wild').classList.toggle('oculto', !juegaWG());
-  $('#mv-tab-act').classList.toggle('oculto', !acts.length);
+  $('#mv-tab-act').classList.toggle('oculto', !hayActs());
   // Punto en «Actividades» si hay alguna nueva que aún no ha visto
   const vistas = actVistas();
   $('#mv-punto-act').classList.toggle('oculto', pestana === 'act' || !acts.some(a => !vistas.includes(a.id)));
@@ -187,7 +189,7 @@ function pintarPestanas() {
   $('#mv-punto-juegos').classList.toggle('oculto', !enJuego);
   const p = wg && wg.partida;
   $('#mv-punto-wild').classList.toggle('oculto', !(juegaWG() && ((p && p.unido && p.estado === 'en_juego') || (wg.aviso && !wg.aviso.visto))));
-  if (!pestanasListas || (pestana === 'wild' && !juegaWG()) || (pestana === 'act' && !acts.length)) { pestanasListas = true; cambiarPestana(pestana); }
+  if (!pestanasListas || (pestana === 'wild' && !juegaWG()) || (pestana === 'act' && !hayActs())) { pestanasListas = true; cambiarPestana(pestana); }
 }
 document.addEventListener('click', (ev) => {
   const t = ev.target.closest('.barra .tab');
@@ -211,6 +213,20 @@ function cuandoMi(a) {
 function pintarActividadesMi() {
   const caja = $('#m-act');
   if (!caja) return;
+  // El Wild Game también sale aquí, con la inscripción cerrada
+  let tarjetaWG = '';
+  if (wg) {
+    const yo = wg.yo, juega = juegaWG();
+    const n = (wg.jugadores || []).length;
+    tarjetaWG = `<div class="tarjeta act-mi act-wg ${juega ? 'dentro' : ''}">
+      <div class="act-mi-cab"><span class="act-mi-ico">☢️</span>
+        <div><b>Wild Game</b><small>📅 En marcha · ${n} supervivientes</small></div></div>
+      ${wg.intro ? `<p class="act-mi-desc">${WG.esc(wg.intro)}</p>` : ''}
+      ${juega ? `<div class="act-yo dentro">✅ Estás dentro: ${WG.esc(WG.sup(yo.num))}</div>
+        <button type="button" class="btn btn-sangre btn-grande" data-ir-wild>☢️ Ver mi Wild Game</button>`
+        : '<div class="act-yo cerrada">🔒 Inscripción cerrada: ya no se puede entrar en este Wild Game.</div>'}
+    </div>`;
+  }
   caja.innerHTML = acts.map(a => {
     const lleno = a.plazas && a.inscritos >= a.plazas;
     const dentro = a.puesto && (!a.plazas || a.puesto <= a.plazas);
@@ -230,8 +246,9 @@ function pintarActividadesMi() {
         <span>${lleno ? '¡Plazas llenas!' : `Quedan <b>${a.plazas - a.inscritos}</b> de ${a.plazas} plazas`}</span>` : `<span><b>${a.inscritos}</b> apuntado${a.inscritos === 1 ? '' : 's'}</span>`}</div>
       ${estado || ''}${boton}
     </div>`;
-  }).join('');
+  }).join('') + tarjetaWG;
 }
+document.addEventListener('click', (ev) => { if (ev.target.closest('[data-ir-wild]')) cambiarPestana('wild'); });
 const MOTIVOS_ACT = { cerrada: 'La inscripción está cerrada.', edad: 'Esta actividad no es para tu edad.', no_existe: 'Esta actividad ya no está disponible.', codigo: 'Tu código no vale. Pide uno nuevo en recepción.' };
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-act-apuntar],[data-act-salir]');

@@ -45,12 +45,25 @@ function pintarActividades() {
   v.innerHTML = `
     <h2 class="seccion">🎟️ Actividades</h2>
     <p class="resumen">Los chavales se apuntan desde Mi Refugio, en la pestaña «Actividades». Si hay más gente que plazas, el resto queda en reserva por orden de inscripción.</p>
-    <div class="act-lista">${activas.map(tarjeta).join('') || '<p class="resumen">No hay actividades. Crea una abajo.</p>'}</div>
+    <div class="act-lista">${activas.map(tarjeta).join('') || '<p class="resumen">No hay actividades. Crea una abajo.</p>'}${tarjetaWGAct()}</div>
     <button type="button" class="btn btn-verde btn-grande" data-act-nueva>＋ Nueva actividad</button>
     ${pasadas.length ? `<details class="act-pasadas"><summary class="resumen">Actividades pasadas (${pasadas.length})</summary><div class="act-lista">${pasadas.map(tarjeta).join('')}</div></details>` : ''}`;
   // Si la ficha de una actividad está abierta, se actualiza
   if (AC.abierta && !$('#modal').classList.contains('oculto') && $('#act-ficha')) abrirActividad(AC.abierta, true);
 }
+
+// El Wild Game también sale en la lista (inscripción cerrada); al tocarlo, va a su pestaña
+function tarjetaWGAct() {
+  if (typeof WGE === 'undefined' || !WGE.cfg || !WGE.cfg.activo) return '';
+  const n = (WGE.jug || []).filter(j => !j.salio_en).length;
+  return `<button type="button" class="act-tarjeta" data-act-wild>
+      <span class="act-ico">☢️</span>
+      <span class="act-txt"><b>Wild Game</b><small>En marcha · se gestiona en su pestaña</small></span>
+      <span class="act-cuenta"><b class="mono">${n}</b><small>jugadores</small></span>
+      <span class="act-estado">🔒 Inscripción cerrada</span>
+    </button>`;
+}
+document.addEventListener('click', (ev) => { if (ev.target.closest('[data-act-wild]')) cambiarVista('wild'); });
 
 /* ---------- Ficha de una actividad ---------- */
 function abrirActividad(id, refresco = false) {

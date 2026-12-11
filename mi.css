@@ -198,3 +198,5 @@
 .act-yo.reserva{background:rgba(255,204,46,.12);color:var(--flame-hi)}
 .act-yo.cerrada{background:var(--panel-2);color:var(--muted)}
 .act-mi .btn-enlace{justify-self:center}
+.act-wg{border-color:rgba(240,106,18,.45);background:radial-gradient(120% 80% at 100% 0,rgba(240,106,18,.15),transparent 60%),var(--panel)}
+.act-wg.dentro{border-color:var(--green)}
