@@ -1,0 +1,192 @@
+'use strict';
+/* =========================================================
+   Actividades con inscripción (bolas de choque y las que vengan)
+   Los chavales se apuntan desde Mi Refugio; aquí el equipo las crea,
+   ve quién está dentro y quién en reserva, y apunta o quita a mano.
+   ========================================================= */
+const AC = { lista: [], inscritos: [], abierta: null };
+
+async function cargarActividades() {
+  const [a, i] = await Promise.all([
+    E.sb.from('cj_actividades').select('*').order('fecha', { ascending: true, nullsFirst: false }).order('id'),
+    E.sb.from('cj_act_inscritos').select('*').order('creado').order('chaval_id'),
+  ]);
+  if (a.error || i.error) { AC.lista = []; AC.inscritos = []; return; }
+  AC.lista = a.data; AC.inscritos = i.data;
+}
+
+const inscritosDe = id => AC.inscritos.filter(x => x.actividad_id === id);
+function cuandoAct(a) {
+  if (!a.fecha) return 'Fecha por confirmar';
+  return `${capitalizar(DIAS[aFecha(a.fecha).getDay()])} ${fechaLarga(a.fecha)}${a.hora ? ' · ' + a.hora.slice(0, 5) : ''}`;
+}
+const pasadaAct = a => a.fecha && a.fecha < hoyISO();
+function edadesAct(a) {
+  if (a.edad_min && a.edad_max) return `De ${a.edad_min} a ${a.edad_max} años`;
+  if (a.edad_min) return `Desde ${a.edad_min} años`;
+  if (a.edad_max) return `Hasta ${a.edad_max} años`;
+  return '';
+}
+
+function pintarActividades() {
+  const v = $('#vista-actividades');
+  if (!v) return;
+  const activas = AC.lista.filter(a => !pasadaAct(a)), pasadas = AC.lista.filter(pasadaAct);
+  const tarjeta = a => {
+    const n = inscritosDe(a.id).length;
+    const lleno = a.plazas && n >= a.plazas;
+    return `<button type="button" class="act-tarjeta ${a.visible ? '' : 'oculta'}" data-act-abrir="${a.id}">
+      <span class="act-ico">${esc(a.icono || '🎟️')}</span>
+      <span class="act-txt"><b>${esc(a.nombre)}</b><small>${esc(cuandoAct(a))}</small></span>
+      <span class="act-cuenta ${lleno ? 'lleno' : ''}"><b class="mono">${n}</b>${a.plazas ? `/${a.plazas}` : ''}<small>${a.plazas ? (lleno ? 'lleno' : 'plazas') : 'apuntados'}</small></span>
+      <span class="act-estado">${!a.visible ? '🙈 Oculta' : a.abierta ? '🟢 Inscripción abierta' : '🔒 Inscripción cerrada'}</span>
+    </button>`;
+  };
+  v.innerHTML = `
+    <h2 class="seccion">🎟️ Actividades</h2>
+    <p class="resumen">Los chavales se apuntan desde Mi Refugio, en la pestaña «Actividades». Si hay más gente que plazas, el resto queda en reserva por orden de inscripción.</p>
+    <div class="act-lista">${activas.map(tarjeta).join('') || '<p class="resumen">No hay actividades. Crea una abajo.</p>'}</div>
+    <button type="button" class="btn btn-verde btn-grande" data-act-nueva>＋ Nueva actividad</button>
+    ${pasadas.length ? `<details class="act-pasadas"><summary class="resumen">Actividades pasadas (${pasadas.length})</summary><div class="act-lista">${pasadas.map(tarjeta).join('')}</div></details>` : ''}`;
+  // Si la ficha de una actividad está abierta, se actualiza
+  if (AC.abierta && !$('#modal').classList.contains('oculto') && $('#act-ficha')) abrirActividad(AC.abierta, true);
+}
+
+/* ---------- Ficha de una actividad ---------- */
+function abrirActividad(id, refresco = false) {
+  const a = AC.lista.find(x => x.id === id);
+  if (!a) return;
+  AC.abierta = id;
+  const ins = inscritosDe(id);
+  const fila = (x, i) => {
+    const c = chaval(x.chaval_id) || {};
+    const dentro = !a.plazas || i < a.plazas;
+    return `<li class="act-ins ${dentro ? '' : 'reserva'}"><span class="mono">${i + 1}</span>
+      <span class="nm">${esc(c.nombre || '¿?')}${c.edad ? ` <small>${c.edad} años</small>` : ''}${x.por === 'equipo' ? ' <small>· apuntado por el equipo</small>' : ''}</span>
+      ${dentro ? '' : '<span class="pildora">Reserva</span>'}
+      <button type="button" class="mini" data-act-quitar="${x.chaval_id}" aria-label="Quitar de la actividad">✕</button></li>`;
+  };
+  const ya = new Set(ins.map(x => x.chaval_id));
+  const html = `<div id="act-ficha">
+    <p class="act-cuando">${esc(a.icono || '🎟️')} <b>${esc(cuandoAct(a))}</b>${edadesAct(a) ? ` · ${esc(edadesAct(a))}` : ''}</p>
+    ${a.descripcion ? `<p class="act-desc">${esc(a.descripcion)}</p>` : ''}
+    <div class="act-resumen"><b class="mono">${ins.length}</b> apuntado${ins.length === 1 ? '' : 's'}${a.plazas ? ` · ${a.plazas} plazas${ins.length > a.plazas ? ` · ${ins.length - a.plazas} en reserva` : ''}` : ' · sin límite de plazas'}</div>
+    <ol class="act-inscritos">${ins.map(fila).join('') || '<li class="resumen">Aún no se ha apuntado nadie.</li>'}</ol>
+    <div class="fila-botones">
+      <button type="button" class="btn btn-verde" data-act-escanear>📷 Apuntar con QR</button>
+      <button type="button" class="btn btn-borde" data-act-copiar>📋 Copiar lista</button>
+    </div>
+    <label>Apuntar a mano<select id="act-mano"><option value="">Elige un chaval…</option>${E.chavales.filter(c => !ya.has(c.id))
+      .map(c => `<option value="${c.id}">${esc(c.nombre)}${c.edad ? ` (${c.edad})` : ''}</option>`).join('')}</select></label>
+    <div class="fila-botones">
+      <button type="button" class="btn btn-borde" data-act-alternar="abierta">${a.abierta ? '🔒 Cerrar inscripción' : '🟢 Abrir inscripción'}</button>
+      <button type="button" class="btn btn-borde" data-act-alternar="visible">${a.visible ? '🙈 Ocultar' : '👁️ Mostrar'}</button>
+    </div>
+    <div class="fila-botones">
+      <button type="button" class="btn btn-borde" data-act-editar>✏️ Editar</button>
+      <button type="button" class="btn btn-peligro" data-act-borrar>🗑️ Borrar</button>
+    </div>
+  </div>`;
+  if (refresco) { $("#modal-cuerpo").innerHTML = html; return; }
+  abrirModal(`${a.icono || '🎟️'} ${a.nombre}`, html);
+}
+
+/* ---------- Crear / editar ---------- */
+function abrirFormActividad(id = null) {
+  const a = id ? AC.lista.find(x => x.id === id) : { nombre: '', icono: '🎟️', descripcion: '', fecha: '', hora: '', plazas: '', edad_min: '', edad_max: '', abierta: true };
+  AC.abierta = null;
+  abrirModal(id ? 'Editar actividad' : 'Nueva actividad', `
+    <form id="act-form" class="form" data-id="${id || ''}">
+      <div class="fila-campos">
+        <label style="flex:0 0 72px">Icono<input id="act-icono" maxlength="4" value="${esc(a.icono || '')}"></label>
+        <label style="flex:1">Nombre<input id="act-nombre" required maxlength="80" value="${esc(a.nombre)}" placeholder="Bolas de choque"></label>
+      </div>
+      <label>Explicación<textarea id="act-desc" rows="4" maxlength="2000" placeholder="Qué es, qué hay que traer…">${esc(a.descripcion || '')}</textarea></label>
+      <div class="fila-campos">
+        <label>Día (opcional)<input type="date" id="act-fecha" value="${a.fecha || ''}"></label>
+        <label>Hora (opcional)<input type="time" id="act-hora" value="${a.hora ? a.hora.slice(0, 5) : ''}"></label>
+      </div>
+      <div class="fila-campos">
+        <label>Plazas<input type="number" id="act-plazas" min="1" max="500" inputmode="numeric" value="${a.plazas || ''}" placeholder="Sin límite"></label>
+        <label>Edad mín.<input type="number" id="act-emin" min="5" max="40" inputmode="numeric" value="${a.edad_min || ''}" placeholder="—"></label>
+        <label>Edad máx.<input type="number" id="act-emax" min="5" max="40" inputmode="numeric" value="${a.edad_max || ''}" placeholder="—"></label>
+      </div>
+      <button type="submit" class="btn btn-verde btn-grande">${id ? 'Guardar cambios' : 'Crear actividad'}</button>
+    </form>`);
+}
+
+/* ---------- Acciones ---------- */
+async function accionAct(fn, ok) {
+  try { await fn(); await cargarActividades(); pintarActividades(); if (ok) aviso(ok); }
+  catch (e) { aviso(errorHumano(e), true); }
+}
+async function apuntarAct(id, chavalId) {
+  const r = await E.sb.from('cj_act_inscritos').insert({ actividad_id: id, chaval_id: chavalId, por: 'equipo' });
+  if (r.error && r.error.code !== '23505') throw r.error;
+}
+
+document.addEventListener('submit', (ev) => {
+  if (ev.target.id !== 'act-form') return;
+  ev.preventDefault();
+  const id = Number(ev.target.dataset.id) || null;
+  const num = v => (v === '' || v == null) ? null : Number(v);
+  const datos = {
+    nombre: $('#act-nombre').value.trim(), icono: $('#act-icono').value.trim() || '🎟️', descripcion: $('#act-desc').value.trim(),
+    fecha: $('#act-fecha').value || null, hora: $('#act-hora').value || null,
+    plazas: num($('#act-plazas').value), edad_min: num($('#act-emin').value), edad_max: num($('#act-emax').value),
+  };
+  if (!datos.nombre) return aviso('Ponle un nombre', true);
+  accionAct(async () => {
+    const r = id ? await E.sb.from('cj_actividades').update(datos).eq('id', id) : await E.sb.from('cj_actividades').insert(datos).select('id').single();
+    if (r.error) throw r.error;
+    cerrarModal();
+    const nuevo = id || (r.data && r.data.id);
+    setTimeout(() => nuevo && abrirActividad(nuevo), 50);
+  }, id ? 'Actividad guardada' : '🎟️ Actividad creada: ya se pueden apuntar');
+});
+
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'act-mano' || !ev.target.value) return;
+  const cid = Number(ev.target.value), id = AC.abierta;
+  accionAct(() => apuntarAct(id, cid), `✅ ${(chaval(cid) || {}).nombre || 'Chaval'} apuntado`);
+});
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act-abrir],[data-act-nueva],[data-act-quitar],[data-act-escanear],[data-act-copiar],[data-act-alternar],[data-act-editar],[data-act-borrar]');
+  if (!b) return;
+  const d = b.dataset, id = AC.abierta, a = AC.lista.find(x => x.id === id);
+  if (d.actAbrir) return abrirActividad(Number(d.actAbrir));
+  if ('actNueva' in d) return abrirFormActividad();
+  if ('actEditar' in d) return abrirFormActividad(id);
+  if (d.actQuitar) {
+    const c = chaval(Number(d.actQuitar)) || {};
+    if (!confirm(`¿Quitar a ${c.nombre || 'este chaval'} de ${a.nombre}?`)) return;
+    return accionAct(async () => { const r = await E.sb.from('cj_act_inscritos').delete().eq('actividad_id', id).eq('chaval_id', Number(d.actQuitar)); if (r.error) throw r.error; }, 'Quitado de la actividad');
+  }
+  if ('actEscanear' in d) {
+    return abrirEscaner({
+      titulo: `📷 Apuntar a ${a.nombre}`,
+      alLeer: async (c) => {
+        if (inscritosDe(id).some(x => x.chaval_id === c.id)) return { ok: true, html: `<div class="esc-item">ℹ️ ${esc(c.nombre)} ya estaba apuntado</div>` };
+        await apuntarAct(id, c.id); await cargarActividades(); pintarActividades();
+        const n = inscritosDe(id).length;
+        return { ok: true, html: `<div class="esc-item ok">✅ ${esc(c.nombre)} apuntado${a.plazas && n > a.plazas ? ' (en reserva)' : ''}</div>`, estado: `<b class="mono">${n}</b> apuntados` };
+      },
+    });
+  }
+  if ('actCopiar' in d) {
+    const ins = inscritosDe(id);
+    const txt = `${a.icono || ''} ${a.nombre} · ${cuandoAct(a)}\n` + ins.map((x, i) => `${i + 1}. ${(chaval(x.chaval_id) || {}).nombre || '¿?'}${a.plazas && i >= a.plazas ? ' (reserva)' : ''}`).join('\n');
+    return (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => aviso('📋 Lista copiada'), () => aviso('No se ha podido copiar', true));
+  }
+  if (d.actAlternar) {
+    const campo = d.actAlternar, valor = !a[campo];
+    return accionAct(async () => { const r = await E.sb.from('cj_actividades').update({ [campo]: valor }).eq('id', id); if (r.error) throw r.error; },
+      campo === 'abierta' ? (valor ? '🟢 Inscripción abierta' : '🔒 Inscripción cerrada') : (valor ? '👁️ Ya la ven los chavales' : '🙈 Oculta para los chavales'));
+  }
+  if ('actBorrar' in d) {
+    const n = inscritosDe(id).length;
+    if (!confirm(`¿Borrar «${a.nombre}»${n ? ` y su lista de ${n} apuntado${n === 1 ? '' : 's'}` : ''}? No se puede deshacer.`)) return;
+    return accionAct(async () => { const r = await E.sb.from('cj_actividades').delete().eq('id', id); if (r.error) throw r.error; AC.abierta = null; cerrarModal(); }, 'Actividad borrada');
+  }
+});

@@ -36,6 +36,17 @@ async function pedir(c) {
   return r.json();
 }
 
+async function pedirAct(c) {
+  try {
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_act_portal`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+      body: JSON.stringify({ p_codigo: c })
+    });
+    if (!r.ok) return [];
+    return (await r.json()) || [];
+  } catch (e) { return []; }
+}
 async function pedirWG(c) {
   try {
     const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_wg_portal`, {
@@ -53,8 +64,8 @@ async function entrar(c, silencioso = false) {
   if (!silencioso) mostrar('#m-carga');
   $('#m-carga-error').classList.add('oculto');
   try {
-    const [d, w] = await Promise.all([pedir(c), pedirWG(c)]);
-    wg = w;
+    const [d, w, ac] = await Promise.all([pedir(c), pedirWG(c), pedirAct(c)]);
+    wg = w; acts = ac || [];
     if (!d) {
       guardar('');
       mostrar('#m-login');
@@ -149,12 +160,15 @@ function pintar() {
 }
 
 /* ---------- Pestañas: Mi DNI · Juegos y reservas · Wild Game ---------- */
+let acts = [];
 let pestanasListas = false;
 // Solo ven la pestaña Wild Game los que juegan (aunque hayan caído)
 const juegaWG = () => !!(wg && wg.yo && !wg.yo.salio && wg.yo.num);
 let pestana = (() => { try { return sessionStorage.getItem('cj-mi-pestana') || 'dni'; } catch (e) { return 'dni'; } })();
 function cambiarPestana(v) {
   if (v === 'wild' && !juegaWG()) v = 'dni';
+  if (v === 'act' && !acts.length) v = 'dni';
+  if (v === 'act') { actVistas(acts.map(a => a.id)); const pt = $('#mv-punto-act'); if (pt) pt.classList.add('oculto'); }
   pestana = v;
   try { sessionStorage.setItem('cj-mi-pestana', v); } catch (e) { /* nada */ }
   document.querySelectorAll('.barra .tab').forEach(t => t.classList.toggle('activo', t.dataset.mv === v));
@@ -163,16 +177,81 @@ function cambiarPestana(v) {
 }
 function pintarPestanas() {
   $('#mv-tab-wild').classList.toggle('oculto', !juegaWG());
+  $('#mv-tab-act').classList.toggle('oculto', !acts.length);
+  // Punto en «Actividades» si hay alguna nueva que aún no ha visto
+  const vistas = actVistas();
+  $('#mv-punto-act').classList.toggle('oculto', pestana === 'act' || !acts.some(a => !vistas.includes(a.id)));
+  pintarActividadesMi();
   // Punto en «Juegos» si estás jugando o en una lista; en «Wild Game» si hay partida o aviso sin leer
   const enJuego = datos && datos.juegos.some(j => (j.uso && j.uso.yo) || j.espera.some(e => e.yo));
   $('#mv-punto-juegos').classList.toggle('oculto', !enJuego);
   const p = wg && wg.partida;
   $('#mv-punto-wild').classList.toggle('oculto', !(juegaWG() && ((p && p.unido && p.estado === 'en_juego') || (wg.aviso && !wg.aviso.visto))));
-  if (!pestanasListas || (pestana === 'wild' && !juegaWG())) { pestanasListas = true; cambiarPestana(pestana); }
+  if (!pestanasListas || (pestana === 'wild' && !juegaWG()) || (pestana === 'act' && !acts.length)) { pestanasListas = true; cambiarPestana(pestana); }
 }
 document.addEventListener('click', (ev) => {
   const t = ev.target.closest('.barra .tab');
   if (t) { cambiarPestana(t.dataset.mv); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* nada */ } }
+});
+
+/* ---------- Actividades con inscripción ---------- */
+function actVistas(nuevas) {
+  let v = [];
+  try { v = JSON.parse(localStorage.getItem('cj-act-vistas') || '[]'); } catch (e) { /* nada */ }
+  if (nuevas) { v = [...new Set([...v, ...nuevas])]; try { localStorage.setItem('cj-act-vistas', JSON.stringify(v)); } catch (e) { /* nada */ } }
+  return v;
+}
+const DIAS_MI = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES_MI = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function cuandoMi(a) {
+  if (!a.fecha) return '📅 Fecha por confirmar';
+  const [y, m, d] = a.fecha.split('-').map(Number), f = new Date(y, m - 1, d, 12);
+  return `📅 ${DIAS_MI[f.getDay()][0].toUpperCase() + DIAS_MI[f.getDay()].slice(1)} ${d} de ${MESES_MI[m - 1]}${a.hora ? ' · ' + a.hora : ''}`;
+}
+function pintarActividadesMi() {
+  const caja = $('#m-act');
+  if (!caja) return;
+  caja.innerHTML = acts.map(a => {
+    const lleno = a.plazas && a.inscritos >= a.plazas;
+    const dentro = a.puesto && (!a.plazas || a.puesto <= a.plazas);
+    const reserva = a.puesto && !dentro;
+    const edades = a.edad_min && a.edad_max ? `De ${a.edad_min} a ${a.edad_max} años` : a.edad_min ? `Desde ${a.edad_min} años` : a.edad_max ? `Hasta ${a.edad_max} años` : '';
+    let estado, boton = '';
+    if (dentro) { estado = `<div class="act-yo dentro">✅ ¡Estás dentro!${a.plazas ? ` Plaza ${a.puesto} de ${a.plazas}` : ''}</div>`; boton = `<button type="button" class="btn-enlace" data-act-salir="${a.id}">Desapuntarme</button>`; }
+    else if (reserva) { estado = `<div class="act-yo reserva">⏳ Estás en reserva: nº ${a.puesto - a.plazas}. Si alguien se borra, subes.</div>`; boton = `<button type="button" class="btn-enlace" data-act-salir="${a.id}">Desapuntarme</button>`; }
+    else if (!a.abierta) estado = '<div class="act-yo cerrada">🔒 Inscripción cerrada</div>';
+    else if (!a.edad_ok) estado = `<div class="act-yo cerrada">Esta actividad es para otra edad (${WG.esc(edades)}).</div>`;
+    else boton = `<button type="button" class="btn btn-verde btn-grande" data-act-apuntar="${a.id}">${lleno ? '⏳ Apuntarme en reserva' : '🙋 ¡Me apunto!'}</button>`;
+    return `<div class="tarjeta act-mi ${dentro ? 'dentro' : ''}">
+      <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono || '🎟️')}</span>
+        <div><b>${WG.esc(a.nombre)}</b><small>${cuandoMi(a)}${edades ? ' · ' + WG.esc(edades) : ''}</small></div></div>
+      ${a.descripcion ? `<p class="act-mi-desc">${WG.esc(a.descripcion)}</p>` : ''}
+      <div class="act-mi-plazas">${a.plazas ? `<div class="act-barra"><i style="width:${Math.min(100, Math.round(a.inscritos / a.plazas * 100))}%"></i></div>
+        <span>${lleno ? '¡Plazas llenas!' : `Quedan <b>${a.plazas - a.inscritos}</b> de ${a.plazas} plazas`}</span>` : `<span><b>${a.inscritos}</b> apuntado${a.inscritos === 1 ? '' : 's'}</span>`}</div>
+      ${estado || ''}${boton}
+    </div>`;
+  }).join('');
+}
+const MOTIVOS_ACT = { cerrada: 'La inscripción está cerrada.', edad: 'Esta actividad no es para tu edad.', no_existe: 'Esta actividad ya no está disponible.', codigo: 'Tu código no vale. Pide uno nuevo en recepción.' };
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-act-apuntar],[data-act-salir]');
+  if (!b) return;
+  const apuntar = b.hasAttribute('data-act-apuntar'), id = Number(b.dataset.actApuntar || b.dataset.actSalir);
+  const a = acts.find(x => x.id === id) || {};
+  if (!apuntar && !confirm(`¿Desapuntarte de ${a.nombre}? Perderás tu sitio.`)) return;
+  b.disabled = true;
+  try {
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${apuntar ? 'cj_act_apuntar' : 'cj_act_salir'}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+      body: JSON.stringify({ p_codigo: codigo, p_act: id })
+    });
+    const res = r.ok ? await r.json() : null;
+    if (!res || !res.ok) alert(MOTIVOS_ACT[res && res.motivo] || 'No se ha podido. Inténtalo otra vez.');
+    else if (apuntar) { try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (e) { /* nada */ } }
+    acts = await pedirAct(codigo);
+    pintarPestanas();
+  } catch (e) { alert('Sin conexión. Inténtalo otra vez.'); b.disabled = false; }
 });
 
 /* ---------- Carnet de superviviente (se voltea y enseña el QR) ---------- */

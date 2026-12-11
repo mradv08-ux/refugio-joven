@@ -159,6 +159,7 @@ async function cargarDatos() {
   E.chavales = ch.data; E.entradas = en.data; E.faltas = fa.data; E.turnos = tu.data;
   E.material = ma.data; E.usos = us.data; E.espera = es.data;
   await cargarWild();
+  await cargarActividades();
 }
 
 async function refrescar(silencioso = false) {
@@ -201,6 +202,7 @@ function color(email) { return E.equipo.find(p => p.email === email)?.color || '
 /* ---------- Pintar ---------- */
 function pintarTodo() {
   pintarWild();
+  pintarActividades();
   pintarMaterial();
   pintarPuerta();
   pintarChavales();

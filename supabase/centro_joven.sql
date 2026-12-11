@@ -212,3 +212,8 @@ returns boolean language sql stable security definer set search_path = '' as $$
   );
 $$;
 -- Para dar otro día:  update public.cj_equipo set hasta = 'AAAA-MM-DD' where nombre = 'Hermana';
+
+-- 2026-12-11 · Actividades con inscripción (migración cj_actividades)
+-- cj_actividades (nombre, icono, descripcion, fecha, hora, plazas, edad_min/max, abierta, visible)
+-- cj_act_inscritos (actividad_id, chaval_id, creado, por). Reserva = puesto > plazas, por orden de inscripción.
+-- RPC anon: cj_act_portal, cj_act_apuntar, cj_act_salir.

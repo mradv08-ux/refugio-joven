@@ -179,3 +179,22 @@
 @media (prefers-reduced-motion:reduce){
   .guirnalda .bomb ellipse{animation:none!important}
 }
+
+/* ---------- Actividades (Mi Refugio) ---------- */
+#m-act{display:grid;gap:12px}
+.act-mi{display:grid;gap:10px}
+.act-mi.dentro{border-color:var(--green);box-shadow:0 0 0 1px rgba(0,200,55,.3)}
+.act-mi-cab{display:flex;gap:12px;align-items:center}
+.act-mi-ico{font-size:2.4rem;line-height:1}
+.act-mi-cab b{display:block;font-family:var(--display);font-weight:400;font-size:1.45rem;line-height:1.1}
+.act-mi-cab small{color:var(--muted);font-size:.85rem}
+.act-mi-desc{margin:0;white-space:pre-line;line-height:1.45}
+.act-mi-plazas{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+.act-mi-plazas b{color:var(--fg)}
+.act-barra{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.act-barra i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--gold))}
+.act-yo{padding:10px 12px;border-radius:12px;font-weight:700}
+.act-yo.dentro{background:var(--green-soft);color:var(--green-ink)}
+.act-yo.reserva{background:rgba(255,204,46,.12);color:var(--flame-hi)}
+.act-yo.cerrada{background:var(--panel-2);color:var(--muted)}
+.act-mi .btn-enlace{justify-self:center}
