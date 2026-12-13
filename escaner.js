@@ -6,7 +6,7 @@
    (Usa E, $, esc, registrarEntrada… de app.js)
    ========================================================= */
 
-const JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+const JSQR_URL = 'lib/jsQR.js';
 
 // Carga el lector de QR solo cuando hace falta
 function cargarLector() {
