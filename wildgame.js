@@ -437,6 +437,7 @@ function htmlPartidaWild() {
       <div class="wg-partida-cuenta"><b class="mono">${n}</b> jugador${n === 1 ? '' : 'es'} · habrá <b class="mono">${n ? zombisPara(n) : 0}</b> zombi${n && zombisPara(n) > 1 ? 's' : ''}</div>
       <button type="button" class="btn btn-verde btn-grande" data-wg-partida-escanear>📷 Escanear QR de los jugadores</button>
       <div class="wg-partida-lista">${js.map(x => `<span class="wg-chip">${esc(nombreWG(x.chaval_id))}<button type="button" class="mini" data-wg-partida-quitar="${x.chaval_id}" aria-label="Sacar de la partida">✕</button></span>`).join('') || '<span class="resumen">Aún no ha entrado nadie. Que enseñen su pase de Mi Refugio.</span>'}</div>
+      ${htmlFaltanWild(js)}
       <details><summary class="resumen" style="cursor:pointer">Añadir a mano (sin QR)</summary>
         <select id="wg-partida-mano" style="margin-top:8px"><option value="">Elige un jugador…</option>${WGE.jug.filter(j => !j.salio_en && !j.eliminado_en && !js.some(x => x.chaval_id === j.chaval_id)).sort((a, b) => a.num - b.num)
           .map(j => `<option value="${j.chaval_id}">${esc(nombreWG(j.chaval_id))}</option>`).join('')}</select></details>
@@ -498,6 +499,7 @@ function htmlInfeccionWild(hoy, p, js) {
       <div class="wg-partida-cuenta"><b class="mono">${n}</b> jugador${n === 1 ? '' : 'es'} · habrá <b>1</b> infectado oculto</div>
       <button type="button" class="btn btn-verde btn-grande" data-wg-partida-escanear>📷 Escanear QR de los jugadores</button>
       <div class="wg-partida-lista">${chips(js) || '<span class="resumen">Aún no ha entrado nadie. Que enseñen su QR de Mi Refugio.</span>'}</div>
+      ${htmlFaltanWild(js)}
       ${manual}
       <button type="button" class="btn btn-llama btn-grande" data-wg-partida-iniciar ${n < 3 ? 'disabled' : ''}>▶ Empezar y elegir al infectado</button>
       ${n < 3 ? '<p class="resumen">Hacen falta al menos 3 jugadores.</p>' : ''}
@@ -557,6 +559,19 @@ document.addEventListener('click', (ev) => {
   }
 });
 
+// Quién falta: jugadores vivos del Wild Game que aún no han pasado su QR
+function htmlFaltanWild(js) {
+  const dentro = new Set(js.map(x => x.chaval_id));
+  const vivos = WGE.jug.filter(j => !j.salio_en && !j.eliminado_en);
+  const faltan = vivos.filter(j => !dentro.has(j.chaval_id)).sort((a, b) => a.num - b.num);
+  const vienen = vivos.length - faltan.length;
+  if (!vivos.length) return '';
+  return `<div class="wg-faltan">
+      <div class="wg-faltan-cab"><span>✅ Han venido <b class="mono">${vienen}</b></span><span>❌ Faltan <b class="mono">${faltan.length}</b></span><span class="resumen">de ${vivos.length} vivos</span></div>
+      ${faltan.length ? `<div class="wg-partida-lista">${faltan.map(j => `<span class="wg-chip falta">${esc(nombreWG(j.chaval_id))}</span>`).join('')}</div>` : '<p class="resumen">¡Están todos los que siguen vivos! 🔥</p>'}
+    </div>`;
+}
+
 // Juego sin roles: solo pasar lista de quién juega hoy (escaneando su QR)
 function htmlListaWild(hoy, p, js) {
   const n = js.length;
@@ -572,6 +587,7 @@ function htmlListaWild(hoy, p, js) {
       <div class="wg-partida-cuenta"><b class="mono">${n}</b> jugador${n === 1 ? '' : 'es'} en la lista</div>
       ${p.estado === 'abierta' ? `<button type="button" class="btn btn-verde btn-grande" data-wg-partida-escanear>📷 Escanear QR de los jugadores</button>` : ''}
       <div class="wg-partida-lista">${chips || '<span class="resumen">Aún no hay nadie. Que enseñen su QR de Mi Refugio.</span>'}</div>
+      ${htmlFaltanWild(js)}
       ${p.estado === 'abierta' ? `<details><summary class="resumen" style="cursor:pointer">Añadir a mano (sin QR)</summary>
         <select id="wg-partida-mano" style="margin-top:8px"><option value="">Elige un jugador…</option>${WGE.jug.filter(j => !j.salio_en && !j.eliminado_en && !js.some(x => x.chaval_id === j.chaval_id)).sort((a, b) => a.num - b.num)
           .map(j => `<option value="${j.chaval_id}">${esc(nombreWG(j.chaval_id))}</option>`).join('')}</select></details>

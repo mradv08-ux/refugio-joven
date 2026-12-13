@@ -387,3 +387,10 @@
 .inf-ronda{margin-top:6px;font-size:.82rem;color:var(--muted);background:rgba(0,0,0,.3);border-radius:8px;padding:4px 8px}
 .inf-espera{margin-top:10px;padding:14px;border-radius:14px;border:2px dashed rgba(255,204,46,.45);background:rgba(255,204,46,.08);text-align:center;line-height:1.4}
 .wg-inf-entre{padding:10px;border-radius:10px;background:rgba(255,204,46,.12);border:1px solid rgba(255,204,46,.4);font-weight:700}
+/* Quién ha venido y quién falta */
+.wg-faltan{display:grid;gap:8px;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px dashed var(--line)}
+.wg-faltan-cab{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-weight:700}
+.wg-faltan-cab b{font-size:1.15rem}
+.wg-faltan-cab span:first-child b{color:var(--green-ink)}
+.wg-faltan-cab span:nth-child(2) b{color:#ff6b62}
+.wg-chip.falta{opacity:.75;border-style:dashed}
