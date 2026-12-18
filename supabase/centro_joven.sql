@@ -222,3 +222,5 @@ $$;
 -- cj_chavales.suspendido_en. Triggers cj_bloqueo_suspendidos en cj_usos, cj_espera, cj_act_inscritos y
 -- cj_wg_partida_jugadores impiden apuntar a un chaval suspendido. cj_portal devuelve 'suspendido';
 -- cj_portal_apuntar y cj_act_apuntar responden motivo 'suspendido'.
+-- 2026-12-18 · cj_suspension_por: suspendido_por / suspendido_por_email (trigger cj_suspension_dueno).
+-- Solo quien suspende puede retirar la suspensión. cj_portal devuelve 'suspendido_por'.
