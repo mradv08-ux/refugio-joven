@@ -388,3 +388,11 @@ details > summary{width:100%}
 .act-ins.reserva .mono{color:var(--flame-hi)}
 #act-ficha .fila-botones{flex-wrap:wrap}
 #act-ficha .fila-botones>.btn{flex:1 1 auto}
+
+/* Participación suspendida */
+.pildora.p-suspendido{background:rgba(255,59,48,.2);color:#ff8a80;border:1px solid rgba(255,59,48,.5)}
+.suspension{display:grid;gap:8px;padding:12px;border-radius:12px;border:1px dashed rgba(255,59,48,.45);background:rgba(255,59,48,.06)}
+.suspension summary{cursor:pointer;font-weight:700;color:#ff8a80}
+.suspension.on{border-style:solid;background:rgba(255,59,48,.14)}
+.suspension.on b{color:#ff8a80;font-size:1.05rem}
+.suspension span{color:var(--muted);font-size:.9rem}

@@ -89,7 +89,7 @@ function abrirActividad(id, refresco = false) {
       <button type="button" class="btn btn-verde" data-act-escanear>📷 Apuntar con QR</button>
       <button type="button" class="btn btn-borde" data-act-copiar>📋 Copiar lista</button>
     </div>
-    <label>Apuntar a mano<select id="act-mano"><option value="">Elige un chaval…</option>${E.chavales.filter(c => !ya.has(c.id))
+    <label>Apuntar a mano<select id="act-mano"><option value="">Elige un chaval…</option>${E.chavales.filter(c => !ya.has(c.id) && !c.suspendido_en)
       .map(c => `<option value="${c.id}">${esc(c.nombre)}${c.edad ? ` (${c.edad})` : ''}</option>`).join('')}</select></label>
     <div class="fila-botones">
       <button type="button" class="btn btn-borde" data-act-alternar="abierta">${a.abierta ? '🔒 Cerrar inscripción' : '🟢 Abrir inscripción'}</button>
@@ -180,6 +180,7 @@ document.addEventListener('click', (ev) => {
     return abrirEscaner({
       titulo: `📷 Apuntar a ${a.nombre}`,
       alLeer: async (c) => {
+        if (c.suspendido_en) return { ok: false, html: `<div class="esc-item mal">⛔ ${esc(c.nombre)} tiene la participación suspendida</div>` };
         if (inscritosDe(id).some(x => x.chaval_id === c.id)) return { ok: true, html: `<div class="esc-item">ℹ️ ${esc(c.nombre)} ya estaba apuntado</div>` };
         await apuntarAct(id, c.id); await cargarActividades(); pintarActividades();
         const n = inscritosDe(id).length;

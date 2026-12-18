@@ -71,6 +71,7 @@ function errorHumano(err) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No hay conexión. Revisa la cobertura y vuelve a intentarlo.';
   if (/Invalid login/i.test(m)) return 'Correo o contraseña incorrectos.';
   if (/Email not confirmed/i.test(m)) return 'Tienes que confirmar el correo primero (mira tu bandeja de entrada).';
+  if (/SUSPENDIDO/.test(m)) return '⛔ Hay alguien con la participación suspendida: no puede jugar ni apuntarse.';
   if (err?.code === '23505' || /duplicate key/i.test(m)) return 'Ya existe un registro igual.';
   if (/row-level security|permission denied/i.test(m)) return 'No tienes permiso para hacer esto.';
   return 'Algo ha fallado. Vuelve a intentarlo.';
@@ -147,7 +148,7 @@ function elegirDiaInicial() {
 /* ---------- Datos ---------- */
 async function cargarDatos() {
   const [ch, en, fa, tu, ma, us, es] = await Promise.all([
-    E.sb.from('cj_chavales').select('id,nombre,edad,notas,creado,codigo').order('nombre'),
+    E.sb.from('cj_chavales').select('id,nombre,edad,notas,creado,codigo,suspendido_en').order('nombre'),
     E.sb.from('cj_entradas').select('id,chaval_id,fecha,hora,registrado_por').order('hora', { ascending: false }).limit(20000),
     E.sb.from('cj_faltas').select('id,chaval_id,fecha,gravedad,motivo,puesta_por').order('fecha', { ascending: false }),
     E.sb.from('cj_turnos').select('fecha,email'),
@@ -181,9 +182,10 @@ function resumenFaltas(id) {
   faltasDe(id).forEach(f => r[f.gravedad]++);
   return r;
 }
+const suspendido = id => !!(chaval(id) || {}).suspendido_en;
 function pildorasFaltas(id) {
   const r = resumenFaltas(id);
-  return ['leve', 'moderada', 'grave'].filter(g => r[g]).map(g =>
+  return (suspendido(id) ? '<span class="pildora p-suspendido" title="No puede jugar ni apuntarse a nada">⛔ Suspendido</span>' : '') + ['leve', 'moderada', 'grave'].filter(g => r[g]).map(g =>
     `<span class="pildora p-${g}" title="Faltas ${g}s">${r[g]} ${g}${r[g] > 1 ? 's' : ''}</span>`).join('');
 }
 function buscarDuplicado(nombre, excepto = null) {
@@ -291,6 +293,7 @@ async function registrarEntrada(id) {
     if (data) E.entradas.unshift(data);
     vibrar();
     aviso(`${c.nombre} dentro del refugio 🔥`);
+    if (c.suspendido_en) setTimeout(() => aviso(`⛔ ${c.nombre} tiene la participación suspendida: no puede jugar ni apuntarse a nada`, true), 700);
     const graves = faltasDe(id).filter(f => f.gravedad === 'grave');
     if (graves.length) setTimeout(() => aviso(`Ojo: ${c.nombre} tiene ${graves.length} falta${graves.length > 1 ? 's' : ''} grave${graves.length > 1 ? 's' : ''}`, true), 1400);
     $('#puerta-buscar').value = '';
@@ -398,7 +401,7 @@ function abrirNuevo(nombreInicial = '', desdePuerta = false) {
     if (!(edad >= 6 && edad <= 35)) return aviso('Pon una edad entre 6 y 35', true);
     const btn = ev.submitter; btn.disabled = true;
     try {
-      const { data, error } = await E.sb.from('cj_chavales').insert({ nombre, edad }).select('id,nombre,edad,notas,creado,codigo').single();
+      const { data, error } = await E.sb.from('cj_chavales').insert({ nombre, edad }).select('id,nombre,edad,notas,creado,codigo,suspendido_en').single();
       if (error) throw error;
       E.chavales.push(data);
       cerrarModal();
@@ -444,6 +447,12 @@ function abrirFicha(id) {
     </div>
     ${ent.length ? `<div><span class="etiqueta">Últimas visitas</span><div class="mini-cal" style="margin-top:6px">${ent.slice(0, 24).map(e => `<span>${fechaCorta(e.fecha)}</span>`).join('')}</div></div>` : ''}
 
+    ${c.suspendido_en
+      ? `<div class="suspension on"><b>⛔ Participación suspendida</b><span>Desde el ${fechaCorta(c.suspendido_en.slice(0, 10))}. No puede jugar, ni ponerse en listas de espera, ni apuntarse a actividades o al Wild Game.</span>
+          <button class="btn btn-verde" data-suspender="${c.id}" data-valor="0">✅ Permitir de nuevo</button></div>`
+      : `<details class="suspension"><summary>⛔ Suspender participación</summary><span>No podrá jugar, ni ponerse en listas de espera, ni apuntarse a actividades o al Wild Game hasta que lo permitáis.</span>
+          <button class="btn btn-peligro" data-suspender="${c.id}" data-valor="1">⛔ Suspender a ${esc(c.nombre.split(' ')[0])}</button></details>`}
+
     ${htmlCodigoFicha(c)}
 
     <h3 class="seccion sin-margen">Faltas ${f.length ? `<span class="mono">(${f.length})</span>` : ''}</h3>
@@ -483,7 +492,7 @@ function abrirFicha(id) {
     try {
       const { data, error } = await E.sb.from('cj_chavales')
         .update({ nombre, edad, notas: $('#ed-notas').value.trim() || null })
-        .eq('id', id).select('id,nombre,edad,notas,creado,codigo').single();
+        .eq('id', id).select('id,nombre,edad,notas,creado,codigo,suspendido_en').single();
       if (error) throw error;
       Object.assign(c, data);
       aviso('Guardado');
@@ -776,3 +785,27 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 enlazar();
 iniciar();
+
+// Suspender / permitir de nuevo la participación de un chaval
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-suspender]');
+  if (!b) return;
+  const id = Number(b.dataset.suspender), on = b.dataset.valor === '1', c = chaval(id);
+  if (!confirm(on ? `¿Suspender a ${c.nombre}? Se le quitará de las listas de espera y actividades.` : `¿Permitir de nuevo que ${c.nombre} participe?`)) return;
+  b.disabled = true;
+  try {
+    const { error } = await E.sb.from('cj_chavales').update({ suspendido_en: on ? new Date().toISOString() : null }).eq('id', id);
+    if (error) throw error;
+    if (on) {
+      const hoy = hoyISO();
+      await E.sb.from('cj_espera').delete().eq('fecha', hoy).eq('responsable_id', id);
+      for (const e of E.espera.filter(x => x.fecha === hoy && (x.grupo || []).includes(id)))
+        await E.sb.from('cj_espera').update({ grupo: e.grupo.filter(g => g !== id) }).eq('id', e.id);
+      await E.sb.from('cj_act_inscritos').delete().eq('chaval_id', id);
+    }
+    await cargarDatos();
+    pintarTodo();
+    abrirFicha(id);
+    aviso(on ? `⛔ ${c.nombre} suspendido` : `✅ ${c.nombre} puede volver a participar`);
+  } catch (e) { aviso(errorHumano(e), true); b.disabled = false; }
+});

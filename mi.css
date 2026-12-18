@@ -200,3 +200,5 @@
 .act-mi .btn-enlace{justify-self:center}
 .act-wg{border-color:rgba(240,106,18,.45);background:radial-gradient(120% 80% at 100% 0,rgba(240,106,18,.15),transparent 60%),var(--panel)}
 .act-wg.dentro{border-color:var(--green)}
+.aviso-suspension{margin-top:8px;padding:12px;border-radius:12px;background:rgba(255,59,48,.16);border:1.5px solid rgba(255,59,48,.6);color:#ffb3ad;line-height:1.4}
+.aviso-suspension b{color:#ff8a80}

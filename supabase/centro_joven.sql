@@ -217,3 +217,8 @@ $$;
 -- cj_actividades (nombre, icono, descripcion, fecha, hora, plazas, edad_min/max, abierta, visible)
 -- cj_act_inscritos (actividad_id, chaval_id, creado, por). Reserva = puesto > plazas, por orden de inscripción.
 -- RPC anon: cj_act_portal, cj_act_apuntar, cj_act_salir.
+
+-- 2026-12-18 · Suspensión de participación (migración cj_suspension_participacion)
+-- cj_chavales.suspendido_en. Triggers cj_bloqueo_suspendidos en cj_usos, cj_espera, cj_act_inscritos y
+-- cj_wg_partida_jugadores impiden apuntar a un chaval suspendido. cj_portal devuelve 'suspendido';
+-- cj_portal_apuntar y cj_act_apuntar responden motivo 'suspendido'.

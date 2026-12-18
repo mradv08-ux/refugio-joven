@@ -235,6 +235,7 @@ function pintarActividadesMi() {
     let estado, boton = '';
     if (dentro) { estado = `<div class="act-yo dentro">✅ ¡Estás dentro!${a.plazas ? ` Plaza ${a.puesto} de ${a.plazas}` : ''}</div>`; boton = `<button type="button" class="btn-enlace" data-act-salir="${a.id}">Desapuntarme</button>`; }
     else if (reserva) { estado = `<div class="act-yo reserva">⏳ Estás en reserva: nº ${a.puesto - a.plazas}. Si alguien se borra, subes.</div>`; boton = `<button type="button" class="btn-enlace" data-act-salir="${a.id}">Desapuntarme</button>`; }
+    else if (datos && datos.suspendido) estado = '<div class="act-yo cerrada">⛔ Tu participación está suspendida. Habla con el equipo.</div>';
     else if (!a.abierta) estado = '<div class="act-yo cerrada">🔒 Inscripción cerrada</div>';
     else if (!a.edad_ok) estado = `<div class="act-yo cerrada">Esta actividad es para otra edad (${WG.esc(edades)}).</div>`;
     else boton = `<button type="button" class="btn btn-verde btn-grande" data-act-apuntar="${a.id}">${lleno ? '⏳ Apuntarme en reserva' : '🙋 ¡Me apunto!'}</button>`;
@@ -249,7 +250,7 @@ function pintarActividadesMi() {
   }).join('') + tarjetaWG;
 }
 document.addEventListener('click', (ev) => { if (ev.target.closest('[data-ir-wild]')) cambiarPestana('wild'); });
-const MOTIVOS_ACT = { cerrada: 'La inscripción está cerrada.', edad: 'Esta actividad no es para tu edad.', no_existe: 'Esta actividad ya no está disponible.', codigo: 'Tu código no vale. Pide uno nuevo en recepción.' };
+const MOTIVOS_ACT = { suspendido: 'Tu participación está suspendida. Habla con el equipo.', cerrada: 'La inscripción está cerrada.', edad: 'Esta actividad no es para tu edad.', no_existe: 'Esta actividad ya no está disponible.', codigo: 'Tu código no vale. Pide uno nuevo en recepción.' };
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-act-apuntar],[data-act-salir]');
   if (!b) return;
@@ -326,6 +327,7 @@ function pintarCarnet(est, r) {
         </div>
       </div>
     </div>
+    ${d.suspendido ? '<div class="aviso-suspension">⛔ <b>Tu participación está suspendida.</b> No puedes jugar ni apuntarte a nada hasta que el equipo lo permita. Habla con ellos.</div>' : ''}
     <div class="estado-mini" style="--c:${est.c}">${est.e} <b>${esc(est.t)}</b> <span>${esc(est.s)}</span></div>`;
   if (!carnetPintado) { carnetPintado = true; contar(); }
 }
@@ -609,11 +611,13 @@ function botonReserva(j, d, miReserva) {
   if (!d.dentro_hoy) return '';
   if (j.uso && j.uso.yo) return '<p class="sin-cola">Estás jugando aquí. Cuando lo devuelvas en recepción, podrás volver a apuntarte.</p>';
   if (miReserva) return `<p class="sin-cola">Ya estás en la lista de ${esc(miReserva.nombre)} (solo una a la vez).</p>`;
+  if (datos && datos.suspendido) return '<p class="sin-cola">⛔ Tu participación está suspendida.</p>';
   return `<button class="btn btn-verde btn-reserva" data-apuntar="${esc(j.id)}">⏳ Apuntarme</button>`;
 }
 
 const MOTIVOS = {
   sin_entrada: 'Primero tienes que fichar tu entrada en recepción.',
+  suspendido: 'Tu participación está suspendida. Habla con el equipo.',
   ya_reserva: 'Ya estás en otra lista. Solo puedes estar en una a la vez.',
   jugando: 'Ya estás jugando a este juego. Cuando lo devuelvas, podrás apuntarte.',
   codigo: 'Tu código ya no vale. Pide uno nuevo en recepción.',

@@ -59,6 +59,7 @@ function estadoTiempo(m, u) {
 // opciones: ignorarUso (id de uso cuyos jugadores se permiten), ignorarEspera (id de espera)
 // paraEspera: además, norma de una sola reserva a la vez (en cualquier juego)
 function motivoBloqueo(mid, cid, { ignorarUso = null, ignorarEspera = null, saliente = [], paraEspera = false } = {}) {
+  if (typeof suspendido === 'function' && suspendido(cid)) return '⛔ suspendido';
   if (saliente.includes(cid)) return 'acaba de jugar';
   const u = usoAbierto(mid);
   if (u && u.id !== ignorarUso && personas(u).includes(cid)) return 'ya está jugando aquí';

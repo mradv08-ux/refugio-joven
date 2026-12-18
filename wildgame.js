@@ -607,6 +607,7 @@ async function unirPartidaWild(c) {
   const j = jugadorWG(c.id);
   if (!j) return { ok: false, html: `<div class="esc-item mal">❌ <b>${esc(c.nombre)}</b> no está en el Wild Game.</div>` };
   if (j.eliminado_en) return { ok: false, html: `<div class="esc-item mal">💀 <b>${esc(c.nombre)}</b> está muerto: no puede jugar.</div>` };
+  if (c.suspendido_en) return { ok: false, html: `<div class="esc-item mal">⛔ <b>${esc(c.nombre)}</b> tiene la participación suspendida.</div>` };
   if (WGE.partidaJug.some(x => x.chaval_id === c.id)) return { ok: true, html: `<div class="esc-item">↩️ <b>${esc(nombreWG(c.id))}</b> ya estaba dentro</div>` };
   const r = await E.sb.from('cj_wg_partida_jugadores').insert({ partida_id: p.id, chaval_id: c.id });
   if (r.error && r.error.code !== '23505') return { ok: false, html: `<div class="esc-item mal">${esc(errorHumano(r.error))}</div>` };
