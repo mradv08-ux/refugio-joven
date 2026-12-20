@@ -224,3 +224,8 @@ $$;
 -- cj_portal_apuntar y cj_act_apuntar responden motivo 'suspendido'.
 -- 2026-12-18 · cj_suspension_por: suspendido_por / suspendido_por_email (trigger cj_suspension_dueno).
 -- Solo quien suspende puede retirar la suspensión. cj_portal devuelve 'suspendido_por'.
+
+-- 2026-12-20 · Tienda de merchandising (migración cj_tienda)
+-- cj_productos (nombre, precio, descripcion, tallas[], img, activo, orden) · cj_pedidos (producto, chaval, talla, precio,
+-- estado pendiente/entregado/cancelado, entregado_en, por). Se paga en persona; el stock lo lleva Mister aparte.
+-- RPC anon: cj_tienda_portal, cj_tienda_pedir (máx. 3 reservas pendientes), cj_tienda_cancelar.

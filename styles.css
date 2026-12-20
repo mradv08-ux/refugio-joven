@@ -396,3 +396,19 @@ details > summary{width:100%}
 .suspension.on{border-style:solid;background:rgba(255,59,48,.14)}
 .suspension.on b{color:#ff8a80;font-size:1.05rem}
 .suspension span{color:var(--muted);font-size:.9rem}
+
+/* ---------- Tienda (equipo) ---------- */
+.barra .tab{position:relative}
+.barra .tab.con-aviso::after{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--flame-hi);box-shadow:0 0 8px var(--flame-hi)}
+.ti-pedido{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--panel);border:1px solid rgba(255,204,46,.35)}
+.ti-pedido img,.ti-prod img{width:54px;height:54px;border-radius:10px;object-fit:cover;flex:none}
+.ti-ico{width:54px;text-align:center;font-size:1.8rem;flex:none}
+.ti-pedido .info{flex:1;min-width:0;display:flex;flex-direction:column}
+.ti-pedido .meta{color:var(--muted);font-size:.85rem}
+.ti-botones{display:flex;align-items:center;gap:6px}
+.ti-productos{display:grid;gap:8px;margin:8px 0}
+.ti-prod{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.ti-prod span{display:flex;flex-direction:column}
+.ti-prod small{color:var(--muted)}
+.ti-prod.oculto-prod{opacity:.55;border-style:dashed}
+.ti-foto-grande{width:100%;border-radius:14px;margin-bottom:8px}

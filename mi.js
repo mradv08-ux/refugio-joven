@@ -36,6 +36,17 @@ async function pedir(c) {
   return r.json();
 }
 
+let tienda = null;
+async function pedirTienda(c) {
+  try {
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_tienda_portal`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+      body: JSON.stringify({ p_codigo: c })
+    });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
 async function pedirAct(c) {
   try {
     const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_act_portal`, {
@@ -64,8 +75,8 @@ async function entrar(c, silencioso = false) {
   if (!silencioso) mostrar('#m-carga');
   $('#m-carga-error').classList.add('oculto');
   try {
-    const [d, w, ac] = await Promise.all([pedir(c), pedirWG(c), pedirAct(c)]);
-    wg = w; acts = ac || [];
+    const [d, w, ac, ti] = await Promise.all([pedir(c), pedirWG(c), pedirAct(c), pedirTienda(c)]);
+    wg = w; acts = ac || []; tienda = ti;
     if (!d) {
       guardar('');
       mostrar('#m-login');

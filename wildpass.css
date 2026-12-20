@@ -58,3 +58,36 @@
 .wp-qr-txt small{color:var(--muted)}
 .wp-qr-txt .btn-enlace{align-self:flex-start;padding:0}
 #wp-sub-wild .wg-cab:first-child{margin-top:0}
+
+/* ---------- Tienda ---------- */
+.wp-tienda{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.wp-prod-tarjeta{display:grid;gap:4px;padding:0 0 12px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line);background:var(--panel);
+  color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.wp-prod-tarjeta:active{transform:scale(.98)}
+.wp-prod-foto{display:grid;place-items:center;aspect-ratio:1;background:#0d100c;font-size:3rem}
+.wp-prod-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.wp-prod-tarjeta>b{padding:0 12px;font-size:.95rem;line-height:1.2}
+.wp-prod-tarjeta .wp-chip{margin:0 12px;justify-self:start}
+.wp-precio{padding:0 12px;font-family:var(--mono,'JetBrains Mono',monospace);font-weight:700;color:var(--gold)}
+.wp-precio.grande{padding:0;font-size:1.4rem}
+.wp-merch-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.wp-merch-vacio .btn{justify-self:center}
+.wp-pedidos{display:grid;gap:8px;margin-bottom:12px;border-color:rgba(255,204,46,.45)}
+.wp-pedido{display:flex;align-items:center;gap:10px}
+.wp-pedido img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.wp-pedido span{flex:1;display:flex;flex-direction:column}
+.wp-pedido small{color:var(--muted)}
+/* Ficha de producto */
+.wp-prod{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7)}
+.wp-prod-caja{position:relative;width:min(100%,480px);max-height:92vh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius:22px 22px 0 0;background:var(--panel);border:1.5px solid var(--line);display:grid;gap:10px;animation:wp-sube .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes wp-sube{from{transform:translateY(40px);opacity:0}}
+.wp-prod-x{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;cursor:pointer}
+.wp-prod-grande{border-radius:16px;overflow:hidden;background:#0d100c;aspect-ratio:1;display:grid;place-items:center;font-size:4rem}
+.wp-prod-grande img{width:100%;height:100%;object-fit:cover;display:block}
+.wp-prod-caja h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.1}
+.wp-prod-caja p{margin:0;line-height:1.45;color:#d7e0d3}
+.wp-tallas{display:flex;flex-wrap:wrap;gap:8px}
+.wp-talla{min-width:52px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--fg);font:inherit;font-weight:800;cursor:pointer}
+.wp-talla.on{border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
+@media (prefers-reduced-motion:reduce){.wp-prod-caja{animation:none}}

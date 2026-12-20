@@ -43,9 +43,10 @@ function wpPintarDNI() {
   $('#wp-mis-act').innerHTML = `<h2 class="seccion">Mis actividades</h2><div class="wp-filas">${filas.join('')}</div>`;
 
   // Merchandising (próximamente: lo que compre aparecerá aquí)
-  const merch = Array.isArray(d.merch) ? d.merch : [];
+  const merch = ((tienda && tienda.pedidos) || []).filter(x => x.estado === 'entregado')
+    .map(x => ({ img: x.img, nombre: x.nombre + (x.talla ? ` · ${x.talla}` : ''), fecha: x.entregado ? fechaCorta(x.entregado) : '' }));
   $('#wp-merch').innerHTML = `<h2 class="seccion">🛍️ Mi merchandising</h2>
-    ${merch.length ? `<div class="wp-merch">${merch.map(m => `<div class="wp-merch-item"><span>${WG.esc(m.icono || '🧥')}</span><b>${WG.esc(m.nombre)}</b><small>${WG.esc(m.fecha || '')}</small></div>`).join('')}</div>`
+    ${merch.length ? `<p class="resumen">Tienes ${merch.length} pieza${merch.length === 1 ? '' : 's'} de The Wild Side 🔥</p><div class="wp-merch">${merch.map(m => `<div class="wp-merch-item">${m.img ? `<img src="${WG.esc(m.img)}" alt="">` : '<span>🛍️</span>'}<b>${WG.esc(m.nombre)}</b><small>${WG.esc(m.fecha || '')}</small></div>`).join('')}</div>`
       : `<div class="tarjeta wp-merch-vacio">
         <div class="wp-merch">
           <div class="wp-merch-item vacio"><span>🧥</span><b>Sudadera TWS</b></div>
@@ -53,6 +54,7 @@ function wpPintarDNI() {
           <div class="wp-merch-item vacio"><span>🧢</span><b>¿?</b></div>
         </div>
         <p>Aún no tienes merchandising de The Wild Side. Cuando compres algo, aparecerá aquí.</p>
+        <button type="button" class="btn btn-borde" data-wp-tienda>🛍️ Ver la tienda</button>
       </div>`}`;
 }
 
@@ -120,7 +122,7 @@ function wpIr(destino) {
 cambiarPestana = function (v, interno) {
   if (v === 'wild') { if (!interno) return wpIr('wild'); v = 'act'; }
   if (v === 'juegos') { if (!interno) return wpIr('casa'); v = 'act'; }
-  if (v !== 'act') v = 'dni';
+  if (v !== 'act' && v !== 'tienda') v = 'dni';
   if (v === 'act') actVistas(acts.map(a => a.id));
   pestana = v;
   try { sessionStorage.setItem('cj-mi-pestana', v); } catch (e) { /* nada */ }
@@ -134,6 +136,7 @@ pintarPestanas = function () {
   if (!datos) return;
   wpPintarDNI();
   wpPintarActividades();
+  wpPintarTienda();
   // Punto en «Actividades»: juego o lista en la Casa, partida del Wild Game, aviso sin leer o actividad nueva
   const enJuego = datos.juegos.some(j => (j.uso && j.uso.yo) || j.espera.some(e => e.yo));
   const p = wg && wg.partida, vistas = actVistas();
@@ -142,7 +145,7 @@ pintarPestanas = function () {
   if (!pestanasListas) {
     pestanasListas = true;
     try { wpSub = sessionStorage.getItem('wp-sub') || null; } catch (e) { wpSub = null; }
-    if (pestana !== 'act' && pestana !== 'dni') pestana = 'act';
+    if (!['act', 'dni', 'tienda'].includes(pestana)) pestana = 'act';
     cambiarPestana(pestana, true);
   }
 };
@@ -153,4 +156,78 @@ document.addEventListener('click', (ev) => {
   // Tocar «Actividades» estando dentro de una vuelve a la lista
   const t = ev.target.closest('.barra .tab[data-mv="act"]');
   if (t && pestana === 'act' && wpSub) setTimeout(() => wpIr(null), 0);
+});
+
+/* ---------- Tienda ---------- */
+const euros = n => n == null ? 'Consultar precio' : `${Number(n).toLocaleString('es-ES', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+let wpTalla = null;
+function wpPintarTienda() {
+  const caja = $('#wp-tienda');
+  if (!caja) return;
+  const prods = (tienda && tienda.productos) || [];
+  const pend = ((tienda && tienda.pedidos) || []).filter(x => x.estado === 'pendiente');
+  $('#wp-mis-pedidos').innerHTML = pend.length ? `<div class="tarjeta wp-pedidos"><b>🧾 Tus reservas</b>
+      ${pend.map(x => `<div class="wp-pedido">${x.img ? `<img src="${WG.esc(x.img)}" alt="">` : ''}<span><b>${WG.esc(x.nombre)}</b><small>${x.talla ? `Talla ${WG.esc(x.talla)} · ` : ''}${euros(x.precio)}</small></span>
+        <button type="button" class="btn-enlace" data-wp-cancelar="${x.id}">Cancelar</button></div>`).join('')}
+      <small class="resumen">Págalo y recógelo en persona. Cuando te lo den, aparecerá en tu DNI.</small></div>` : '';
+  caja.innerHTML = prods.length ? prods.map(p => `<button type="button" class="wp-prod-tarjeta" data-wp-prod="${p.id}">
+      <span class="wp-prod-foto">${p.img ? `<img src="${WG.esc(p.img)}" alt="" loading="lazy">` : '🛍️'}</span>
+      <b>${WG.esc(p.nombre)}</b><span class="wp-precio">${euros(p.precio)}</span>
+      ${pend.some(x => x.producto === p.id) ? '<span class="wp-chip reserva">🧾 Reservado</span>' : ''}
+    </button>`).join('') : '<p class="resumen">Muy pronto habrá cosas aquí 🔥</p>';
+}
+function wpAbrirProducto(id) {
+  const p = ((tienda && tienda.productos) || []).find(x => x.id === id);
+  if (!p) return;
+  wpTalla = p.tallas.length === 1 ? p.tallas[0] : null;
+  const pintarCaja = () => {
+    $('#wp-prod-caja').innerHTML = `
+      <button type="button" class="wp-prod-x" data-wp-prod-cerrar aria-label="Cerrar">✕</button>
+      <div class="wp-prod-grande">${p.img ? `<img src="${WG.esc(p.img)}" alt="${WG.esc(p.nombre)}">` : '<span>🛍️</span>'}</div>
+      <h3>${WG.esc(p.nombre)}</h3>
+      <div class="wp-precio grande">${euros(p.precio)}</div>
+      ${p.descripcion ? `<p>${WG.esc(p.descripcion)}</p>` : ''}
+      ${p.tallas.length ? `<div class="wp-tallas">${p.tallas.map(t => `<button type="button" class="wp-talla ${wpTalla === t ? 'on' : ''}" data-wp-talla="${WG.esc(t)}">${WG.esc(t)}</button>`).join('')}</div>` : ''}
+      <button type="button" class="btn btn-verde btn-grande" data-wp-pedir="${p.id}" ${p.tallas.length && !wpTalla ? 'disabled' : ''}>${p.tallas.length && !wpTalla ? 'Elige tu talla' : '🙋 Lo quiero'}</button>
+      <small class="resumen">Lo reservas aquí y lo pagas y recoges en persona.</small>`;
+  };
+  wpAbrirProducto.pintar = pintarCaja;
+  pintarCaja();
+  $('#wp-prod').classList.remove('oculto');
+}
+const MOTIVOS_TIENDA = { talla: 'Elige una talla.', muchos: 'Ya tienes 3 reservas pendientes. Recoge alguna primero.', ya: 'Ya lo tienes reservado.', no_existe: 'Este producto ya no está disponible.', codigo: 'Tu código no vale. Pide uno nuevo.' };
+async function rpcTienda(fn, cuerpo) {
+  const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+    body: JSON.stringify(Object.assign({ p_codigo: codigo }, cuerpo))
+  });
+  return r.ok ? r.json() : null;
+}
+document.addEventListener('click', async (ev) => {
+  if (ev.target.closest('[data-wp-tienda]')) return cambiarPestana('tienda');
+  const pr = ev.target.closest('[data-wp-prod]');
+  if (pr) return wpAbrirProducto(Number(pr.dataset.wpProd));
+  if (ev.target.closest('[data-wp-prod-cerrar]') || ev.target.id === 'wp-prod') return $('#wp-prod').classList.add('oculto');
+  const t = ev.target.closest('[data-wp-talla]');
+  if (t) { wpTalla = t.dataset.wpTalla; return wpAbrirProducto.pintar(); }
+  const pe = ev.target.closest('[data-wp-pedir]');
+  if (pe) {
+    pe.disabled = true;
+    try {
+      const r = await rpcTienda('cj_tienda_pedir', { p_producto: Number(pe.dataset.wpPedir), p_talla: wpTalla || '' });
+      if (!r || !r.ok) { alert(MOTIVOS_TIENDA[r && r.motivo] || 'No se ha podido. Inténtalo otra vez.'); pe.disabled = false; return; }
+      try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (e) { /* nada */ }
+      $('#wp-prod').classList.add('oculto');
+      tienda = await pedirTienda(codigo); pintarPestanas();
+      alert('🧾 ¡Reservado! Págalo y recógelo en persona.');
+    } catch (e) { alert('Sin conexión. Inténtalo otra vez.'); pe.disabled = false; }
+    return;
+  }
+  const ca = ev.target.closest('[data-wp-cancelar]');
+  if (ca) {
+    if (!confirm('¿Cancelar esta reserva?')) return;
+    ca.disabled = true;
+    try { await rpcTienda('cj_tienda_cancelar', { p_pedido: Number(ca.dataset.wpCancelar) }); tienda = await pedirTienda(codigo); pintarPestanas(); }
+    catch (e) { alert('Sin conexión. Inténtalo otra vez.'); ca.disabled = false; }
+  }
 });

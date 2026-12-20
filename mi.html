@@ -103,6 +103,14 @@
       </div>
       <div id="m-act" hidden></div>
     </section>
+
+    <!-- ---------- Tienda ---------- -->
+    <section class="mv oculto" id="mv-tienda">
+      <h2 class="seccion">🛍️ Tienda</h2>
+      <p class="resumen">Merchandising oficial de The Wild Side. Resérvalo aquí y págalo y recógelo en persona.</p>
+      <div id="wp-mis-pedidos"></div>
+      <div id="wp-tienda" class="wp-tienda"></div>
+    </section>
     <p class="pie centro-txt">by The Wild Side · Que la plaga se propague ☢️</p>
   </main>
 
@@ -114,6 +122,10 @@
     <button class="tab" data-mv="act">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg>
       <span>Actividades</span><i class="tab-punto oculto" id="wp-punto-act"></i>
+    </button>
+    <button class="tab" data-mv="tienda">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 6h-2a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2zm6 16H6V8h2v2a1 1 0 0 0 2 0V8h4v2a1 1 0 0 0 2 0V8h2v12z"/></svg>
+      <span>Tienda</span>
     </button>
   </nav>
 </div>
@@ -129,6 +141,9 @@
     <button class="btn btn-grande btn-sangre" id="wg-anuncio-ok">¡Entendido!</button>
   </div>
 </div>
+
+<!-- ---------- Producto de la tienda ---------- -->
+<div id="wp-prod" class="wp-prod oculto" role="dialog" aria-modal="true" aria-label="Producto"><div class="wp-prod-caja" id="wp-prod-caja"></div></div>
 
 <!-- ---------- Pase a pantalla completa ---------- -->
 <div id="m-pase" class="pase oculto" role="dialog" aria-modal="true" aria-label="Mi pase">
