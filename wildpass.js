@@ -160,7 +160,7 @@ document.addEventListener('click', (ev) => {
 
 /* ---------- Tienda ---------- */
 const euros = n => n == null ? 'Consultar precio' : `${Number(n).toLocaleString('es-ES', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
-let wpTalla = null;
+let wpTalla = null, wpFoto = 0;
 function wpPintarTienda() {
   const caja = $('#wp-tienda');
   if (!caja) return;
@@ -180,10 +180,14 @@ function wpAbrirProducto(id) {
   const p = ((tienda && tienda.productos) || []).find(x => x.id === id);
   if (!p) return;
   wpTalla = p.tallas.length === 1 ? p.tallas[0] : null;
+  wpFoto = 0;
+  const fotos = (p.imgs && p.imgs.length ? p.imgs : (p.img ? [p.img] : []));
   const pintarCaja = () => {
     $('#wp-prod-caja').innerHTML = `
       <button type="button" class="wp-prod-x" data-wp-prod-cerrar aria-label="Cerrar">✕</button>
-      <div class="wp-prod-grande">${p.img ? `<img src="${WG.esc(p.img)}" alt="${WG.esc(p.nombre)}">` : '<span>🛍️</span>'}</div>
+      <div class="wp-prod-grande">${fotos.length ? `<img src="${WG.esc(fotos[wpFoto])}" alt="${WG.esc(p.nombre)}">` : '<span>🛍️</span>'}
+        ${fotos.length > 1 ? `<button type="button" class="wp-foto-sig" data-wp-foto="${(wpFoto + 1) % fotos.length}" aria-label="Ver otra foto">›</button>` : ''}</div>
+      ${fotos.length > 1 ? `<div class="wp-miniaturas">${fotos.map((f, i) => `<button type="button" class="wp-mini ${i === wpFoto ? 'on' : ''}" data-wp-foto="${i}"><img src="${WG.esc(f)}" alt="Foto ${i + 1}"></button>`).join('')}</div>` : ''}
       <h3>${WG.esc(p.nombre)}</h3>
       <div class="wp-precio grande">${euros(p.precio)}</div>
       ${p.descripcion ? `<p>${WG.esc(p.descripcion)}</p>` : ''}
@@ -208,6 +212,8 @@ document.addEventListener('click', async (ev) => {
   const pr = ev.target.closest('[data-wp-prod]');
   if (pr) return wpAbrirProducto(Number(pr.dataset.wpProd));
   if (ev.target.closest('[data-wp-prod-cerrar]') || ev.target.id === 'wp-prod') return $('#wp-prod').classList.add('oculto');
+  const fo = ev.target.closest('[data-wp-foto]');
+  if (fo) { wpFoto = Number(fo.dataset.wpFoto); return wpAbrirProducto.pintar(); }
   const t = ev.target.closest('[data-wp-talla]');
   if (t) { wpTalla = t.dataset.wpTalla; return wpAbrirProducto.pintar(); }
   const pe = ev.target.closest('[data-wp-pedir]');
