@@ -227,7 +227,10 @@ function pintarActividadesMi() {
         : '<div class="act-yo cerrada">🔒 Inscripción cerrada: ya no se puede entrar en este Wild Game.</div>'}
     </div>`;
   }
-  caja.innerHTML = acts.map(a => {
+  caja.innerHTML = acts.map(tarjetaActMi).join('') + tarjetaWG;
+}
+function tarjetaActMi(a) {
+  {
     const lleno = a.plazas && a.inscritos >= a.plazas;
     const dentro = a.puesto && (!a.plazas || a.puesto <= a.plazas);
     const reserva = a.puesto && !dentro;
@@ -247,7 +250,7 @@ function pintarActividadesMi() {
         <span>${lleno ? '¡Plazas llenas!' : `Quedan <b>${a.plazas - a.inscritos}</b> de ${a.plazas} plazas`}</span>` : `<span><b>${a.inscritos}</b> apuntado${a.inscritos === 1 ? '' : 's'}</span>`}</div>
       ${estado || ''}${boton}
     </div>`;
-  }).join('') + tarjetaWG;
+  }
 }
 document.addEventListener('click', (ev) => { if (ev.target.closest('[data-ir-wild]')) cambiarPestana('wild'); });
 const MOTIVOS_ACT = { get suspendido() { return `Estás suspendido. Si tienes algo que decir, habla con ${(datos && datos.suspendido_por) || 'el equipo'}.`; }, cerrada: 'La inscripción está cerrada.', edad: 'Esta actividad no es para tu edad.', no_existe: 'Esta actividad ya no está disponible.', codigo: 'Tu código no vale. Pide uno nuevo en recepción.' };
@@ -308,7 +311,7 @@ function pintarCarnet(est, r) {
          aria-label="${carnetVuelto ? 'Ocultar mi pase' : 'Enseñar mi pase para entrar'}">
       <div class="carnet-in">
         <div class="carnet-cara frente">
-          <div class="cn-cab"><img src="img/logo.png" alt=""><div><b>REFUGIO JOVEN</b><small>DNI de superviviente</small></div>
+          <div class="cn-cab"><img src="img/logo.png" alt=""><div><b>${document.body.dataset.app === 'wildpass' ? 'WILD PASS' : 'REFUGIO JOVEN'}</b><small>DNI de superviviente</small></div>
             ${enWG ? `<span class="cn-num mono">Nº ${yo.num}</span>` : ''}</div>
           ${window.NAVIDAD && NAVIDAD.activa(d.hoy) ? '<div class="cn-navidad">❄ Edición Invierno Nuclear ❄</div>' : ''}
           <div class="cn-nombre">${esc(d.nombre)}</div>

@@ -1,0 +1,60 @@
+/* =========================================================
+   Wild Pass (Mi Refugio + Wild Pass): estilos propios
+   ========================================================= */
+.wp-filas{display:grid;gap:8px}
+.wp-fila{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--panel);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.wp-fila:active{transform:scale(.99)}
+.wp-fila-ico{font-size:1.7rem;line-height:1;width:34px;text-align:center}
+.wp-fila-txt{flex:1;display:flex;flex-direction:column;min-width:0}
+.wp-fila-txt b{font-size:1rem}
+.wp-fila-txt small{color:var(--muted);font-size:.82rem}
+.wp-flecha{color:var(--muted);font-size:1.4rem;line-height:1;margin-left:4px}
+.wp-estado,.wp-chip{display:inline-block;white-space:nowrap;font-size:.76rem;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--panel-2);color:var(--fg)}
+.wp-estado.sano,.wp-chip.sano{background:var(--green-soft);color:var(--green-ink)}
+.wp-estado.inf,.wp-chip.inf{background:rgba(143,176,66,.25);color:#d9f08f}
+.wp-estado.muerto,.wp-chip.muerto{background:rgba(255,59,48,.18);color:#ff8a80}
+.wp-estado.reserva,.wp-chip.reserva{background:rgba(255,204,46,.14);color:var(--flame-hi)}
+.wp-chip.cerrada{color:var(--muted)}
+.wp-chip.abierta{background:rgba(255,204,46,.16);color:var(--flame-hi)}
+
+/* Merchandising */
+.wp-merch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wp-merch-item{display:grid;justify-items:center;gap:4px;padding:12px 6px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center}
+.wp-merch-item span{font-size:2rem;line-height:1}
+.wp-merch-item b{font-size:.8rem}
+.wp-merch-item small{color:var(--muted);font-size:.7rem}
+.wp-merch-item.vacio{opacity:.35;filter:grayscale(1);border-style:dashed}
+.wp-merch-vacio{display:grid;gap:10px}
+.wp-merch-vacio p{margin:0;color:var(--muted);font-size:.9rem;text-align:center}
+
+/* Lista de actividades */
+.wp-act-lista{display:grid;gap:12px}
+.wp-act{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ico txt" "pie pie";gap:8px 14px;align-items:center;width:100%;
+  padding:16px;border-radius:18px;border:1.5px solid var(--line);color:var(--fg);font:inherit;text-align:left;cursor:pointer;
+  background:linear-gradient(160deg,rgba(255,255,255,.04),transparent 60%),var(--panel)}
+.wp-act:active{transform:scale(.99)}
+.wp-act-ico{grid-area:ico;font-size:2.6rem;line-height:1}
+.wp-act-txt{grid-area:txt;display:flex;flex-direction:column;min-width:0}
+.wp-act-txt b{font-family:var(--display);font-weight:400;font-size:1.45rem;line-height:1.1}
+.wp-act-txt small{color:var(--muted);font-size:.84rem}
+.wp-act-txt em{font-style:normal;font-size:.86rem;margin-top:4px;color:#d7e0d3}
+.wp-act-pie{grid-area:pie;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wp-act.casa{border-color:rgba(0,200,55,.45);background:radial-gradient(120% 90% at 100% 0,rgba(0,200,55,.16),transparent 60%),var(--panel)}
+.wp-act.wild{border-color:rgba(240,106,18,.45);background:radial-gradient(120% 90% at 100% 0,rgba(240,106,18,.18),transparent 60%),var(--panel)}
+
+/* Dentro de una actividad */
+.wp-volver{background:none;border:0;color:var(--green-ink);font:inherit;font-weight:800;padding:4px 0 10px;cursor:pointer}
+.wp-sub-cab{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.wp-sub-ico{font-size:2.6rem;line-height:1}
+.wp-sub-cab b{display:block;font-family:var(--display);font-weight:400;font-size:1.6rem;line-height:1.1}
+.wp-sub-cab small{color:var(--muted);font-size:.84rem}
+.wp-qr{display:flex;gap:14px;align-items:center}
+.wp-qr-img{flex:none;width:132px;padding:8px;border:0;border-radius:12px;background:#fff;line-height:0;cursor:pointer}
+.wp-qr-img svg{width:100%;height:auto;display:block}
+.wp-qr-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wp-qr-txt b{font-size:1.05rem}
+.wp-qr-txt .mono{font-size:1.15rem;letter-spacing:.12em;color:var(--green-ink)}
+.wp-qr-txt small{color:var(--muted)}
+.wp-qr-txt .btn-enlace{align-self:flex-start;padding:0}
+#wp-sub-wild .wg-cab:first-child{margin-top:0}
