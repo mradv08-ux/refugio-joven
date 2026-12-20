@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mi Refugio · Centro Joven</title>
-  <meta name="description" content="Tu zona en el Centro Joven de San Juan del Puerto: tus días, tu comportamiento y las listas de espera de los juegos.">
+  <title>Wild Pass · The Wild Side</title>
+  <meta name="description" content="Wild Pass de The Wild Side: tu DNI de superviviente, tus actividades, la Casa de la Juventud y tu merchandising.">
   <meta name="theme-color" content="#0b0f0c">
   <meta name="robots" content="noindex">
   <link rel="manifest" href="mi.webmanifest">
@@ -12,20 +12,21 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Mi Refugio">
+  <meta name="apple-mobile-web-app-title" content="Wild Pass">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mi.css">
   <link rel="stylesheet" href="wg.css">
+  <link rel="stylesheet" href="wildpass.css">
 </head>
-<body>
+<body data-app="wildpass">
 
 <!-- ---------- Cargando ---------- -->
 <section id="m-carga" class="pantalla centro">
   <img src="img/logo.png" alt="The Wild Side" class="logo-grande pulso">
-  <p class="marca">Buscando tu refugio…</p>
+  <p class="marca">Abriendo tu Wild Pass…</p>
   <div id="m-carga-error" class="oculto">
     <p class="aviso-texto" id="m-carga-error-texto">No hay conexión. Revisa la cobertura y vuelve a intentarlo.</p>
     <button class="btn btn-verde" id="m-reintentar">Reintentar</button>
@@ -35,8 +36,8 @@
 <!-- ---------- Entrar con código ---------- -->
 <section id="m-login" class="pantalla centro oculto">
   <img src="img/logo.png" alt="The Wild Side" class="logo-grande">
-  <h1 class="titulo-marca">Mi Refugio</h1>
-  <p class="sub">Centro Joven · San Juan del Puerto</p>
+  <h1 class="titulo-marca">Wild Pass</h1>
+  <p class="sub">The Wild Side · Que la plaga se propague</p>
   <form id="m-form" class="tarjeta form" autocomplete="off">
     <label>Tu código
       <input id="m-codigo" class="codigo-input mono" required inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX">
@@ -53,7 +54,7 @@
   <header class="cabecera">
     <img src="img/logo.png" alt="The Wild Side" class="logo-cab">
     <div class="cab-texto">
-      <span class="titulo-cab">Mi Refugio</span>
+      <span class="titulo-cab">Wild Pass</span>
       <span class="sub-cab" id="m-nombre"></span>
     </div>
     <button class="btn-icono" id="m-refrescar" aria-label="Actualizar">
@@ -64,24 +65,43 @@
     </button>
   </header>
   <main id="m-main">
+    <!-- ---------- Mi DNI ---------- -->
     <section class="mv" id="mv-dni">
       <div id="m-carnet"></div>
-      <div id="m-faltas"></div>
+      <div id="wp-mis-act"></div>
+      <div id="wp-merch"></div>
     </section>
-    <section class="mv oculto" id="mv-juegos">
-      <h2 class="seccion">Juegos y listas de espera</h2>
-      <div id="m-yo"></div>
-      <p class="resumen">Se actualiza solo. Cuando te toque, ve a recepción: allí os dan el juego.</p>
-      <div id="m-aviso-reserva"></div>
-      <div id="m-juegos" class="lista"></div>
-    </section>
+
+    <!-- ---------- Actividades ---------- -->
     <section class="mv oculto" id="mv-act">
-      <h2 class="seccion">🎟️ Actividades</h2>
-      <p class="resumen">Apúntate a lo que te mole y te avisamos del día.</p>
-      <div id="m-act"></div>
-    </section>
-    <section class="mv oculto" id="mv-wild">
-      <div id="m-wild"></div>
+      <div id="wp-act-inicio">
+        <h2 class="seccion">🎟️ Actividades</h2>
+        <div id="wp-act-lista" class="wp-act-lista"></div>
+      </div>
+      <!-- Casa de la Juventud -->
+      <div id="wp-sub-casa" class="wp-sub oculto">
+        <button type="button" class="wp-volver" data-wp-volver>← Actividades</button>
+        <div class="wp-sub-cab"><span class="wp-sub-ico">🏠</span><div><b>Casa de la Juventud</b><small>Centro Joven · San Juan del Puerto · jueves a domingo</small></div></div>
+        <div id="wp-casa-qr"></div>
+        <h2 class="seccion">Juegos y listas de espera</h2>
+        <div id="m-yo"></div>
+        <p class="resumen">Se actualiza solo. Cuando te toque, ve a recepción: allí os dan el juego.</p>
+        <div id="m-aviso-reserva"></div>
+        <div id="m-juegos" class="lista"></div>
+        <div id="m-faltas"></div>
+      </div>
+      <!-- Wild Game -->
+      <div id="wp-sub-wild" class="wp-sub oculto">
+        <button type="button" class="wp-volver" data-wp-volver>← Actividades</button>
+        <div id="m-wild"></div>
+        <div id="wp-wild-cerrado"></div>
+      </div>
+      <!-- Otras actividades (bolas de choque…) -->
+      <div id="wp-sub-act" class="wp-sub oculto">
+        <button type="button" class="wp-volver" data-wp-volver>← Actividades</button>
+        <div id="wp-act-detalle"></div>
+      </div>
+      <div id="m-act" hidden></div>
     </section>
     <p class="pie centro-txt">by The Wild Side · Que la plaga se propague ☢️</p>
   </main>
@@ -91,17 +111,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM8.5 8a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM13 17H4v-1c0-1.7 3-2.6 4.5-2.6S13 14.3 13 16v1zm7-3h-5v-2h5v2zm0-4h-5V8h5v2z"/></svg>
       <span>Mi DNI</span>
     </button>
-    <button class="tab" data-mv="juegos">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
-      <span>Juegos y reservas</span><i class="tab-punto oculto" id="mv-punto-juegos"></i>
-    </button>
-    <button class="tab oculto" data-mv="act" id="mv-tab-act">
+    <button class="tab" data-mv="act">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg>
-      <span>Actividades</span><i class="tab-punto oculto" id="mv-punto-act"></i>
-    </button>
-    <button class="tab oculto" data-mv="wild" id="mv-tab-wild">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.7 3 10.5c0 2.8 1.3 5 3.4 6.5V20a2 2 0 0 0 2 2h7.2a2 2 0 0 0 2-2v-3c2.1-1.5 3.4-3.7 3.4-6.5C21 5.7 17.1 2 12 2zM8.5 13a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm7 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM10 20v-2h1v2h-1zm3 0v-2h1v2h-1z"/></svg>
-      <span>Wild Game</span><i class="tab-punto oculto" id="mv-punto-wild"></i>
+      <span>Actividades</span><i class="tab-punto oculto" id="wp-punto-act"></i>
     </button>
   </nav>
 </div>
@@ -132,5 +144,6 @@
 <script src="wg-comun.js"></script>
 <script src="navidad.js"></script>
 <script src="mi.js"></script>
+<script src="wildpass.js"></script>
 </body>
 </html>
