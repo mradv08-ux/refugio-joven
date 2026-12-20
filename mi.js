@@ -705,8 +705,20 @@ clearInterval(temporizador);
 temporizador = setInterval(() => { if (!document.hidden && codigo) entrar(codigo, true); }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && codigo) entrar(codigo, true); });
 
+// Versión nueva publicada: se busca al volver a la app y cada 5 min, y la app se recarga sola
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  const teniaSW = !!navigator.serviceWorker.controller;
+  let recargando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!teniaSW || recargando) return;
+    recargando = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    const buscar = () => reg.update().catch(() => {});
+    setInterval(buscar, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) buscar(); });
+  }).catch(() => {});
 }
 
 /* ---------- Arranque ---------- */
