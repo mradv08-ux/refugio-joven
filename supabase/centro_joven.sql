@@ -233,3 +233,8 @@ $$;
 -- 2026-12-21 · Cambio de nombre desde Wild Pass (migración cj_cambio_nombre)
 -- cj_chavales.nombre_cambios / nombre_permiso / nombre_anterior. RPC anon cj_portal_cambiar_nombre: 1 vez gratis,
 -- después solo si un monitor da permiso (nombre_permiso). cj_portal devuelve 'puede_cambiar_nombre'.
+
+-- 2026-12-21 · Huellas (puntos de The Wild Side) en Wild Pass: migraciones cj_huellas, cj_huellas_formato_precio, cj_huellas_por_default.
+-- cj_huellas (movimientos), cj_huellas_reglas (100/€, 1000 actividad, 500 partida Wild Game, 100 día en la Casa; niveles de settings.levels).
+-- Triggers en cj_pedidos (entregado), cj_act_inscritos, cj_wg_partida_jugadores y cj_entradas. RPC anon cj_huellas_portal(codigo).
+-- Traspaso desde Wild Pass (profiles.balance) para Andrei Scintei (193), Ángela Díaz (145) y Yasser Sbae (207) vía cj_chavales.wp_user.

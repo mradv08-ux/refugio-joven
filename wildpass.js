@@ -161,6 +161,7 @@ cambiarPestana = function (v, interno) {
 pintarPestanas = function () {
   if (!datos) return;
   wpPintarDNI();
+  wpPintarHuellas();
   wpPintarRedes();
   wpPintarActividades();
   wpPintarTienda();
@@ -318,5 +319,43 @@ function wpPintarRedes() {
       <div class="wp-redes-lista">${REDES.filter(r => r.url).map(r => `<a class="wp-red ${r.id}" href="${r.url}" target="_blank" rel="noopener">
         <span class="wp-red-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${r.svg.replace('<path ', '<path fill="currentColor" ')}</svg></span>
         <span class="wp-red-txt"><b>${r.nombre}</b><small>${r.usuario}</small></span><span class="wp-flecha">↗</span></a>`).join('')}</div>
+    </div>`;
+}
+
+/* ---------- Huellas (puntos de The Wild Side) ---------- */
+const fmtH = n => String(Math.round(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+function wpPintarHuellas() {
+  const caja = $('#wp-huellas');
+  if (!caja) return;
+  const h = huellas;
+  if (!h) { caja.innerHTML = ''; return; }
+  const n = h.nivel || {}, sig = n.siguiente, R = h.reglas || {};
+  const niveles = n.niveles || [];
+  const ini = (niveles[n.idx] || {}).min || 0;
+  const pct = sig ? Math.max(4, Math.min(100, (n.acts - ini) / Math.max(1, sig.min - ini) * 100)) : 100;
+  const faltan = sig ? sig.min - n.acts : 0;
+  const movs = h.movs || [];
+  caja.innerHTML = `<h2 class="seccion">🐾 Mis Huellas</h2>
+    <div class="tarjeta wp-huellas">
+      <div class="wp-h-top">
+        <div><span class="wp-h-num">${fmtH(h.saldo)}</span><small>Huellas</small></div>
+        <span class="wp-h-nivel nv${n.idx || 0}">${WG.esc(n.nombre || 'Huella')}${n.mult ? ` · +${n.mult}%` : ''}</span>
+      </div>
+      <div class="wp-h-barra"><i style="width:${pct}%"></i></div>
+      <p class="wp-h-sig">${sig ? `Te ${faltan === 1 ? 'falta 1 actividad' : `faltan ${faltan} actividades`} para <b>${WG.esc(sig.nombre)}</b> (+${sig.mult}% Huellas)`
+        : '¡Nivel máximo! Ganas un 50% más de Huellas en todo 🔥'}</p>
+      <div class="wp-h-niveles">${niveles.map((l, i) => `<span class="${i === n.idx ? 'on' : i < n.idx ? 'hecho' : ''}"><b>${WG.esc(l.name)}</b>${l.min} act. · +${l.mult}%</span>`).join('')}</div>
+      <details class="wp-h-como"><summary>¿Cómo se ganan?</summary>
+        <ul>
+          <li>🛍️ <b>${fmtH(R.por_euro)} Huellas por cada euro</b> que gastes en merchandising.</li>
+          <li>🎟️ <b>${fmtH(R.actividad)}</b> por apuntarte a una actividad (bolas de choque…).</li>
+          <li>☢️ <b>${fmtH(R.wild)}</b> por cada partida del Wild Game.</li>
+          ${R.casa ? `<li>🏠 <b>${fmtH(R.casa)}</b> por cada día que vengas a la Casa de la Juventud.</li>` : ''}
+          <li>⬆️ Las actividades y partidas del último año suben tu nivel, y cuanto más alto, más Huellas ganas.</li>
+        </ul>
+      </details>
+      ${movs.length ? `<details class="wp-h-como"><summary>Últimos movimientos</summary>
+        <div class="wp-h-movs">${movs.map(m => `<div><span>${WG.esc(m.texto)}<small>${fechaCorta(m.dia)}</small></span><b class="${m.cantidad < 0 ? 'menos' : ''}">${m.cantidad > 0 ? '+' : ''}${fmtH(m.cantidad)}</b></div>`).join('')}</div>
+      </details>` : '<p class="wp-h-sig">Aún no tienes Huellas. ¡Apúntate a una actividad para conseguir las primeras!</p>'}
     </div>`;
 }

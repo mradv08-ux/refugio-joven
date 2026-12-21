@@ -427,3 +427,6 @@ details > summary{width:100%}
 .act-tarjeta.casa{border-color:rgba(0,200,55,.5);background:radial-gradient(120% 90% at 100% 0,rgba(0,200,55,.16),transparent 60%),var(--panel)}
 .nombre-cambio{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px dashed var(--line);font-size:.9rem}
 .nombre-cambio .btn{justify-self:start}
+.huellas-ficha{display:grid;gap:8px;padding:12px;border-radius:14px;background:rgba(143,209,79,.07);border:1px solid rgba(143,209,79,.25);margin:10px 0}
+.huellas-ficha .hf-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.huellas-ficha .hf-top b{font-size:1.4rem;color:#b8f36a}

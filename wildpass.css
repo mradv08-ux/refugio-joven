@@ -127,3 +127,28 @@
 .wp-red.tt{background:linear-gradient(120deg,#111,#1a1a1a);box-shadow:inset 3px 0 0 #25f4ee,inset -3px 0 0 #fe2c55}
 .wp-red.yt{background:linear-gradient(120deg,#c4161c,#e62117)}
 .wp-red:active{transform:scale(.99)}
+
+/* ---------- Huellas ---------- */
+.wp-huellas{display:grid;gap:10px}
+.wp-h-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wp-h-num{font-size:2.3rem;font-weight:800;line-height:1;color:#b8f36a;text-shadow:0 0 18px rgba(150,230,80,.35)}
+.wp-h-top small{display:block;opacity:.75;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.wp-h-nivel{padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem;background:#2b3a22;border:1px solid #4c6b33;white-space:nowrap}
+.wp-h-nivel.nv1{background:#20332a;border-color:#3f8c5c}
+.wp-h-nivel.nv2{background:#3a3014;border-color:#c99a2e;color:#ffd77a}
+.wp-h-nivel.nv3{background:#3a1616;border-color:#d1433b;color:#ff9a8f}
+.wp-h-barra{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.wp-h-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6fae3b,#b8f36a);transition:width .8s ease}
+.wp-h-sig{margin:0;font-size:.88rem;color:#d7e0d3}
+.wp-h-niveles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.wp-h-niveles span{font-size:.68rem;text-align:center;padding:6px 2px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);opacity:.6;line-height:1.3}
+.wp-h-niveles span b{display:block;font-size:.78rem}
+.wp-h-niveles span.hecho{opacity:.85}
+.wp-h-niveles span.on{opacity:1;border-color:#8fd14f;background:rgba(143,209,79,.12)}
+.wp-h-como summary{cursor:pointer;font-weight:700;font-size:.9rem;color:#b8f36a}
+.wp-h-como ul{margin:8px 0 0;padding-left:4px;list-style:none;display:grid;gap:6px;font-size:.86rem;color:#d7e0d3}
+.wp-h-movs{display:grid;gap:6px;margin-top:8px}
+.wp-h-movs div{display:flex;justify-content:space-between;gap:8px;font-size:.86rem;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.wp-h-movs small{display:block;opacity:.6;font-size:.74rem}
+.wp-h-movs b{color:#b8f36a;white-space:nowrap}
+.wp-h-movs b.menos{color:#ff8a80}

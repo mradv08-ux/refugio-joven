@@ -475,6 +475,8 @@ function abrirFicha(id) {
 
     ${htmlCodigoFicha(c)}
 
+    <div id="ficha-huellas"></div>
+
     <h3 class="seccion sin-margen">Faltas ${f.length ? `<span class="mono">(${f.length})</span>` : ''}</h3>
     <div class="lista">
       ${f.length ? f.map(x => `<div class="falta" style="--c:${colorG[x.gravedad]}">
@@ -503,6 +505,7 @@ function abrirFicha(id) {
 
   $('#btn-poner-falta').addEventListener('click', () => abrirFalta(id));
   enlazarCodigoFicha(c);
+  pintarHuellasFicha(c);
   $('#ed-nombre').addEventListener('input', () => avisoNombre($('#ed-nombre').value, $('#ed-aviso'), id));
   $('#form-editar').addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -843,3 +846,35 @@ document.addEventListener('click', async (ev) => {
   await cargarDatos(); pintarTodo(); abrirFicha(id);
   aviso(on ? '🔓 Ya puede cambiar su nombre una vez más' : 'Permiso quitado');
 });
+
+/* ---------- Huellas en la ficha ---------- */
+const fmtHu = n => String(Math.round(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+async function pintarHuellasFicha(c) {
+  const caja = $('#ficha-huellas');
+  if (!caja) return;
+  try {
+    const [m, n] = await Promise.all([
+      E.sb.from('cj_huellas').select('texto,cantidad,dia').eq('chaval_id', c.id).order('creado', { ascending: false }),
+      E.sb.rpc('cj_huellas_nivel', { p_chaval: c.id })]);
+    if (m.error) throw m.error;
+    const movs = m.data || [], saldo = movs.reduce((t, x) => t + x.cantidad, 0), nv = n.data || {};
+    caja.innerHTML = `<div class="huellas-ficha">
+      <div class="hf-top"><span>🐾 <b class="mono">${fmtHu(saldo)}</b> Huellas</span><span class="pildora">${esc(nv.nombre || 'Huella')}${nv.mult ? ' · +' + nv.mult + '%' : ''}</span></div>
+      ${movs.length ? `<details><summary class="resumen" style="cursor:pointer">Movimientos (${movs.length})</summary><div class="lista">${movs.slice(0, 40).map(x => `<div class="fila-turno"><div style="flex:1">${esc(x.texto)} <small class="resumen">${fechaCorta(x.dia)}</small></div><b class="mono">${x.cantidad > 0 ? '+' : ''}${fmtHu(x.cantidad)}</b></div>`).join('')}</div></details>` : ''}
+      <details><summary class="resumen" style="cursor:pointer">➕➖ Sumar o quitar Huellas a mano</summary>
+        <form id="form-huellas" class="form" style="max-width:none">
+          <label>Huellas (en negativo para quitar)<input id="hu-cant" type="number" inputmode="numeric" step="100" required placeholder="Ej. 500 o -500"></label>
+          <label>Motivo<input id="hu-motivo" maxlength="80" required placeholder="Ej. Ayudó a recoger"></label>
+          <button class="btn btn-verde" type="submit">Guardar</button>
+        </form></details></div>`;
+    $('#form-huellas').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const cantidad = parseInt($('#hu-cant').value, 10);
+      if (!cantidad) return;
+      const { error } = await E.sb.from('cj_huellas').insert({ chaval_id: c.id, texto: $('#hu-motivo').value.trim(), cantidad, origen: 'manual' });
+      if (error) return aviso(errorHumano(error), true);
+      aviso(cantidad > 0 ? `+${fmtHu(cantidad)} Huellas` : `${fmtHu(cantidad)} Huellas`);
+      pintarHuellasFicha(c);
+    });
+  } catch (e) { caja.innerHTML = ''; }
+}
