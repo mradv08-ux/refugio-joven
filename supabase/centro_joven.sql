@@ -229,3 +229,7 @@ $$;
 -- cj_productos (nombre, precio, descripcion, tallas[], img, activo, orden) · cj_pedidos (producto, chaval, talla, precio,
 -- estado pendiente/entregado/cancelado, entregado_en, por). Se paga en persona; el stock lo lleva Mister aparte.
 -- RPC anon: cj_tienda_portal, cj_tienda_pedir (máx. 3 reservas pendientes), cj_tienda_cancelar.
+
+-- 2026-12-21 · Cambio de nombre desde Wild Pass (migración cj_cambio_nombre)
+-- cj_chavales.nombre_cambios / nombre_permiso / nombre_anterior. RPC anon cj_portal_cambiar_nombre: 1 vez gratis,
+-- después solo si un monitor da permiso (nombre_permiso). cj_portal devuelve 'puede_cambiar_nombre'.

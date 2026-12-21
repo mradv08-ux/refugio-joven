@@ -149,7 +149,7 @@ function elegirDiaInicial() {
 /* ---------- Datos ---------- */
 async function cargarDatos() {
   const [ch, en, fa, tu, ma, us, es] = await Promise.all([
-    E.sb.from('cj_chavales').select('id,nombre,edad,notas,creado,codigo,suspendido_en,suspendido_por,suspendido_por_email').order('nombre'),
+    E.sb.from('cj_chavales').select('id,nombre,edad,notas,creado,codigo,suspendido_en,suspendido_por,suspendido_por_email,nombre_cambios,nombre_permiso,nombre_anterior').order('nombre'),
     E.sb.from('cj_entradas').select('id,chaval_id,fecha,hora,registrado_por').order('hora', { ascending: false }).limit(20000),
     E.sb.from('cj_faltas').select('id,chaval_id,fecha,gravedad,motivo,puesta_por').order('fecha', { ascending: false }),
     E.sb.from('cj_turnos').select('fecha,email'),
@@ -360,7 +360,7 @@ function pintarChavales() {
   else lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
   const total = E.chavales.length;
-  $('#chav-resumen').textContent = `${total} chaval${total === 1 ? '' : 'es'} apuntado${total === 1 ? '' : 's'} en el refugio`;
+  $('#chav-resumen').textContent = `${total} superviviente${total === 1 ? '' : 's'} en Wild Pass`;
   $('#chav-lista').innerHTML = lista.length ? lista.map(c => {
     const u = ultima(c.id);
     return `<div class="fila-chaval clic" data-ficha="${c.id}">
@@ -416,7 +416,7 @@ function abrirNuevo(nombreInicial = '', desdePuerta = false) {
     if (!(edad >= 6 && edad <= 35)) return aviso('Pon una edad entre 6 y 35', true);
     const btn = ev.submitter; btn.disabled = true;
     try {
-      const { data, error } = await E.sb.from('cj_chavales').insert({ nombre, edad }).select('id,nombre,edad,notas,creado,codigo,suspendido_en,suspendido_por,suspendido_por_email').single();
+      const { data, error } = await E.sb.from('cj_chavales').insert({ nombre, edad }).select('id,nombre,edad,notas,creado,codigo,suspendido_en,suspendido_por,suspendido_por_email,nombre_cambios,nombre_permiso,nombre_anterior').single();
       if (error) throw error;
       E.chavales.push(data);
       cerrarModal();
@@ -469,6 +469,10 @@ function abrirFicha(id) {
       : `<details class="suspension"><summary>⛔ Suspender participación</summary><span>No podrá jugar, ni ponerse en listas de espera, ni apuntarse a actividades o al Wild Game. Le saldrá que está suspendido por ti y solo tú podrás retirarlo.</span>
           <button class="btn btn-peligro" data-suspender="${c.id}" data-valor="1">⛔ Suspender a ${esc(c.nombre.split(' ')[0])}</button></details>`}
 
+    ${c.nombre_cambios ? `<div class="nombre-cambio">✏️ Se cambió el nombre desde Wild Pass${c.nombre_anterior ? ` (antes: <b>${esc(c.nombre_anterior)}</b>)` : ''}.
+        ${c.nombre_permiso ? '<span class="resumen">Tiene permiso para cambiarlo otra vez.</span> <button class="btn-enlace" data-permiso-nombre="' + c.id + '" data-valor="0">Quitar permiso</button>'
+          : `<button class="btn btn-borde btn-peq" data-permiso-nombre="${c.id}" data-valor="1">🔓 Dejarle cambiarlo otra vez</button>`}</div>` : ''}
+
     ${htmlCodigoFicha(c)}
 
     <h3 class="seccion sin-margen">Faltas ${f.length ? `<span class="mono">(${f.length})</span>` : ''}</h3>
@@ -508,7 +512,7 @@ function abrirFicha(id) {
     try {
       const { data, error } = await E.sb.from('cj_chavales')
         .update({ nombre, edad, notas: $('#ed-notas').value.trim() || null })
-        .eq('id', id).select('id,nombre,edad,notas,creado,codigo,suspendido_en,suspendido_por,suspendido_por_email').single();
+        .eq('id', id).select('id,nombre,edad,notas,creado,codigo,suspendido_en,suspendido_por,suspendido_por_email,nombre_cambios,nombre_permiso,nombre_anterior').single();
       if (error) throw error;
       Object.assign(c, data);
       aviso('Guardado');
@@ -826,4 +830,16 @@ document.addEventListener('click', async (ev) => {
     abrirFicha(id);
     aviso(on ? `⛔ ${c.nombre} suspendido: solo tú podrás retirar la suspensión` : `✅ ${c.nombre} puede volver a participar`);
   } catch (e) { aviso(errorHumano(e), true); b.disabled = false; }
+});
+
+// Dar (o quitar) permiso para volver a cambiar el nombre desde Wild Pass
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-permiso-nombre]');
+  if (!b) return;
+  const id = Number(b.dataset.permisoNombre), on = b.dataset.valor === '1';
+  b.disabled = true;
+  const { error } = await E.sb.from('cj_chavales').update({ nombre_permiso: on }).eq('id', id);
+  if (error) { b.disabled = false; return aviso(errorHumano(error), true); }
+  await cargarDatos(); pintarTodo(); abrirFicha(id);
+  aviso(on ? '🔓 Ya puede cambiar su nombre una vez más' : 'Permiso quitado');
 });

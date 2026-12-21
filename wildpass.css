@@ -109,3 +109,6 @@
 .wp-insignia b{display:block;font-family:var(--display);font-weight:400;font-size:1.3rem;line-height:1.15;color:#ffe08a}
 .wp-insignia small{color:#e8dcb8;font-size:.84rem}
 @media (prefers-reduced-motion:reduce){.wp-insignia::after{animation:none}}
+.wp-cambiar-nombre{display:block;margin:-4px auto 8px;font-size:.85rem}
+.wp-form-nombre{display:grid;gap:10px;margin-bottom:12px}
+.wp-form-nombre p{margin:0}

@@ -60,6 +60,10 @@ function wpPintarDNI() {
       <span class="wp-fila-txt"><b>${WG.esc(a.nombre)}</b><small>${cuandoMi(a).replace('📅 ', '')}</small></span>
       <span class="wp-estado ${dentro ? 'sano' : 'reserva'}">${dentro ? '✅ Apuntado' : '⏳ Reserva'}</span></button>`);
   });
+  // Cambiar el nombre: una vez; después hace falta permiso de un monitor
+  const cajaNombre = $('#wp-nombre');
+  if (cajaNombre && !cajaNombre.querySelector('form')) cajaNombre.innerHTML = d.puede_cambiar_nombre
+    ? '<button type="button" class="btn-enlace wp-cambiar-nombre" data-wp-nombre>✏️ ¿Tu nombre está mal? Cámbialo (solo una vez)</button>' : '';
   const ins = d.insignias || [];
   $('#wp-mis-act').innerHTML = (ins.length ? `<h2 class="seccion">🏆 Mis insignias</h2><div class="wp-insignias">${ins.map(wpInsignia).join('')}</div>` : '')
     + `<h2 class="seccion">Mis actividades</h2><div class="wp-filas">${filas.join('')}</div>`;
@@ -258,4 +262,38 @@ document.addEventListener('click', async (ev) => {
     try { await rpcTienda('cj_tienda_cancelar', { p_pedido: Number(ca.dataset.wpCancelar) }); tienda = await pedirTienda(codigo); pintarPestanas(); }
     catch (e) { alert('Sin conexión. Inténtalo otra vez.'); ca.disabled = false; }
   }
+});
+
+/* ---------- Cambiar el nombre (una sola vez) ---------- */
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-wp-nombre]')) {
+    $('#wp-nombre').innerHTML = `<form class="tarjeta wp-form-nombre" id="wp-form-nombre">
+      <label>Tu nombre y apellido<input id="wp-nuevo-nombre" maxlength="50" autocomplete="name" value="${WG.esc(datos.nombre)}"></label>
+      <p class="resumen">⚠️ Solo puedes cambiarlo <b>una vez</b>. Si luego quieres cambiarlo otra vez, tendrás que pedírselo a un monitor.</p>
+      <div class="fila-botones"><button type="submit" class="btn btn-verde">Guardar</button><button type="button" class="btn btn-borde" data-wp-nombre-cancelar>Cancelar</button></div>
+    </form>`;
+    $('#wp-nuevo-nombre').focus();
+  }
+  if (ev.target.closest('[data-wp-nombre-cancelar]')) { $('#wp-nombre').innerHTML = ''; wpPintarDNI(); }
+});
+document.addEventListener('submit', async (ev) => {
+  if (ev.target.id !== 'wp-form-nombre') return;
+  ev.preventDefault();
+  const nuevo = $('#wp-nuevo-nombre').value.trim();
+  if (nuevo === datos.nombre) { $('#wp-nombre').innerHTML = ''; return wpPintarDNI(); }
+  if (!confirm(`¿Cambiar tu nombre a «${nuevo}»? Solo puedes hacerlo una vez.`)) return;
+  const b = ev.target.querySelector('button[type=submit]'); b.disabled = true;
+  try {
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_portal_cambiar_nombre`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+      body: JSON.stringify({ p_codigo: codigo, p_nombre: nuevo })
+    });
+    const res = r.ok ? await r.json() : null;
+    if (!res || !res.ok) {
+      alert({ largo: 'El nombre tiene que tener entre 2 y 50 letras.', sin_permiso: 'Ya cambiaste tu nombre. Para cambiarlo otra vez, pídeselo a un monitor.', codigo: 'Tu código no vale.' }[res && res.motivo] || 'No se ha podido. Inténtalo otra vez.');
+      b.disabled = false; return;
+    }
+    $('#wp-nombre').innerHTML = '';
+    await entrar(codigo, true);
+  } catch (e) { alert('Sin conexión. Inténtalo otra vez.'); b.disabled = false; }
 });
