@@ -25,6 +25,26 @@ function wpCasaEstado() {
   return d.dentro_hoy ? '✅ Dentro hoy' : '🚪 Enseña tu QR en la puerta';
 }
 
+/* ---------- Insignias (trofeos) ---------- */
+function trofeoSVG() {
+  return `<svg class="wp-trofeo" viewBox="0 0 120 130" aria-hidden="true">
+    <defs><linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffcc2e"/><stop offset="1" stop-color="#b07a12"/></linearGradient>
+      <radialGradient id="fuego" cx=".5" cy=".8" r=".7"><stop offset="0" stop-color="#ffcc2e"/><stop offset=".6" stop-color="#f06a12"/><stop offset="1" stop-color="#f06a12" stop-opacity="0"/></radialGradient></defs>
+    <path d="M60 4 C70 18 64 26 72 34 C80 24 78 16 84 10 C96 30 92 50 60 58 C28 50 24 30 36 10 C42 16 40 24 48 34 C56 26 50 18 60 4Z" fill="url(#fuego)" opacity=".9"/>
+    <path d="M34 26 H86 V44 C86 64 74 76 60 78 C46 76 34 64 34 44Z" fill="url(#oro)" stroke="#7a5208" stroke-width="2"/>
+    <path d="M34 32 C18 32 16 54 36 58" fill="none" stroke="url(#oro)" stroke-width="6"/><path d="M86 32 C102 32 104 54 84 58" fill="none" stroke="url(#oro)" stroke-width="6"/>
+    <rect x="53" y="78" width="14" height="16" fill="url(#oro)"/><rect x="38" y="94" width="44" height="12" rx="3" fill="url(#oro)" stroke="#7a5208" stroke-width="2"/>
+    <rect x="32" y="106" width="56" height="14" rx="3" fill="#1a1a1a" stroke="#ffcc2e" stroke-width="2"/>
+    <circle cx="60" cy="48" r="13" fill="#1a1a1a"/><circle cx="60" cy="48" r="3" fill="#ffcc2e"/>
+    ${[0, 120, 240].map(g => { const a1 = (g - 120) * Math.PI / 180, a2 = (g - 60) * Math.PI / 180;
+      return `<path d="M60 48 L${60 + 11 * Math.cos(a1)} ${48 + 11 * Math.sin(a1)} A11 11 0 0 1 ${60 + 11 * Math.cos(a2)} ${48 + 11 * Math.sin(a2)}Z" fill="#ffcc2e"/>`; }).join('')}
+  </svg>`;
+}
+function wpInsignia(i) {
+  return `<div class="wp-insignia ${WG.esc(i.tipo)}">${trofeoSVG()}
+    <div><b>${WG.esc(i.titulo)}</b>${i.detalle ? `<small>${WG.esc(i.detalle)}</small>` : ''}</div></div>`;
+}
+
 /* ---------- Mi DNI: actividades y merchandising ---------- */
 function wpPintarDNI() {
   const d = datos, filas = [];
@@ -40,7 +60,9 @@ function wpPintarDNI() {
       <span class="wp-fila-txt"><b>${WG.esc(a.nombre)}</b><small>${cuandoMi(a).replace('📅 ', '')}</small></span>
       <span class="wp-estado ${dentro ? 'sano' : 'reserva'}">${dentro ? '✅ Apuntado' : '⏳ Reserva'}</span></button>`);
   });
-  $('#wp-mis-act').innerHTML = `<h2 class="seccion">Mis actividades</h2><div class="wp-filas">${filas.join('')}</div>`;
+  const ins = d.insignias || [];
+  $('#wp-mis-act').innerHTML = (ins.length ? `<h2 class="seccion">🏆 Mis insignias</h2><div class="wp-insignias">${ins.map(wpInsignia).join('')}</div>` : '')
+    + `<h2 class="seccion">Mis actividades</h2><div class="wp-filas">${filas.join('')}</div>`;
 
   // Merchandising (próximamente: lo que compre aparecerá aquí)
   const merch = ((tienda && tienda.pedidos) || []).filter(x => x.estado === 'entregado')

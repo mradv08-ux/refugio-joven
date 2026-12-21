@@ -312,11 +312,7 @@ function pintarCarnet(est, r) {
           <div class="cn-barra" aria-hidden="true">${WG.RANGOS.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
           <span>${yo.eliminado ? 'Tu Wild Game ha terminado' : siguiente ? `Pasa sano el próximo juego → <b>${esc(siguiente)}</b>` : '¡Rango máximo! 🏆'}</span>
         </div>
-      </div>` : `
-      <div class="cn-rango cn-sin">
-        ${WG.insignia(0)}
-        <div class="cn-rango-txt"><small>Rango</small><b>Superviviente</b><span>Juega al Wild Game para subir de rango</span></div>
-      </div>`;
+      </div>` : '';
   $('#m-carnet').innerHTML = `
     <div class="carnet ${carnetVuelto ? 'vuelto' : ''} ${carnetPintado ? '' : 'entra'}" role="button" tabindex="0" data-carnet
          aria-label="${carnetVuelto ? 'Ocultar mi pase' : 'Enseñar mi pase para entrar'}">
