@@ -44,12 +44,26 @@ function pintarActividades() {
   };
   v.innerHTML = `
     <h2 class="seccion">🎟️ Actividades</h2>
-    <p class="resumen">Los chavales se apuntan desde Mi Refugio, en la pestaña «Actividades». Si hay más gente que plazas, el resto queda en reserva por orden de inscripción.</p>
-    <div class="act-lista">${activas.map(tarjeta).join('') || '<p class="resumen">No hay actividades. Crea una abajo.</p>'}${tarjetaWGAct()}</div>
+    <p class="resumen">Toca una actividad para entrar. Los chavales se apuntan desde Wild Pass, en su pestaña «Actividades».</p>
+    <div class="act-lista">${tarjetaCasa()}${tarjetaWGAct()}${activas.map(tarjeta).join('')}</div>
     <button type="button" class="btn btn-verde btn-grande" data-act-nueva>＋ Nueva actividad</button>
     ${pasadas.length ? `<details class="act-pasadas"><summary class="resumen">Actividades pasadas (${pasadas.length})</summary><div class="act-lista">${pasadas.map(tarjeta).join('')}</div></details>` : ''}`;
   // Si la ficha de una actividad está abierta, se actualiza
   if (AC.abierta && !$('#modal').classList.contains('oculto') && $('#act-ficha')) abrirActividad(AC.abierta, true);
+}
+
+// La Casa de la Juventud: puerta, material y turnos
+function tarjetaCasa() {
+  const hoy = hoyISO();
+  const dentro = E.entradas.filter(e => e.fecha === hoy).length;
+  const jugando = (E.usos || []).filter(u => !u.fin).length;
+  const esperando = (E.espera || []).filter(x => x.fecha === hoy).length;
+  return `<button type="button" class="act-tarjeta casa" data-ir-vista="puerta">
+      <span class="act-ico">🏠</span>
+      <span class="act-txt"><b>Casa de la Juventud</b><small>Puerta · Material · Turnos y €</small></span>
+      <span class="act-cuenta"><b class="mono">${dentro}</b><small>dentro hoy</small></span>
+      <span class="act-estado">${abre(hoy) ? `🎮 ${jugando} jugando${esperando ? ` · ⏳ ${esperando} en espera` : ''}` : '🔒 Hoy está cerrada'}</span>
+    </button>`;
 }
 
 // El Wild Game también sale en la lista (inscripción cerrada); al tocarlo, va a su pestaña

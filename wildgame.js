@@ -60,8 +60,8 @@ function pintarWild(forzar = false) {
   if (!forzar && escribiendoEnWild()) { WGE.pendiente = true; return; }
   WGE.pendiente = false;
   const activo = !!(WGE.cfg && WGE.cfg.activo);
-  $('#tab-wild').classList.toggle('oculto', !activo);
-  if (!activo) { if (E.vista === 'wild') cambiarVista('puerta'); return; }
+  const tw = $('#tab-wild'); if (tw) tw.classList.toggle('oculto', !activo);
+  if (!activo) { if (E.vista === 'wild') cambiarVista('actividades'); return; }
   const d = datosWild(), hoy = hoyISO();
   const pasados = WGE.dias.filter(x => x.fecha <= hoy);
   const porDefecto = WGE.diaElim && WGE.dias.some(x => x.id === WGE.diaElim) ? WGE.diaElim : (pasados.length ? pasados[pasados.length - 1].id : (WGE.dias[0] || {}).id);

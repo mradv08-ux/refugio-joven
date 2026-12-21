@@ -88,8 +88,21 @@
   </header>
 
   <main>
+    <!-- ===== Dentro de Actividades: Casa de la Juventud y Wild Game ===== -->
+    <div id="sub-nav" class="sub-nav oculto">
+      <button type="button" class="sub-volver" data-ir-vista="actividades">← Actividades</button>
+      <div id="casa-nav">
+        <div class="casa-tit"><span>🏠</span><b>Casa de la Juventud</b></div>
+        <div class="segmentos" role="tablist">
+          <button type="button" data-ir-vista="puerta">🚪 Puerta</button>
+          <button type="button" data-ir-vista="material">🎮 Material</button>
+          <button type="button" data-ir-vista="turnos">💶 Turnos y €</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== PUERTA ===== -->
-    <section id="vista-puerta" class="vista">
+    <section id="vista-puerta" class="vista oculto">
       <div class="tarjeta hoy">
         <div class="hoy-fila">
           <button class="btn-icono" id="dia-ant" aria-label="Día anterior">‹</button>
@@ -171,40 +184,24 @@
     <section id="vista-wild" class="vista oculto"></section>
 
     <!-- ---------- Actividades con inscripción ---------- -->
-    <section id="vista-actividades" class="vista oculto"></section>
+    <section id="vista-actividades" class="vista"></section>
 
     <!-- ---------- Tienda de merchandising ---------- -->
     <section id="vista-tienda" class="vista oculto"></section>
   </main>
 
   <nav class="barra" aria-label="Secciones">
-    <button class="tab activo" data-vista="puerta">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 21V3h11v2h3v16h2v2H3v-2h2zm2 0h7V5H7v16zm4-8h2v-2h-2v2zm5 8h1V7h-1v14z"/></svg>
-      <span>Puerta</span>
-    </button>
-    <button class="tab" data-vista="material">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
-      <span>Material</span>
+    <button class="tab activo" data-vista="actividades">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg>
+      <span>Actividades</span>
     </button>
     <button class="tab" data-vista="chavales">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 2 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/></svg>
       <span>Chavales</span>
     </button>
-    <button class="tab oculto" data-vista="wild" id="tab-wild">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.7 3 10.5c0 2.8 1.3 5 3.4 6.5V20a2 2 0 0 0 2 2h7.2a2 2 0 0 0 2-2v-3c2.1-1.5 3.4-3.7 3.4-6.5C21 5.7 17.1 2 12 2zM8.5 13a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm7 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM10 20v-2h1v2h-1zm3 0v-2h1v2h-1z"/></svg>
-      <span>Wild Game</span>
-    </button>
-    <button class="tab" data-vista="actividades">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg>
-      <span>Actividades</span>
-    </button>
     <button class="tab" data-vista="tienda">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 6h-2a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2zm6 16H6V8h2v2a1 1 0 0 0 2 0V8h4v2a1 1 0 0 0 2 0V8h2v12z"/></svg>
       <span>Tienda</span>
-    </button>
-    <button class="tab" data-vista="turnos">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"/></svg>
-      <span>Turnos y €</span>
     </button>
   </nav>
 </div>

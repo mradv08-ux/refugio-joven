@@ -216,12 +216,22 @@ function pintarTodo() {
   pintarTurnos();
 }
 
+// Pestañas de abajo: Actividades, Chavales y Tienda.
+// Puerta, Material y Turnos van dentro de Actividades → Casa de la Juventud; el Wild Game también.
+const VISTAS_CASA = ['puerta', 'material', 'turnos'];
 function cambiarVista(v) {
+  if (!$('#vista-' + v)) v = 'actividades';
   E.vista = v;
-  $$('.tab').forEach(t => t.classList.toggle('activo', t.dataset.vista === v));
+  try { localStorage.setItem('cj-vista', v); } catch (e) { /* nada */ }
+  const tab = VISTAS_CASA.includes(v) || v === 'wild' ? 'actividades' : v;
+  $$('.barra .tab').forEach(t => t.classList.toggle('activo', t.dataset.vista === tab));
   $$('.vista').forEach(s => s.classList.toggle('oculto', s.id !== 'vista-' + v));
+  $('#sub-nav').classList.toggle('oculto', !(VISTAS_CASA.includes(v) || v === 'wild'));
+  $('#casa-nav').classList.toggle('oculto', !VISTAS_CASA.includes(v));
+  $$('#casa-nav [data-ir-vista]').forEach(b => b.classList.toggle('on', b.dataset.irVista === v));
   window.scrollTo({ top: 0 });
 }
+document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-ir-vista]'); if (b) cambiarVista(b.dataset.irVista); });
 
 /* ---------- Vista: Puerta ---------- */
 function pintarPuerta() {
@@ -709,7 +719,9 @@ function enlazar() {
   $('#btn-salir-2').addEventListener('click', salir);
   $('#btn-refrescar').addEventListener('click', () => refrescar());
 
-  $$('.tab').forEach(t => t.addEventListener('click', () => cambiarVista(t.dataset.vista)));
+  $$('.barra .tab').forEach(t => t.addEventListener('click', () => cambiarVista(t.dataset.vista)));
+  // Se abre donde lo dejaste (normalmente la Puerta de la Casa de la Juventud)
+  cambiarVista((() => { try { return localStorage.getItem('cj-vista') || 'puerta'; } catch (e) { return 'puerta'; } })());
   enlazarWild();
 
   // Puerta

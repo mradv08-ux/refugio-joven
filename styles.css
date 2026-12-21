@@ -412,3 +412,16 @@ details > summary{width:100%}
 .ti-prod small{color:var(--muted)}
 .ti-prod.oculto-prod{opacity:.55;border-style:dashed}
 .ti-foto-grande{width:100%;border-radius:14px;margin-bottom:8px}
+
+/* ---------- Dentro de Actividades: Casa de la Juventud ---------- */
+.sub-nav{position:sticky;top:var(--cab-alto,64px);z-index:5;display:grid;gap:8px;padding:8px 0 10px;margin-bottom:6px;background:var(--bg)}
+.sub-volver{justify-self:start;background:none;border:0;padding:2px 0;color:var(--green-ink);font:inherit;font-weight:800;cursor:pointer}
+.casa-tit{display:flex;align-items:center;gap:8px}
+.casa-tit span{font-size:1.4rem}
+.casa-tit b{font-family:var(--display);font-weight:400;font-size:1.35rem}
+#casa-nav{display:grid;gap:8px}
+#casa-nav.oculto{display:none}
+.segmentos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.segmentos button{padding:10px 4px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:800;font-size:.86rem;cursor:pointer}
+.segmentos button.on{background:var(--green-soft);color:var(--green-ink)}
+.act-tarjeta.casa{border-color:rgba(0,200,55,.5);background:radial-gradient(120% 90% at 100% 0,rgba(0,200,55,.16),transparent 60%),var(--panel)}
