@@ -161,6 +161,7 @@ cambiarPestana = function (v, interno) {
 pintarPestanas = function () {
   if (!datos) return;
   wpPintarDNI();
+  wpPintarRedes();
   wpPintarActividades();
   wpPintarTienda();
   // Punto en «Actividades»: juego o lista en la Casa, partida del Wild Game, aviso sin leer o actividad nueva
@@ -297,3 +298,25 @@ document.addEventListener('submit', async (ev) => {
     await entrar(codigo, true);
   } catch (e) { alert('Sin conexión. Inténtalo otra vez.'); b.disabled = false; }
 });
+
+/* ---------- Síguenos (redes de The Wild Side) ---------- */
+const REDES = [
+  { id: 'ig', nombre: 'Instagram', usuario: '@thewildside_es', url: 'https://www.instagram.com/thewildside_es/',
+    svg: '<path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM21.9 7.2c-.1-1.6-.4-3-1.6-4.1C19.1 1.9 17.7 1.6 16.1 1.5 14.5 1.4 9.5 1.4 7.9 1.5 6.3 1.6 4.9 1.9 3.7 3.1 2.6 4.2 2.2 5.6 2.1 7.2c-.1 1.6-.1 6.6 0 8.2.1 1.6.4 3 1.6 4.2 1.2 1.1 2.6 1.5 4.2 1.6 1.6.1 6.6.1 8.2 0 1.6-.1 3-.4 4.2-1.6 1.1-1.2 1.5-2.6 1.6-4.2.1-1.6.1-6.6 0-8.2zm-2.1 10.1a3.3 3.3 0 0 1-1.9 1.9c-1.3.5-4.4.4-5.9.4s-4.6.1-5.9-.4a3.3 3.3 0 0 1-1.9-1.9c-.5-1.3-.4-4.4-.4-5.9s-.1-4.6.4-5.9a3.3 3.3 0 0 1 1.9-1.9c1.3-.5 4.4-.4 5.9-.4s4.6-.1 5.9.4a3.3 3.3 0 0 1 1.9 1.9c.5 1.3.4 4.4.4 5.9s.1 4.6-.4 5.9z"/>' },
+  { id: 'tt', nombre: 'TikTok', usuario: '@thewildside_es', url: 'https://www.tiktok.com/@thewildside_es',
+    svg: '<path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/>' },
+  { id: 'yt', nombre: 'YouTube', usuario: 'The Wild Side', url: null,
+    svg: '<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2C.5 9.1.5 12 .5 12s0 2.9.5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/>' },
+];
+function wpPintarRedes() {
+  const caja = $('#wp-redes');
+  if (!caja || caja.dataset.listo) return;
+  caja.dataset.listo = '1';
+  caja.innerHTML = `<h2 class="seccion">📣 Síguenos</h2>
+    <div class="tarjeta wp-redes">
+      <p>Entérate antes que nadie de juegos, actividades y merchandising nuevo de The Wild Side.</p>
+      <div class="wp-redes-lista">${REDES.filter(r => r.url).map(r => `<a class="wp-red ${r.id}" href="${r.url}" target="_blank" rel="noopener">
+        <span class="wp-red-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${r.svg.replace('<path ', '<path fill="currentColor" ')}</svg></span>
+        <span class="wp-red-txt"><b>${r.nombre}</b><small>${r.usuario}</small></span><span class="wp-flecha">↗</span></a>`).join('')}</div>
+    </div>`;
+}

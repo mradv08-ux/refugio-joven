@@ -112,3 +112,18 @@
 .wp-cambiar-nombre{display:block;margin:-4px auto 8px;font-size:.85rem}
 .wp-form-nombre{display:grid;gap:10px;margin-bottom:12px}
 .wp-form-nombre p{margin:0}
+
+/* ---------- Síguenos ---------- */
+.wp-redes{display:grid;gap:10px}
+.wp-redes p{margin:0;color:#d7e0d3;font-size:.92rem}
+.wp-redes-lista{display:grid;gap:8px}
+.wp-red{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.08)}
+.wp-red-ico{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.15);flex:none}
+.wp-red-ico svg{width:24px;height:24px}
+.wp-red-txt{flex:1;display:flex;flex-direction:column}
+.wp-red-txt small{opacity:.85}
+.wp-red .wp-flecha{color:#fff;opacity:.8}
+.wp-red.ig{background:linear-gradient(120deg,#5b2bb5,#c1307a 55%,#f0802a)}
+.wp-red.tt{background:linear-gradient(120deg,#111,#1a1a1a);box-shadow:inset 3px 0 0 #25f4ee,inset -3px 0 0 #fe2c55}
+.wp-red.yt{background:linear-gradient(120deg,#c4161c,#e62117)}
+.wp-red:active{transform:scale(.99)}
