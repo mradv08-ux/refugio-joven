@@ -161,7 +161,6 @@ cambiarPestana = function (v, interno) {
 pintarPestanas = function () {
   if (!datos) return;
   wpPintarDNI();
-  wpPintarHuellas();
   wpPintarRedes();
   wpPintarActividades();
   wpPintarTienda();

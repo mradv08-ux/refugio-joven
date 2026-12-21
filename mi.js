@@ -336,8 +336,8 @@ function pintarCarnet(est, r) {
           <div class="cn-fila">${estadoWG ? `<span class="cn-estado ${estadoWG[0]}">${estadoWG[1]}</span>` : '<span></span>'}<div class="cn-sello ${sello[0]}">${sello[1]}</div></div>
           ${rango}
           <div class="cn-datos">
-            <div><b class="mono" data-cuenta="${d.dias_mes}">${carnetPintado ? d.dias_mes : 0}</b><small>días este mes</small></div>
-            <div><b class="mono" data-cuenta="${d.dias_total}">${carnetPintado ? d.dias_total : 0}</b><small>días en total</small></div>
+            ${huellas ? `<div class="cn-huellas"><b class="mono" data-cuenta="${huellas.saldo}">${carnetPintado ? puntos(huellas.saldo) : 0}</b><small>🐾 Huellas${huellas.nivel && huellas.nivel.nombre ? ` · ${esc(huellas.nivel.nombre)}` : ''}</small></div>` : ''}
+            <div><b class="mono" data-cuenta="${d.dias_total}">${carnetPintado ? d.dias_total : 0}</b><small>días en la Casa</small></div>
           </div>
           <div class="cn-pie">↻ Toca para enseñar tu pase</div>
         </div>
@@ -353,13 +353,14 @@ function pintarCarnet(est, r) {
   if (!carnetPintado) { carnetPintado = true; contar(); }
 }
 // Los números del carnet suben contando la primera vez
+const puntos = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 function contar() {
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('#m-carnet [data-cuenta]').forEach(el => {
     const fin = Number(el.dataset.cuenta) || 0;
-    if (quieto || !fin) { el.textContent = fin; return; }
+    if (quieto || !fin) { el.textContent = puntos(fin); return; }
     const t0 = performance.now(), dur = 900;
-    const paso = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    const paso = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = puntos(Math.round(fin * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(paso); };
     setTimeout(() => requestAnimationFrame(paso), 350);
   });
 }
