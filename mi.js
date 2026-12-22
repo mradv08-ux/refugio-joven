@@ -630,7 +630,7 @@ $('#m-wild').addEventListener('click', async (ev) => {
 function botonReserva(j, d, miReserva) {
   const estoy = j.espera.find(e => e.yo);
   if (estoy) return `<button class="btn btn-borde btn-reserva" data-salir="${esc(j.id)}">Salir de la lista</button>`;
-  if (!d.dentro_hoy) return '';
+  if (!d.dentro_hoy) return `<button class="btn btn-borde btn-reserva" data-sin-entrada="1">⏳ Apuntarme</button>`;
   if (j.uso && j.uso.yo) return '<p class="sin-cola">Estás jugando aquí. Cuando lo devuelvas en recepción, podrás volver a apuntarte.</p>';
   if (miReserva) return `<p class="sin-cola">Ya estás en la lista de ${esc(miReserva.nombre)} (solo una a la vez).</p>`;
   if (datos && datos.suspendido) return `<p class="sin-cola">⛔ Estás suspendido hasta que ${esc(datos.suspendido_por || 'el equipo')} retire la suspensión.</p>`;
@@ -667,8 +667,14 @@ function aviso(texto, error = false) {
 }
 
 $('#m-juegos').addEventListener('click', async (ev) => {
-  const b = ev.target.closest('[data-apuntar],[data-salir]');
+  // Tocar la tarjeta del juego hace lo mismo que su botón
+  let b = ev.target.closest('[data-apuntar],[data-salir],[data-sin-entrada]');
+  if (!b) { const card = ev.target.closest('.juego'); b = card && card.querySelector('[data-apuntar],[data-sin-entrada]'); }
   if (!b) return;
+  if (b.dataset.sinEntrada) {
+    const dia = new Date().getDay(); // 0 domingo … 4 jueves
+    return aviso(dia >= 1 && dia <= 3 ? 'La Casa de la Juventud abre de jueves a domingo. ¡Te esperamos!' : 'Para apuntarte, primero ficha tu entrada en recepción enseñando tu QR.', true);
+  }
   const apuntar = !!b.dataset.apuntar;
   const mid = b.dataset.apuntar || b.dataset.salir;
   const juego = datos.juegos.find(j => j.id === mid);

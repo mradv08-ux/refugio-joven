@@ -205,3 +205,4 @@
 .cn-fila{margin:4px 0 14px}
 .cn-datos .cn-huellas b{color:#b8f36a;text-shadow:0 0 14px rgba(150,230,80,.35)}
 .cn-datos div{flex-direction:column;align-items:flex-start;gap:0}
+.juego{cursor:pointer}
