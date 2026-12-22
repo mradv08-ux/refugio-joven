@@ -238,3 +238,5 @@ $$;
 -- cj_huellas (movimientos), cj_huellas_reglas (100/€, 1000 actividad, 500 partida Wild Game, 100 día en la Casa; niveles de settings.levels).
 -- Triggers en cj_pedidos (entregado), cj_act_inscritos, cj_wg_partida_jugadores y cj_entradas. RPC anon cj_huellas_portal(codigo).
 -- Traspaso desde Wild Pass (profiles.balance) para Andrei Scintei (193), Ángela Díaz (145) y Yasser Sbae (207) vía cj_chavales.wp_user.
+
+-- 2026-12-22 · Pestaña Equipo: cj_trabajadores (nombre, funcion, orden). Lo ve el equipo; solo Mister (cj_es_mister) lo cambia. Huellas por entrar a la Casa = 0.

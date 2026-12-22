@@ -163,6 +163,7 @@ async function cargarDatos() {
   await cargarWild();
   await cargarActividades();
   await cargarTienda();
+  await cargarEquipo();
 }
 
 async function refrescar(silencioso = false) {
@@ -210,6 +211,7 @@ function pintarTodo() {
   pintarWild();
   pintarActividades();
   pintarTienda();
+  pintarEquipo();
   pintarMaterial();
   pintarPuerta();
   pintarChavales();
