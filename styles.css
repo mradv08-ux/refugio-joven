@@ -438,3 +438,11 @@ button.eq-tarjeta{cursor:pointer}
 .eq-info small{color:var(--muted);font-size:.85rem;white-space:pre-line}
 .eq-editar{color:var(--muted)}
 .puerta-abrir{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+/* Equipo a cargo de una actividad */
+.act-equipo{display:grid;gap:8px;padding:12px;border-radius:14px;background:rgba(0,200,55,.06);border:1px solid rgba(0,200,55,.22);margin:8px 0}
+.act-equipo-lista{display:grid;gap:6px}
+.act-enc{display:flex;align-items:center;gap:10px}
+.act-enc > span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.act-enc small{color:var(--muted);font-size:.8rem}
+.act-enc .eq-ini{width:34px;height:34px;font-size:1rem}
+.act-txt small + small{display:block}

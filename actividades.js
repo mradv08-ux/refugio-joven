@@ -4,7 +4,7 @@
    Los chavales se apuntan desde Mi Refugio; aquí el equipo las crea,
    ve quién está dentro y quién en reserva, y apunta o quita a mano.
    ========================================================= */
-const AC = { lista: [], inscritos: [], abierta: null };
+const AC = { lista: [], inscritos: [], equipo: [], abierta: null };
 
 async function cargarActividades() {
   const [a, i] = await Promise.all([
@@ -13,6 +13,8 @@ async function cargarActividades() {
   ]);
   if (a.error || i.error) { AC.lista = []; AC.inscritos = []; return; }
   AC.lista = a.data; AC.inscritos = i.data;
+  const q = await E.sb.from('cj_act_equipo').select('actividad_id,trabajador_id').order('creado');
+  AC.equipo = q.error ? [] : q.data;
 }
 
 const inscritosDe = id => AC.inscritos.filter(x => x.actividad_id === id);
@@ -37,7 +39,7 @@ function pintarActividades() {
     const lleno = a.plazas && n >= a.plazas;
     return `<button type="button" class="act-tarjeta ${a.visible ? '' : 'oculta'}" data-act-abrir="${a.id}">
       <span class="act-ico">${esc(a.icono || '🎟️')}</span>
-      <span class="act-txt"><b>${esc(a.nombre)}</b><small>${esc(cuandoAct(a))}</small></span>
+      <span class="act-txt"><b>${esc(a.nombre)}</b><small>${esc(cuandoAct(a))}</small>${encargadosAct(a.id).length ? `<small>👥 ${encargadosAct(a.id).map(t => esc(t.nombre)).join(', ')}</small>` : ''}</span>
       <span class="act-cuenta ${lleno ? 'lleno' : ''}"><b class="mono">${n}</b>${a.plazas ? `/${a.plazas}` : ''}<small>${a.plazas ? (lleno ? 'lleno' : 'plazas') : 'apuntados'}</small></span>
       <span class="act-estado">${!a.visible ? '🙈 Oculta' : a.abierta ? '🟢 Inscripción abierta' : '🔒 Inscripción cerrada'}</span>
     </button>`;
@@ -80,6 +82,36 @@ function tarjetaWGAct() {
 document.addEventListener('click', (ev) => { if (ev.target.closest('[data-act-wild]')) cambiarVista('wild'); });
 
 /* ---------- Ficha de una actividad ---------- */
+/* ---------- Equipo a cargo de cada actividad (solo Mister lo cambia) ---------- */
+const encargadosAct = id => AC.equipo.filter(x => x.actividad_id === id)
+  .map(x => (typeof EQ !== 'undefined' ? EQ.lista : []).find(t => t.id === x.trabajador_id)).filter(Boolean);
+function htmlEncargados(id) {
+  const yo = typeof soyMister === 'function' && soyMister();
+  const enc = encargadosAct(id), ya = new Set(enc.map(t => t.id));
+  const libres = (typeof EQ !== 'undefined' ? EQ.lista : []).filter(t => !ya.has(t.id));
+  return `<div class="act-equipo">
+    <b>👥 Equipo a cargo</b>
+    <div class="act-equipo-lista">${enc.length ? enc.map(t => `<span class="act-enc"><span class="eq-ini">${esc((t.nombre.trim()[0] || '?').toUpperCase())}</span>
+      <span><b>${esc(t.nombre)}</b><small>${esc(t.funcion)}</small></span>
+      ${yo ? `<button type="button" class="mini" data-act-enc-quitar="${t.id}" aria-label="Quitar a ${esc(t.nombre)}">✕</button>` : ''}</span>`).join('')
+      : '<span class="resumen">Todavía no hay nadie encargado.</span>'}</div>
+    ${yo ? (libres.length ? `<select id="act-enc-add"><option value="">＋ Añadir a alguien del equipo…</option>${libres.map(t => `<option value="${t.id}">${esc(t.nombre)}</option>`).join('')}</select>`
+      : (EQ.lista.length ? '' : '<span class="resumen">Añade primero a tus trabajadores en la pestaña Equipo.</span>')) : ''}
+  </div>`;
+}
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'act-enc-add' || !ev.target.value) return;
+  const t = Number(ev.target.value), id = AC.abierta;
+  accionAct(async () => { const r = await E.sb.from('cj_act_equipo').insert({ actividad_id: id, trabajador_id: t }); if (r.error) throw r.error; },
+    `${(EQ.lista.find(x => x.id === t) || {}).nombre || 'Añadido'} se encarga de la actividad`);
+});
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act-enc-quitar]');
+  if (!b) return;
+  const t = Number(b.dataset.actEncQuitar), id = AC.abierta;
+  accionAct(async () => { const r = await E.sb.from('cj_act_equipo').delete().eq('actividad_id', id).eq('trabajador_id', t); if (r.error) throw r.error; }, 'Quitado de la actividad');
+});
+
 function abrirActividad(id, refresco = false) {
   const a = AC.lista.find(x => x.id === id);
   if (!a) return;
@@ -98,6 +130,7 @@ function abrirActividad(id, refresco = false) {
     <p class="act-cuando">${esc(a.icono || '🎟️')} <b>${esc(cuandoAct(a))}</b>${edadesAct(a) ? ` · ${esc(edadesAct(a))}` : ''}</p>
     ${a.descripcion ? `<p class="act-desc">${esc(a.descripcion)}</p>` : ''}
     <div class="act-resumen"><b class="mono">${ins.length}</b> apuntado${ins.length === 1 ? '' : 's'}${a.plazas ? ` · ${a.plazas} plazas${ins.length > a.plazas ? ` · ${ins.length - a.plazas} en reserva` : ''}` : ' · sin límite de plazas'}</div>
+    ${htmlEncargados(id)}
     <ol class="act-inscritos">${ins.map(fila).join('') || '<li class="resumen">Aún no se ha apuntado nadie.</li>'}</ol>
     <div class="fila-botones">
       <button type="button" class="btn btn-verde" data-act-escanear>📷 Apuntar con QR</button>

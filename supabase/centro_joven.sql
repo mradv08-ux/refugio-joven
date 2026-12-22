@@ -243,3 +243,5 @@ $$;
 
 -- 2026-12-22 · Días especiales: cj_dias_especiales (fecha, abierto) + cj_abierto(fecha); cj_portal devuelve abierto_hoy.
 -- Navidad 2026: abierto martes 22 y miércoles 23; cerrado jueves 24 y viernes 25.
+
+-- 2026-12-22 · Equipo a cargo de cada actividad: cj_act_equipo (actividad_id, trabajador_id). Lo ve el equipo; solo Mister lo cambia.
