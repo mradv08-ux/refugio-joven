@@ -37,7 +37,8 @@ function hoyISO() {
 function aFecha(iso) { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d, 12); }
 function aISO(f) { return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`; }
 function sumarDias(iso, n) { const f = aFecha(iso); f.setDate(f.getDate() + n); return aISO(f); }
-function abre(iso) { return CFG.diasApertura.includes(aFecha(iso).getDay()); }
+function abreNormal(iso) { return CFG.diasApertura.includes(aFecha(iso).getDay()); }
+function abre(iso) { const x = (E.especiales || []).find(e => e.fecha === iso); return x ? x.abierto : abreNormal(iso); }
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 function fechaLarga(iso) { const f = aFecha(iso); return `${f.getDate()} de ${MESES[f.getMonth()]}`; }
@@ -158,6 +159,8 @@ async function cargarDatos() {
     E.sb.from('cj_espera').select(ESPERA_CAMPOS).order('creado')
   ]);
   for (const r of [ch, en, fa, tu, ma, us, es]) if (r.error) throw r.error;
+  const dx = await E.sb.from('cj_dias_especiales').select('fecha,abierto');
+  E.especiales = dx.error ? [] : dx.data;
   E.chavales = ch.data; E.entradas = en.data; E.faltas = fa.data; E.turnos = tu.data;
   E.material = ma.data; E.usos = us.data; E.espera = es.data;
   await cargarWild();
@@ -243,6 +246,10 @@ function pintarPuerta() {
   $('#puerta-dia').textContent = esHoy ? `Hoy, ${DIAS[f.getDay()]}` : DIAS[f.getDay()];
   $('#puerta-fecha').textContent = `${fechaLarga(d)} ${f.getFullYear()}`;
   $('#aviso-cerrado').classList.toggle('oculto', abre(d));
+  const especial = (E.especiales || []).find(e => e.fecha === d);
+  $('#puerta-abrir').innerHTML = abre(d)
+    ? `<button type="button" class="mini" data-dia-abierto="0">🔒 Cerrar este día${especial ? '' : ' (excepción)'}</button>${especial ? ' <span class="resumen">· abierto de forma especial</span>' : ''}`
+    : `<button type="button" class="btn btn-verde btn-peq" data-dia-abierto="1">🔓 Abrir este día</button>${especial ? ' <span class="resumen">· cerrado de forma especial</span>' : ''}`;
   $('#dia-sig').disabled = d >= hoyISO();
   $('#dia-sig').style.opacity = d >= hoyISO() ? .35 : 1;
 
@@ -880,3 +887,18 @@ async function pintarHuellasFicha(c) {
     });
   } catch (e) { caja.innerHTML = ''; }
 }
+
+/* ---------- Abrir o cerrar un día concreto (festivos, cambios) ---------- */
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-dia-abierto]');
+  if (!b) return;
+  const d = E.diaPuerta, abierto = b.dataset.diaAbierto === '1';
+  b.disabled = true;
+  // Si vuelve a ser como un día normal, se borra la excepción
+  const r = abierto === abreNormal(d)
+    ? await E.sb.from('cj_dias_especiales').delete().eq('fecha', d)
+    : await E.sb.from('cj_dias_especiales').upsert({ fecha: d, abierto });
+  if (r.error) { b.disabled = false; return aviso(errorHumano(r.error), true); }
+  aviso(abierto ? `${fechaLarga(d)}: abierto` : `${fechaLarga(d)}: cerrado`);
+  await refrescar(true);
+});

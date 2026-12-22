@@ -240,3 +240,6 @@ $$;
 -- Traspaso desde Wild Pass (profiles.balance) para Andrei Scintei (193), Ángela Díaz (145) y Yasser Sbae (207) vía cj_chavales.wp_user.
 
 -- 2026-12-22 · Pestaña Equipo: cj_trabajadores (nombre, funcion, orden). Lo ve el equipo; solo Mister (cj_es_mister) lo cambia. Huellas por entrar a la Casa = 0.
+
+-- 2026-12-22 · Días especiales: cj_dias_especiales (fecha, abierto) + cj_abierto(fecha); cj_portal devuelve abierto_hoy.
+-- Navidad 2026: abierto martes 22 y miércoles 23; cerrado jueves 24 y viernes 25.

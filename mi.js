@@ -142,7 +142,9 @@ function pintar() {
 
   // Normas para apuntarse: fichado hoy, una sola reserva, no esperar al juego al que juegas
   const miReserva = d.juegos.find(j => j.espera.some(e => e.yo));
-  $('#m-aviso-reserva').innerHTML = !d.dentro_hoy
+  $('#m-aviso-reserva').innerHTML = d.abierto_hoy === false
+    ? '<div class="alerta alerta-suave">🔒 Hoy la Casa de la Juventud está <b>cerrada</b>.</div>'
+    : !d.dentro_hoy
     ? '<div class="alerta alerta-suave">🚪 Para apuntarte a un juego, primero <b>ficha tu entrada en recepción</b>.</div>'
     : (miReserva ? '' : '<p class="resumen">Toca <b>⏳ Apuntarme</b> en el juego que quieras. Solo puedes estar en una lista a la vez.</p>');
 
@@ -672,8 +674,7 @@ $('#m-juegos').addEventListener('click', async (ev) => {
   if (!b) { const card = ev.target.closest('.juego'); b = card && card.querySelector('[data-apuntar],[data-sin-entrada]'); }
   if (!b) return;
   if (b.dataset.sinEntrada) {
-    const dia = new Date().getDay(); // 0 domingo … 4 jueves
-    return aviso(dia >= 1 && dia <= 3 ? 'La Casa de la Juventud abre de jueves a domingo. ¡Te esperamos!' : 'Para apuntarte, primero ficha tu entrada en recepción enseñando tu QR.', true);
+    return aviso(datos && datos.abierto_hoy === false ? 'Hoy la Casa de la Juventud está cerrada. ¡Te esperamos el próximo día!' : 'Para apuntarte, primero ficha tu entrada en recepción enseñando tu QR.', true);
   }
   const apuntar = !!b.dataset.apuntar;
   const mid = b.dataset.apuntar || b.dataset.salir;
