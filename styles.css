@@ -446,3 +446,5 @@ button.eq-tarjeta{cursor:pointer}
 .act-enc small{color:var(--muted);font-size:.8rem}
 .act-enc .eq-ini{width:34px;height:34px;font-size:1rem}
 .act-txt small + small{display:block}
+.mini.act-pago{width:auto;padding:0 10px;font-size:.8rem;white-space:nowrap}
+.mini.act-pago.si{background:rgba(0,200,55,.16);border-color:rgba(0,200,55,.5);color:var(--green-ink)}

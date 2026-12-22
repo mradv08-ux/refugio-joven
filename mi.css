@@ -206,3 +206,6 @@
 .cn-datos .cn-huellas b{color:#b8f36a;text-shadow:0 0 14px rgba(150,230,80,.35)}
 .cn-datos div{flex-direction:column;align-items:flex-start;gap:0}
 .juego{cursor:pointer}
+.act-mi-cab{position:relative}
+.act-mi-cab .act-precio{margin-left:auto;align-self:flex-start;padding:4px 10px;border-radius:999px;font-weight:800;font-size:.85rem;background:rgba(255,200,60,.14);border:1px solid rgba(255,200,60,.45);color:#ffd77a;white-space:nowrap}
+.act-mi-cab .act-precio.gratis{background:rgba(143,209,79,.12);border-color:rgba(143,209,79,.45);color:#b8f36a}

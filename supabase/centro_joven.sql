@@ -245,3 +245,6 @@ $$;
 -- Navidad 2026: abierto martes 22 y miércoles 23; cerrado jueves 24 y viernes 25.
 
 -- 2026-12-22 · Equipo a cargo de cada actividad: cj_act_equipo (actividad_id, trabajador_id). Lo ve el equipo; solo Mister lo cambia.
+
+-- 2026-12-22 · Solo se ganan Huellas con dinero: compras de merch y actividades de pago (cj_actividades.precio).
+-- cj_act_inscritos.pagado_en: al marcar pagado, 100 Huellas/€ (ref actpago:…); apuntarse solo cuenta para el nivel (0 Huellas).

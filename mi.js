@@ -268,7 +268,8 @@ function tarjetaActMi(a) {
     else boton = `<button type="button" class="btn btn-verde btn-grande" data-act-apuntar="${a.id}">${lleno ? '⏳ Apuntarme en reserva' : '🙋 ¡Me apunto!'}</button>`;
     return `<div class="tarjeta act-mi ${dentro ? 'dentro' : ''}">
       <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono || '🎟️')}</span>
-        <div><b>${WG.esc(a.nombre)}</b><small>${cuandoMi(a)}${edades ? ' · ' + WG.esc(edades) : ''}</small></div></div>
+        <div><b>${WG.esc(a.nombre)}</b><small>${cuandoMi(a)}${edades ? ' · ' + WG.esc(edades) : ''}</small></div>
+        <span class="act-precio ${a.precio > 0 ? '' : 'gratis'}">${a.precio > 0 ? String(Number(a.precio)).replace('.', ',') + ' €' : 'Gratis'}</span></div>
       ${a.descripcion ? `<p class="act-mi-desc">${WG.esc(a.descripcion)}</p>` : ''}
       <div class="act-mi-plazas">${a.plazas ? `<div class="act-barra"><i style="width:${Math.min(100, Math.round(a.inscritos / a.plazas * 100))}%"></i></div>
         <span>${lleno ? '¡Plazas llenas!' : `Quedan <b>${a.plazas - a.inscritos}</b> de ${a.plazas} plazas`}</span>` : `<span><b>${a.inscritos}</b> apuntado${a.inscritos === 1 ? '' : 's'}</span>`}</div>

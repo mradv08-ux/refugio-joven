@@ -18,6 +18,7 @@ async function cargarActividades() {
 }
 
 const inscritosDe = id => AC.inscritos.filter(x => x.actividad_id === id);
+const precioTxt = a => a.precio > 0 ? `${String(Number(a.precio)).replace('.', ',')} €` : 'Gratis';
 function cuandoAct(a) {
   if (!a.fecha) return 'Fecha por confirmar';
   return `${capitalizar(DIAS[aFecha(a.fecha).getDay()])} ${fechaLarga(a.fecha)}${a.hora ? ' · ' + a.hora.slice(0, 5) : ''}`;
@@ -123,13 +124,14 @@ function abrirActividad(id, refresco = false) {
     return `<li class="act-ins ${dentro ? '' : 'reserva'}"><span class="mono">${i + 1}</span>
       <span class="nm">${esc(c.nombre || '¿?')}${c.edad ? ` <small>${c.edad} años</small>` : ''}${x.por === 'equipo' ? ' <small>· apuntado por el equipo</small>' : ''}</span>
       ${dentro ? '' : '<span class="pildora">Reserva</span>'}
+      ${a.precio > 0 ? `<button type="button" class="mini act-pago ${x.pagado_en ? 'si' : ''}" data-act-pago="${x.chaval_id}">${x.pagado_en ? '✅ Pagado' : '💶 Pagar'}</button>` : ''}
       <button type="button" class="mini" data-act-quitar="${x.chaval_id}" aria-label="Quitar de la actividad">✕</button></li>`;
   };
   const ya = new Set(ins.map(x => x.chaval_id));
   const html = `<div id="act-ficha">
-    <p class="act-cuando">${esc(a.icono || '🎟️')} <b>${esc(cuandoAct(a))}</b>${edadesAct(a) ? ` · ${esc(edadesAct(a))}` : ''}</p>
+    <p class="act-cuando">${esc(a.icono || '🎟️')} <b>${esc(cuandoAct(a))}</b>${edadesAct(a) ? ` · ${esc(edadesAct(a))}` : ''} · <b>${precioTxt(a)}</b></p>
     ${a.descripcion ? `<p class="act-desc">${esc(a.descripcion)}</p>` : ''}
-    <div class="act-resumen"><b class="mono">${ins.length}</b> apuntado${ins.length === 1 ? '' : 's'}${a.plazas ? ` · ${a.plazas} plazas${ins.length > a.plazas ? ` · ${ins.length - a.plazas} en reserva` : ''}` : ' · sin límite de plazas'}</div>
+    <div class="act-resumen"><b class="mono">${ins.length}</b> apuntado${ins.length === 1 ? '' : 's'}${a.precio > 0 ? ` · <b class="mono">${ins.filter(x => x.pagado_en).length}</b> pagado${ins.filter(x => x.pagado_en).length === 1 ? '' : 's'}` : ''}${a.plazas ? ` · ${a.plazas} plazas${ins.length > a.plazas ? ` · ${ins.length - a.plazas} en reserva` : ''}` : ' · sin límite de plazas'}</div>
     ${htmlEncargados(id)}
     <ol class="act-inscritos">${ins.map(fila).join('') || '<li class="resumen">Aún no se ha apuntado nadie.</li>'}</ol>
     <div class="fila-botones">
@@ -171,6 +173,8 @@ function abrirFormActividad(id = null) {
         <label>Edad mín.<input type="number" id="act-emin" min="5" max="40" inputmode="numeric" value="${a.edad_min || ''}" placeholder="—"></label>
         <label>Edad máx.<input type="number" id="act-emax" min="5" max="40" inputmode="numeric" value="${a.edad_max || ''}" placeholder="—"></label>
       </div>
+      <label>Precio (€)<input type="number" id="act-precio" min="0" max="9999" step="0.5" inputmode="decimal" value="${a.precio > 0 ? Number(a.precio) : ''}" placeholder="Vacío = gratis"></label>
+      <p class="resumen" style="margin:0">Si tiene precio, al marcar a un chaval como pagado gana 100 Huellas por euro.</p>
       <button type="submit" class="btn btn-verde btn-grande">${id ? 'Guardar cambios' : 'Crear actividad'}</button>
     </form>`);
 }
@@ -193,7 +197,7 @@ document.addEventListener('submit', (ev) => {
   const datos = {
     nombre: $('#act-nombre').value.trim(), icono: $('#act-icono').value.trim() || '🎟️', descripcion: $('#act-desc').value.trim(),
     fecha: $('#act-fecha').value || null, hora: $('#act-hora').value || null,
-    plazas: num($('#act-plazas').value), edad_min: num($('#act-emin').value), edad_max: num($('#act-emax').value),
+    plazas: num($('#act-plazas').value), precio: num($('#act-precio').value) || null, edad_min: num($('#act-emin').value), edad_max: num($('#act-emax').value),
   };
   if (!datos.nombre) return aviso('Ponle un nombre', true);
   accionAct(async () => {
@@ -250,4 +254,20 @@ document.addEventListener('click', (ev) => {
     if (!confirm(`¿Borrar «${a.nombre}»${n ? ` y su lista de ${n} apuntado${n === 1 ? '' : 's'}` : ''}? No se puede deshacer.`)) return;
     return accionAct(async () => { const r = await E.sb.from('cj_actividades').delete().eq('id', id); if (r.error) throw r.error; AC.abierta = null; cerrarModal(); }, 'Actividad borrada');
   }
+});
+
+/* ---------- Pago de actividades (da Huellas: 100 por euro) ---------- */
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act-pago]');
+  if (!b) return;
+  const cid = Number(b.dataset.actPago), id = AC.abierta, a = AC.lista.find(x => x.id === id);
+  const x = AC.inscritos.find(i => i.actividad_id === id && i.chaval_id === cid);
+  if (!x || !a) return;
+  const c = chaval(cid) || {};
+  if (x.pagado_en && !confirm(`¿Quitar el pago de ${c.nombre || 'este chaval'}? Se le quitarán las Huellas.`)) return;
+  const pagado = !x.pagado_en;
+  accionAct(async () => {
+    const r = await E.sb.from('cj_act_inscritos').update({ pagado_en: pagado ? new Date().toISOString() : null }).eq('actividad_id', id).eq('chaval_id', cid);
+    if (r.error) throw r.error;
+  }, pagado ? `💶 ${c.nombre || 'Pagado'}: +${fmtHu(a.precio * 100)} Huellas` : 'Pago quitado');
 });
