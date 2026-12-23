@@ -1,0 +1,40 @@
+/* ===== Pantalla de carga: escáner + compuertas ===== */
+#splash{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:auto;--fondo:1}
+#splash::before{content:"";position:absolute;inset:0;background:#000;opacity:calc(var(--fondo) * .35)}
+.sp-puerta{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;will-change:transform;
+  box-shadow:0 0 40px rgba(0,0,0,.8)}
+.sp-izq{left:0}
+.sp-der{right:0}
+.sp-cont{position:absolute;top:0;bottom:0;width:200%;
+  background:#0b0f0c url(img/bunker.jpg) center 42%/cover no-repeat}
+.sp-izq .sp-cont{left:0}
+.sp-der .sp-cont{right:0}
+.sp-rejilla{position:absolute;inset:0;opacity:0;
+  background-image:linear-gradient(rgba(92,255,138,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(92,255,138,.25) 1px,transparent 1px);
+  background-size:28px 28px;mask-image:radial-gradient(70% 55% at 50% 45%,#000 30%,transparent 80%);
+  -webkit-mask-image:radial-gradient(70% 55% at 50% 45%,#000 30%,transparent 80%)}
+/* Remaches y franjas de peligro en el borde de cada compuerta */
+.sp-franja{position:absolute;top:0;bottom:0;left:50%;width:18px;transform:translateX(-50%);
+  background:repeating-linear-gradient(135deg,#f2b705 0 12px,#111 12px 24px);opacity:0;
+  box-shadow:0 0 0 2px #050806,0 0 0 4px #2b3a2e}
+.sp-izq .sp-franja{clip-path:inset(0 50% 0 0)}
+.sp-der .sp-franja{clip-path:inset(0 0 0 50%)}
+.sp-centro{position:absolute;left:0;right:0;top:50%;margin-top:-170px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.sp-logo{position:relative;width:168px;height:168px;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 2px rgba(92,255,138,.35),0 0 40px rgba(0,200,55,.35)}
+.sp-logo img{width:100%;height:100%;display:block}
+.sp-scan{position:absolute;left:-10%;right:-10%;height:46px;margin-top:-46px;
+  background:linear-gradient(180deg,rgba(92,255,138,0) 0%,rgba(92,255,138,.28) 80%,#b9ffcc 96%,rgba(92,255,138,0) 100%);
+  mix-blend-mode:screen}
+.sp-marco{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,transparent 62%,rgba(0,0,0,.35) 100%)}
+.sp-texto{margin:6px 0 0;font-family:var(--mono,ui-monospace,monospace);font-size:.95rem;letter-spacing:.5px;color:#9dffb6;
+  text-shadow:0 0 10px rgba(0,200,55,.6);min-height:1.3em}
+.sp-barra{width:190px;height:4px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.sp-barra i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#00a32c,#5cff8a)}
+.sp-sub{margin:0;font-size:.68rem;letter-spacing:3px;color:rgba(220,255,230,.4)}
+#splash.ok .sp-texto{color:#fff;text-shadow:0 0 14px rgba(92,255,138,.9)}
+#splash.ok .sp-logo{box-shadow:0 0 0 3px #5cff8a,0 0 60px rgba(92,255,138,.7)}
+/* Luz que sale de la junta al desbloquear */
+.sp-junta{position:absolute;top:0;bottom:0;left:50%;width:6px;transform:translateX(-50%);opacity:0;
+  background:#d9ffe4;box-shadow:0 0 18px 6px rgba(92,255,138,.9),0 0 60px 20px rgba(0,200,55,.5)}

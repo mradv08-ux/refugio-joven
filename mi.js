@@ -95,10 +95,11 @@ async function entrar(c, silencioso = false) {
       return;
     }
     codigo = c; datos = d; guardar(c);
+    try { localStorage.setItem('wp-nombre', d.nombre.split(' ')[0]); } catch (e) { /* nada */ }
     const primera = $('#m-app').classList.contains('oculto');
     pintar();
     mostrar('#m-app');
-    if (primera) { const m = $('#m-main'); m.classList.add('entrando'); setTimeout(() => m.classList.remove('entrando'), 1200); }
+    if (primera && !document.getElementById('splash')) { const m = $('#m-main'); m.classList.add('entrando'); setTimeout(() => m.classList.remove('entrando'), 1200); }
   } catch (e) {
     if (silencioso) return;
     $('#m-carga-error').classList.remove('oculto');
@@ -754,5 +755,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const deQR = limpiar(decodeURIComponent(location.hash.slice(1)));
   if (location.hash) history.replaceState(null, '', location.pathname);
   const c = deQR.length === 8 ? deQR : leer();
-  if (c) entrar(c); else mostrar('#m-login');
+  let nombre = '';
+  try { nombre = localStorage.getItem('wp-nombre') || ''; } catch (e) { /* nada */ }
+  if (typeof Splash !== 'undefined') Splash.iniciar({ nombre: c ? nombre : '' });
+  const abrir = (texto) => { if (typeof Splash !== 'undefined') Splash.listo(texto); };
+  if (c) entrar(c).finally(() => abrir(datos ? null : 'Identifícate, superviviente'));
+  else { mostrar('#m-login'); abrir('Identifícate, superviviente'); }
 })();
