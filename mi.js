@@ -261,6 +261,7 @@ function tarjetaActMi(a) {
     const reserva = a.puesto && !dentro;
     const edades = a.edad_min && a.edad_max ? `De ${a.edad_min} a ${a.edad_max} años` : a.edad_min ? `Desde ${a.edad_min} años` : a.edad_max ? `Hasta ${a.edad_max} años` : '';
     let estado, boton = '';
+    if (a.por_grupo) return tarjetaGrupoMi(a, edades);
     if (dentro) { estado = `<div class="act-yo dentro">✅ ¡Estás dentro!${a.plazas ? ` Plaza ${a.puesto} de ${a.plazas}` : ''}</div>`; boton = `<button type="button" class="btn-enlace" data-act-salir="${a.id}">Desapuntarme</button>`; }
     else if (reserva) { estado = `<div class="act-yo reserva">⏳ Estás en reserva: nº ${a.puesto - a.plazas}. Si alguien se borra, subes.</div>`; boton = `<button type="button" class="btn-enlace" data-act-salir="${a.id}">Desapuntarme</button>`; }
     else if (datos && datos.suspendido) estado = `<div class="act-yo cerrada">⛔ Estás suspendido hasta que ${WG.esc(datos.suspendido_por || 'el equipo')} retire la suspensión.</div>`;
@@ -278,20 +279,41 @@ function tarjetaActMi(a) {
     </div>`;
   }
 }
+// Actividades que se contratan para un grupo (precio por grupo)
+function tarjetaGrupoMi(a, edades) {
+  const max = a.max_grupo || 10, precio = String(Number(a.precio || 0)).replace('.', ',') + ' €';
+  let cuerpo;
+  if (a.mis_personas) cuerpo = `<div class="act-yo dentro">✅ La has pedido para un grupo de <b>${a.mis_personas}</b>. Mister se pondrá en contacto contigo para fijar el día.</div>
+      <button type="button" class="btn-enlace" data-act-salir="${a.id}">Cancelar la solicitud</button>`;
+  else if (datos && datos.suspendido) cuerpo = `<div class="act-yo cerrada">⛔ Estás suspendido hasta que ${WG.esc(datos.suspendido_por || 'el equipo')} retire la suspensión.</div>`;
+  else if (!a.abierta) cuerpo = '<div class="act-yo cerrada">🔒 Ahora mismo no se puede contratar</div>';
+  else cuerpo = `<label class="act-grupo-n">¿Cuántos sois?<select data-act-personas="${a.id}">${Array.from({ length: max }, (_, i) => `<option value="${i + 1}" ${i + 1 === Math.min(5, max) ? 'selected' : ''}>${i + 1} ${i ? 'personas' : 'persona'}</option>`).join('')}</select></label>
+      <button type="button" class="btn btn-verde btn-grande" data-act-apuntar="${a.id}">${WG.esc(a.icono || '🎟️')} Quiero contratarla</button>`;
+  return `<div class="tarjeta act-mi ${a.mis_personas ? 'dentro' : ''}">
+      <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono || '🎟️')}</span>
+        <div><b>${WG.esc(a.nombre)}</b><small>${a.fecha ? cuandoMi(a) : '📅 Día a convenir'}${edades ? ' · ' + WG.esc(edades) : ''}</small></div>
+        <span class="act-precio">${precio}<small>el grupo</small></span></div>
+      ${a.descripcion ? `<p class="act-mi-desc">${WG.esc(a.descripcion)}</p>` : ''}
+      <div class="act-mi-plazas"><span>👥 Grupos de hasta <b>${max}</b> personas</span></div>
+      <p class="act-grupo-mas">¿Sois más de ${max}? <b>Consulta con Mister</b> y os prepara un precio.</p>
+      ${cuerpo}
+    </div>`;
+}
 document.addEventListener('click', (ev) => { if (ev.target.closest('[data-ir-wild]')) cambiarPestana('wild'); });
-const MOTIVOS_ACT = { get suspendido() { return `Estás suspendido. Si tienes algo que decir, habla con ${(datos && datos.suspendido_por) || 'el equipo'}.`; }, cerrada: 'La inscripción está cerrada.', edad: 'Esta actividad no es para tu edad.', no_existe: 'Esta actividad ya no está disponible.', codigo: 'Tu código no vale. Pide uno nuevo en recepción.' };
+const MOTIVOS_ACT = { get suspendido() { return `Estás suspendido. Si tienes algo que decir, habla con ${(datos && datos.suspendido_por) || 'el equipo'}.`; }, cerrada: 'La inscripción está cerrada.', edad: 'Esta actividad no es para tu edad.', no_existe: 'Esta actividad ya no está disponible.', personas: 'Dinos cuántos sois.', get grupo_grande() { return 'Sois demasiados para un grupo. Consulta con Mister y os prepara un precio.'; }, codigo: 'Tu código no vale. Pide uno nuevo en recepción.' };
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-act-apuntar],[data-act-salir]');
   if (!b) return;
   const apuntar = b.hasAttribute('data-act-apuntar'), id = Number(b.dataset.actApuntar || b.dataset.actSalir);
   const a = acts.find(x => x.id === id) || {};
-  if (!apuntar && !confirm(`¿Desapuntarte de ${a.nombre}? Perderás tu sitio.`)) return;
+  if (!apuntar && !confirm(a.por_grupo ? `¿Cancelar la solicitud de ${a.nombre}?` : `¿Desapuntarte de ${a.nombre}? Perderás tu sitio.`)) return;
+  const selN = apuntar && a.por_grupo ? document.querySelector(`[data-act-personas="${id}"]`) : null;
   b.disabled = true;
   try {
     const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${apuntar ? 'cj_act_apuntar' : 'cj_act_salir'}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
-      body: JSON.stringify({ p_codigo: codigo, p_act: id })
+      body: JSON.stringify(selN ? { p_codigo: codigo, p_act: id, p_personas: Number(selN.value) } : { p_codigo: codigo, p_act: id })
     });
     const res = r.ok ? await r.json() : null;
     if (!res || !res.ok) alert(MOTIVOS_ACT[res && res.motivo] || 'No se ha podido. Inténtalo otra vez.');

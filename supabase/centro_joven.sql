@@ -248,3 +248,6 @@ $$;
 
 -- 2026-12-22 · Solo se ganan Huellas con dinero: compras de merch y actividades de pago (cj_actividades.precio).
 -- cj_act_inscritos.pagado_en: al marcar pagado, 100 Huellas/€ (ref actpago:…); apuntarse solo cuenta para el nivel (0 Huellas).
+
+-- 2026-12-23 · Actividades por grupo: cj_actividades.por_grupo/max_grupo, cj_act_inscritos.personas; cj_act_apuntar(codigo, act, personas).
+-- Escalada: 100 € el grupo, hasta 10 personas, día a convenir; más de 10, consultar con Mister.
