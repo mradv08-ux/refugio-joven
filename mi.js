@@ -281,6 +281,9 @@ function tarjetaActMi(a) {
 }
 // Contacto de Mister para contratar actividades
 const MISTER_WA = '34685330576', MISTER_IG = 'thewildside_es';
+// Precio por cabeza: 100 € entre 6 → «16,67 €»
+const porCabeza = (precio, n) => (Math.round(Number(precio) / n * 100) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ',') + ' €';
+const htmlPorCabeza = (a, n) => n > 1 ? `Sale a <b>${porCabeza(a.precio, n)}</b> por persona` : `<b>${porCabeza(a.precio, 1)}</b> para ti solo`;
 function enlacesMister(a, n) {
   const quien = datos && datos.nombre ? datos.nombre : '';
   const txt = n === 'mas' ? `Hola Mister, soy ${quien} (Wild Pass). Queremos hacer ${a.nombre} y somos más de ${a.max_grupo || 10}. ¿Nos preparas un precio?`
@@ -302,12 +305,13 @@ function botonesMister(a, n, id) {
 function tarjetaGrupoMi(a, edades) {
   const max = a.max_grupo || 10, precio = String(Number(a.precio || 0)).replace('.', ',') + ' €';
   let cuerpo;
-  if (a.mis_personas) cuerpo = `<div class="act-yo dentro">✅ La has pedido para un grupo de <b>${a.mis_personas}</b>. Si aún no le has escrito, habla con Mister para fijar el día:</div>
+  if (a.mis_personas) cuerpo = `<div class="act-yo dentro">✅ La has pedido para un grupo de <b>${a.mis_personas}</b> (${a.mis_personas > 1 ? porCabeza(a.precio, a.mis_personas) + ' por persona' : porCabeza(a.precio, 1)}). Si aún no le has escrito, habla con Mister para fijar el día:</div>
       ${botonesMister(a, a.mis_personas)}
       <button type="button" class="btn-enlace" data-act-salir="${a.id}">Cancelar la solicitud</button>`;
   else if (datos && datos.suspendido) cuerpo = `<div class="act-yo cerrada">⛔ Estás suspendido hasta que ${WG.esc(datos.suspendido_por || 'el equipo')} retire la suspensión.</div>`;
   else if (!a.abierta) cuerpo = '<div class="act-yo cerrada">🔒 Ahora mismo no se puede contratar</div>';
   else cuerpo = `<label class="act-grupo-n">¿Cuántos sois?<select data-act-personas="${a.id}">${Array.from({ length: max }, (_, i) => `<option value="${i + 1}" ${i + 1 === Math.min(5, max) ? 'selected' : ''}>${i + 1} ${i ? 'personas' : 'persona'}</option>`).join('')}</select></label>
+      <div class="act-cabeza" data-act-cabeza="${a.id}">${htmlPorCabeza(a, Math.min(5, max))}</div>
       <p class="act-grupo-mas" style="margin:0 0 8px">Reserva escribiendo a Mister y fijáis el día juntos:</p>
       ${botonesMister(a, Math.min(5, max), a.id)}`;
   return `<div class="tarjeta act-mi ${a.mis_personas ? 'dentro' : ''}">
@@ -328,6 +332,7 @@ document.addEventListener('change', (ev) => {
   if (!a || !caja) return;
   const l = enlacesMister(a, Number(s.value));
   const wa = caja.querySelector('.act-wa[data-act-reservar]'); if (wa) wa.href = l.wa;
+  const pc = caja.querySelector('[data-act-cabeza]'); if (pc) pc.innerHTML = htmlPorCabeza(a, Number(s.value));
 });
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act-reservar]');

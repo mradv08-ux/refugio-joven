@@ -219,3 +219,5 @@
 .act-wa{background:#1fa855;box-shadow:0 0 18px rgba(37,211,102,.25)}
 .act-ig{background:linear-gradient(120deg,#5b2bb5,#c1307a 55%,#f0802a)}
 .act-grupo-mas a{color:inherit}
+.act-cabeza{text-align:center;margin:-2px 0 12px;padding:10px;border-radius:12px;background:rgba(255,200,60,.08);border:1px solid rgba(255,200,60,.3);color:#ffe3a3}
+.act-cabeza b{color:#ffd77a;font-size:1.15em}
