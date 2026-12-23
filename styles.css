@@ -448,3 +448,8 @@ button.eq-tarjeta{cursor:pointer}
 .act-txt small + small{display:block}
 .mini.act-pago{width:auto;padding:0 10px;font-size:.8rem;white-space:nowrap}
 .mini.act-pago.si{background:rgba(0,200,55,.16);border-color:rgba(0,200,55,.5);color:var(--green-ink)}
+/* Varias fotos por producto */
+.ti-prod .ti-prod-fotos{display:flex;flex-direction:row;flex:none}
+.ti-prod-fotos img + img{margin-left:-22px;box-shadow:-3px 0 6px rgba(0,0,0,.5)}
+.ti-galeria{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:8px}
+.ti-galeria .ti-foto-grande{flex:0 0 100%;scroll-snap-align:center;margin:0}

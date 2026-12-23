@@ -50,7 +50,7 @@ function pintarTienda() {
 
     <h3 class="seccion sin-margen">Productos del escaparate</h3>
     <div class="ti-productos">${TI.productos.map(p => `<button type="button" class="ti-prod ${p.activo ? '' : 'oculto-prod'}" data-ti-prod="${p.id}">
-        ${p.img ? `<img src="${esc(p.img)}" alt="">` : '<span class="ti-ico">🛍️</span>'}
+        ${p.img ? `<span class="ti-prod-fotos">${fotosTI(p).map(f => `<img src="${esc(f)}" alt="">`).join('')}</span>` : '<span class="ti-ico">🛍️</span>'}
         <span><b>${esc(p.nombre)}</b><small>${eurosTI(p.precio)}${p.tallas.length ? ` · ${p.tallas.join(', ')}` : ''}${p.activo ? '' : ' · 🙈 oculto'}</small></span></button>`).join('')}</div>
     <button type="button" class="btn btn-borde" data-ti-nuevo>＋ Nuevo producto</button>
     <p class="resumen">Las fotos de los productos las prepara Claude: pásale la foto y queda con el estilo de la tienda.</p>
@@ -60,6 +60,9 @@ function pintarTienda() {
         <div class="resumen">${esc(productoTI(x.producto_id).nombre)}${x.talla ? ` · ${esc(x.talla)}` : ''} · ${eurosTI(x.precio)} · ${x.entregado_en ? fechaCorta(x.entregado_en.slice(0, 10)) : ''}</div></div>
         <button type="button" class="mini" data-ti-cancelar="${x.id}" aria-label="Anular venta">✕</button></div>`).join('')}</div></details>` : ''}`;
 }
+
+// Todas las fotos del producto (la principal primero, sin repetir)
+const fotosTI = p => [...new Set([p.img, ...(p.imgs || [])].filter(Boolean))];
 
 /* ---------- Apuntar una venta ---------- */
 function abrirVentaTI(chavalId = null) {
@@ -88,7 +91,8 @@ function abrirVentaTI(chavalId = null) {
 function abrirProductoTI(id = null) {
   const p = id ? productoTI(id) : { nombre: '', precio: '', descripcion: '', tallas: [], activo: true };
   abrirModal(id ? 'Editar producto' : 'Nuevo producto', `
-    ${p.img ? `<img src="${esc(p.img)}" alt="" class="ti-foto-grande">` : ''}
+    ${fotosTI(p).length ? `<div class="ti-galeria">${fotosTI(p).map(f => `<img src="${esc(f)}" alt="" class="ti-foto-grande">`).join('')}</div>
+      ${fotosTI(p).length > 1 ? `<p class="resumen" style="text-align:center;margin:4px 0 0">${fotosTI(p).length} fotos · desliza para verlas</p>` : ''}` : ''}
     <form id="ti-prod-form" class="form" style="max-width:none" data-id="${id || ''}">
       <label>Nombre<input id="ti-p-nombre" required maxlength="80" value="${esc(p.nombre)}" placeholder="Sudadera TWS"></label>
       <label>Precio (€)<input id="ti-p-precio" type="number" min="0" step="0.5" inputmode="decimal" value="${p.precio ?? ''}" placeholder="Sin precio = «Consultar precio»"></label>
