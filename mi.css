@@ -213,3 +213,9 @@
 .act-grupo-mas{margin:6px 0 10px;font-size:.86rem;color:var(--muted,#9aa89c)}
 .act-grupo-n{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;font-weight:700}
 .act-grupo-n select{flex:0 0 auto;width:auto;min-width:130px}
+.act-contacto{display:grid;gap:8px;margin-bottom:6px}
+.act-contacto .btn{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;padding:13px;border-radius:14px}
+.act-contacto svg{width:22px;height:22px}
+.act-wa{background:#1fa855;box-shadow:0 0 18px rgba(37,211,102,.25)}
+.act-ig{background:linear-gradient(120deg,#5b2bb5,#c1307a 55%,#f0802a)}
+.act-grupo-mas a{color:inherit}

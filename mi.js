@@ -279,26 +279,69 @@ function tarjetaActMi(a) {
     </div>`;
   }
 }
+// Contacto de Mister para contratar actividades
+const MISTER_WA = '34685330576', MISTER_IG = 'thewildside_es';
+function enlacesMister(a, n) {
+  const quien = datos && datos.nombre ? datos.nombre : '';
+  const txt = n === 'mas' ? `Hola Mister, soy ${quien} (Wild Pass). Queremos hacer ${a.nombre} y somos más de ${a.max_grupo || 10}. ¿Nos preparas un precio?`
+    : `Hola Mister, soy ${quien} (Wild Pass). Quiero reservar ${a.nombre} para un grupo de ${n} persona${n == 1 ? '' : 's'}. ¿Qué días tienes?`;
+  return { wa: `https://wa.me/${MISTER_WA}?text=${encodeURIComponent(txt)}`, ig: `https://ig.me/m/${MISTER_IG}` };
+}
+function botonesMister(a, n, id) {
+  const l = enlacesMister(a, n);
+  return `<div class="act-contacto">
+      <a class="btn act-wa" href="${l.wa}" target="_blank" rel="noopener" ${id ? `data-act-reservar="${id}"` : ''}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>
+        ${id ? 'Reservar por WhatsApp' : 'Escribir por WhatsApp'}</a>
+      <a class="btn act-ig" href="${l.ig}" target="_blank" rel="noopener" ${id ? `data-act-reservar="${id}"` : ''}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM21.9 7.2c-.1-1.6-.4-3-1.6-4.1C19.1 1.9 17.7 1.6 16.1 1.5c-1.6-.1-6.6-.1-8.2 0-1.6.1-3 .4-4.2 1.6C2.6 4.2 2.2 5.6 2.1 7.2c-.1 1.6-.1 6.6 0 8.2.1 1.6.4 3 1.6 4.2 1.2 1.1 2.6 1.5 4.2 1.6 1.6.1 6.6.1 8.2 0 1.6-.1 3-.4 4.2-1.6 1.1-1.2 1.5-2.6 1.6-4.2.1-1.6.1-6.6 0-8.2zm-2.1 10.1a3.3 3.3 0 0 1-1.9 1.9c-1.3.5-4.4.4-5.9.4s-4.6.1-5.9-.4a3.3 3.3 0 0 1-1.9-1.9c-.5-1.3-.4-4.4-.4-5.9s-.1-4.6.4-5.9a3.3 3.3 0 0 1 1.9-1.9c1.3-.5 4.4-.4 5.9-.4s4.6-.1 5.9.4a3.3 3.3 0 0 1 1.9 1.9c.5 1.3.4 4.4.4 5.9s.1 4.6-.4 5.9z"/></svg>
+        ${id ? 'Reservar por Instagram' : 'Escribir por Instagram'}</a>
+    </div>`;
+}
 // Actividades que se contratan para un grupo (precio por grupo)
 function tarjetaGrupoMi(a, edades) {
   const max = a.max_grupo || 10, precio = String(Number(a.precio || 0)).replace('.', ',') + ' €';
   let cuerpo;
-  if (a.mis_personas) cuerpo = `<div class="act-yo dentro">✅ La has pedido para un grupo de <b>${a.mis_personas}</b>. Mister se pondrá en contacto contigo para fijar el día.</div>
+  if (a.mis_personas) cuerpo = `<div class="act-yo dentro">✅ La has pedido para un grupo de <b>${a.mis_personas}</b>. Si aún no le has escrito, habla con Mister para fijar el día:</div>
+      ${botonesMister(a, a.mis_personas)}
       <button type="button" class="btn-enlace" data-act-salir="${a.id}">Cancelar la solicitud</button>`;
   else if (datos && datos.suspendido) cuerpo = `<div class="act-yo cerrada">⛔ Estás suspendido hasta que ${WG.esc(datos.suspendido_por || 'el equipo')} retire la suspensión.</div>`;
   else if (!a.abierta) cuerpo = '<div class="act-yo cerrada">🔒 Ahora mismo no se puede contratar</div>';
   else cuerpo = `<label class="act-grupo-n">¿Cuántos sois?<select data-act-personas="${a.id}">${Array.from({ length: max }, (_, i) => `<option value="${i + 1}" ${i + 1 === Math.min(5, max) ? 'selected' : ''}>${i + 1} ${i ? 'personas' : 'persona'}</option>`).join('')}</select></label>
-      <button type="button" class="btn btn-verde btn-grande" data-act-apuntar="${a.id}">${WG.esc(a.icono || '🎟️')} Quiero contratarla</button>`;
+      <p class="act-grupo-mas" style="margin:0 0 8px">Reserva escribiendo a Mister y fijáis el día juntos:</p>
+      ${botonesMister(a, Math.min(5, max), a.id)}`;
   return `<div class="tarjeta act-mi ${a.mis_personas ? 'dentro' : ''}">
       <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono || '🎟️')}</span>
         <div><b>${WG.esc(a.nombre)}</b><small>${a.fecha ? cuandoMi(a) : '📅 Día a convenir'}${edades ? ' · ' + WG.esc(edades) : ''}</small></div>
         <span class="act-precio">${precio}<small>el grupo</small></span></div>
       ${a.descripcion ? `<p class="act-mi-desc">${WG.esc(a.descripcion)}</p>` : ''}
       <div class="act-mi-plazas"><span>👥 Grupos de hasta <b>${max}</b> personas</span></div>
-      <p class="act-grupo-mas">¿Sois más de ${max}? <b>Consulta con Mister</b> y os prepara un precio.</p>
+      <p class="act-grupo-mas">¿Sois más de ${max}? <a href="${enlacesMister(a, 'mas').wa}" target="_blank" rel="noopener"><b>Consulta con Mister</b></a> y os prepara un precio.</p>
       ${cuerpo}
     </div>`;
 }
+// Al reservar por WhatsApp o Instagram se abre el chat y, a la vez, queda apuntada la solicitud
+document.addEventListener('change', (ev) => {
+  const s = ev.target.closest('[data-act-personas]');
+  if (!s) return;
+  const a = acts.find(x => x.id === Number(s.dataset.actPersonas)), caja = s.closest('.act-mi');
+  if (!a || !caja) return;
+  const l = enlacesMister(a, Number(s.value));
+  const wa = caja.querySelector('.act-wa[data-act-reservar]'); if (wa) wa.href = l.wa;
+});
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act-reservar]');
+  if (!b) return;                       // el enlace se abre solo (WhatsApp / Instagram)
+  const id = Number(b.dataset.actReservar), s = document.querySelector(`[data-act-personas="${id}"]`);
+  fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_act_apuntar`, {
+    method: 'POST', keepalive: true,
+    headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+    body: JSON.stringify({ p_codigo: codigo, p_act: id, p_personas: Number(s ? s.value : 1) })
+  }).then(r => r.ok ? r.json() : null).then(async res => {
+    if (res && res.ok) { acts = await pedirAct(codigo); pintarPestanas(); }
+    else if (res && res.motivo) alert(MOTIVOS_ACT[res.motivo] || 'No se ha podido apuntar la solicitud.');
+  }).catch(() => { /* sin conexión: el chat ya está abierto */ });
+});
 document.addEventListener('click', (ev) => { if (ev.target.closest('[data-ir-wild]')) cambiarPestana('wild'); });
 const MOTIVOS_ACT = { get suspendido() { return `Estás suspendido. Si tienes algo que decir, habla con ${(datos && datos.suspendido_por) || 'el equipo'}.`; }, cerrada: 'La inscripción está cerrada.', edad: 'Esta actividad no es para tu edad.', no_existe: 'Esta actividad ya no está disponible.', personas: 'Dinos cuántos sois.', get grupo_grande() { return 'Sois demasiados para un grupo. Consulta con Mister y os prepara un precio.'; }, codigo: 'Tu código no vale. Pide uno nuevo en recepción.' };
 document.addEventListener('click', async (ev) => {
