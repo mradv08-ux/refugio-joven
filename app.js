@@ -83,6 +83,9 @@ function errorHumano(err) {
 function mostrar(id) {
   ['#pantalla-carga', '#pantalla-login', '#pantalla-nueva-pass', '#pantalla-sin-acceso', '#app']
     .forEach(s => $(s).classList.toggle('oculto', s !== id));
+  // En cuanto hay algo que enseñar, se abren las compuertas
+  if (id !== '#pantalla-carga' && typeof Splash !== 'undefined')
+    Splash.listo(id === '#app' ? 'Acceso concedido' : id === '#pantalla-sin-acceso' ? 'Acceso denegado' : 'Identifícate, monitor');
 }
 
 /* ---------- Arranque ---------- */

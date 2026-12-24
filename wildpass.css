@@ -153,3 +153,6 @@
 .wp-h-movs b{color:#b8f36a;white-space:nowrap}
 .wp-h-movs b.menos{color:#ff8a80}
 .wp-act-mini{width:56px;height:56px;border-radius:14px;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+/* Anuncio con foto: la foto arriba, a todo lo ancho */
+.wp-act.con-foto{grid-template-areas:"foto foto" "ico txt" "pie pie";overflow:hidden}
+.wp-act-foto{grid-area:foto;display:block;width:calc(100% + 32px);max-width:none;margin:-16px -16px 4px;aspect-ratio:2/1;object-fit:cover}

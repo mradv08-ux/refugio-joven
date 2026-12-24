@@ -96,7 +96,9 @@ const Splash = (() => {
     iniciar(opc = {}) {
       if (raiz || cerrado) return;
       auto = opc.auto !== false;
+      if (opc.mensajes) MENSAJES.splice(0, MENSAJES.length, ...opc.mensajes);
       crear(opc.nombre);
+      if (opc.sub) raiz.querySelectorAll('.sp-sub').forEach(e => { e.textContent = opc.sub; });
       if (reducido() && auto) { raiz.classList.add('sp-quieto'); pintar(1, null); return; }
       t0 = performance.now();
       if (auto) raf = requestAnimationFrame(bucle);
