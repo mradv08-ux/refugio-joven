@@ -103,7 +103,7 @@ function wpPintarActividades() {
   }
   acts.forEach(a => {
     const dentro = a.puesto && (!a.plazas || a.puesto <= a.plazas);
-    const est = a.por_grupo ? (a.mis_personas ? `<span class="wp-chip sano">✅ Pedida · ${a.mis_personas} pers.</span>` : `<span class="wp-chip abierta">${String(Number(a.precio || 0)).replace('.', ',')} € el grupo</span>`)
+    const est = a.por_grupo ? (a.mis_personas ? `<span class="wp-chip sano">✅ Pedida · ${a.mis_personas} pers.</span>` : `<span class="wp-chip abierta">${String(Number(a.precio || 0)).replace('.', ',')} €${a.por_hora ? '/h' : ''} el grupo</span>`)
       : a.puesto ? (dentro ? '<span class="wp-chip sano">✅ Apuntado</span>' : '<span class="wp-chip reserva">⏳ Reserva</span>')
       : (!a.abierta ? '<span class="wp-chip cerrada">🔒 Cerrada</span>' : '<span class="wp-chip abierta">🙋 Apúntate</span>');
     tarjetas.push(wpTarjeta({ ir: `act:${a.id}`, ico: WG.esc(a.icono || '🎟️'), tit: WG.esc(a.nombre), sub: a.por_grupo && !a.fecha ? `Grupos de hasta ${a.max_grupo || 10} · día a convenir` : cuandoMi(a).replace('📅 ', ''), estado: est }));

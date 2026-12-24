@@ -18,7 +18,7 @@ async function cargarActividades() {
 }
 
 const inscritosDe = id => AC.inscritos.filter(x => x.actividad_id === id);
-const precioTxt = a => a.precio > 0 ? `${String(Number(a.precio)).replace('.', ',')} €${a.por_grupo ? ' el grupo' : ''}` : 'Gratis';
+const precioTxt = a => a.precio > 0 ? `${String(Number(a.precio)).replace('.', ',')} €${a.por_hora ? '/h' : ''}${a.por_grupo ? ' el grupo' : ''}` : 'Gratis';
 function cuandoAct(a) {
   if (!a.fecha) return 'Fecha por confirmar';
   return `${capitalizar(DIAS[aFecha(a.fecha).getDay()])} ${fechaLarga(a.fecha)}${a.hora ? ' · ' + a.hora.slice(0, 5) : ''}`;
@@ -122,7 +122,7 @@ function abrirActividad(id, refresco = false) {
     const c = chaval(x.chaval_id) || {};
     const dentro = !a.plazas || i < a.plazas;
     return `<li class="act-ins ${dentro ? '' : 'reserva'}"><span class="mono">${i + 1}</span>
-      <span class="nm">${esc(c.nombre || '¿?')}${c.edad ? ` <small>${c.edad} años</small>` : ''}${a.por_grupo && x.personas ? ` <small>· 👥 grupo de ${x.personas}</small>` : ''}${x.por === 'equipo' ? ' <small>· apuntado por el equipo</small>' : ''}</span>
+      <span class="nm">${esc(c.nombre || '¿?')}${c.edad ? ` <small>${c.edad} años</small>` : ''}${a.por_grupo && x.personas ? ` <small>· 👥 grupo de ${x.personas}${x.horas ? ` · ${x.horas} h` : ''}</small>` : ''}${x.por === 'equipo' ? ' <small>· apuntado por el equipo</small>' : ''}</span>
       ${dentro ? '' : '<span class="pildora">Reserva</span>'}
       ${a.precio > 0 ? `<button type="button" class="mini act-pago ${x.pagado_en ? 'si' : ''}" data-act-pago="${x.chaval_id}">${x.pagado_en ? '✅ Pagado' : '💶 Pagar'}</button>` : ''}
       <button type="button" class="mini" data-act-quitar="${x.chaval_id}" aria-label="Quitar de la actividad">✕</button></li>`;
@@ -175,6 +175,7 @@ function abrirFormActividad(id = null) {
       </div>
       <label>Precio (€)<input type="number" id="act-precio" min="0" max="9999" step="0.5" inputmode="decimal" value="${a.precio > 0 ? Number(a.precio) : ''}" placeholder="Vacío = gratis"></label>
       <label class="check"><input type="checkbox" id="act-grupo" ${a.por_grupo ? 'checked' : ''}> El precio es por grupo (se contrata para un grupo, no por persona)</label>
+      <label class="check"><input type="checkbox" id="act-porhora" ${a.por_hora ? 'checked' : ''}> El precio es por hora (eligen cuántas horas)</label>
       <label>Máximo de personas por grupo<input type="number" id="act-maxgrupo" min="1" max="99" inputmode="numeric" value="${a.max_grupo || ''}" placeholder="Ej. 10"></label>
       <p class="resumen" style="margin:0">Si tiene precio, al marcar como pagado gana 100 Huellas por euro quien la contrata.</p>
       <button type="submit" class="btn btn-verde btn-grande">${id ? 'Guardar cambios' : 'Crear actividad'}</button>
@@ -199,7 +200,7 @@ document.addEventListener('submit', (ev) => {
   const datos = {
     nombre: $('#act-nombre').value.trim(), icono: $('#act-icono').value.trim() || '🎟️', descripcion: $('#act-desc').value.trim(),
     fecha: $('#act-fecha').value || null, hora: $('#act-hora').value || null,
-    plazas: num($('#act-plazas').value), precio: num($('#act-precio').value) || null, por_grupo: $('#act-grupo').checked, max_grupo: $('#act-grupo').checked ? num($('#act-maxgrupo').value) : null, edad_min: num($('#act-emin').value), edad_max: num($('#act-emax').value),
+    plazas: num($('#act-plazas').value), precio: num($('#act-precio').value) || null, por_grupo: $('#act-grupo').checked, por_hora: $('#act-porhora').checked, max_grupo: $('#act-grupo').checked ? num($('#act-maxgrupo').value) : null, edad_min: num($('#act-emin').value), edad_max: num($('#act-emax').value),
   };
   if (!datos.nombre) return aviso('Ponle un nombre', true);
   accionAct(async () => {
@@ -271,5 +272,5 @@ document.addEventListener('click', (ev) => {
   accionAct(async () => {
     const r = await E.sb.from('cj_act_inscritos').update({ pagado_en: pagado ? new Date().toISOString() : null }).eq('actividad_id', id).eq('chaval_id', cid);
     if (r.error) throw r.error;
-  }, pagado ? `💶 ${c.nombre || 'Pagado'}: +${fmtHu(a.precio * 100)} Huellas` : 'Pago quitado');
+  }, pagado ? `💶 ${c.nombre || 'Pagado'}: +${fmtHu(a.precio * (a.por_hora ? (x.horas || 1) : 1) * 100)} Huellas` : 'Pago quitado');
 });

@@ -283,15 +283,21 @@ function tarjetaActMi(a) {
 const MISTER_WA = '34685330576', MISTER_IG = 'thewildside_es';
 // Precio por cabeza: 100 € entre 6 → «16,67 €»
 const porCabeza = (precio, n) => (Math.round(Number(precio) / n * 100) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ',') + ' €';
-const htmlPorCabeza = (a, n) => n > 1 ? `Sale a <b>${porCabeza(a.precio, n)}</b> por persona` : `<b>${porCabeza(a.precio, 1)}</b> para ti solo`;
-function enlacesMister(a, n) {
+const totalAct = (a, h) => Number(a.precio || 0) * (a.por_hora ? (h || 1) : 1);
+const htmlPorCabeza = (a, n, h) => {
+  const t = totalAct(a, h), tot = a.por_hora ? `Total <b>${porCabeza(t, 1)}</b> · ` : '';
+  return n > 1 ? `${tot}Sale a <b>${porCabeza(t, n)}</b> por persona` : `<b>${porCabeza(t, 1)}</b> para ti solo`;
+};
+const txtHoras = h => `${h} hora${h == 1 ? '' : 's'}`;
+function enlacesMister(a, n, h) {
   const quien = datos && datos.nombre ? datos.nombre : '';
+  const dur = a.por_hora && h ? ` durante ${txtHoras(h)}` : '';
   const txt = n === 'mas' ? `Hola Mister, soy ${quien} (Wild Pass). Queremos hacer ${a.nombre} y somos más de ${a.max_grupo || 10}. ¿Nos preparas un precio?`
-    : `Hola Mister, soy ${quien} (Wild Pass). Quiero reservar ${a.nombre} para un grupo de ${n} persona${n == 1 ? '' : 's'}. ¿Qué días tienes?`;
+    : `Hola Mister, soy ${quien} (Wild Pass). Quiero reservar ${a.nombre} para un grupo de ${n} persona${n == 1 ? '' : 's'}${dur}. ¿Qué días tienes?`;
   return { wa: `https://wa.me/${MISTER_WA}?text=${encodeURIComponent(txt)}`, ig: `https://ig.me/m/${MISTER_IG}` };
 }
-function botonesMister(a, n, id) {
-  const l = enlacesMister(a, n);
+function botonesMister(a, n, id, h) {
+  const l = enlacesMister(a, n, h);
   return `<div class="act-contacto">
       <a class="btn act-wa" href="${l.wa}" target="_blank" rel="noopener" ${id ? `data-act-reservar="${id}"` : ''}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>
@@ -303,21 +309,23 @@ function botonesMister(a, n, id) {
 }
 // Actividades que se contratan para un grupo (precio por grupo)
 function tarjetaGrupoMi(a, edades) {
-  const max = a.max_grupo || 10, precio = String(Number(a.precio || 0)).replace('.', ',') + ' €';
+  const max = a.max_grupo || 10, precio = String(Number(a.precio || 0)).replace('.', ',') + (a.por_hora ? ' €/h' : ' €');
+  const n0 = Math.min(5, max), h0 = 1, mh = a.mis_horas || 1;
   let cuerpo;
-  if (a.mis_personas) cuerpo = `<div class="act-yo dentro">✅ La has pedido para un grupo de <b>${a.mis_personas}</b> (${a.mis_personas > 1 ? porCabeza(a.precio, a.mis_personas) + ' por persona' : porCabeza(a.precio, 1)}). Si aún no le has escrito, habla con Mister para fijar el día:</div>
-      ${botonesMister(a, a.mis_personas)}
+  if (a.mis_personas) cuerpo = `<div class="act-yo dentro">✅ La has pedido para un grupo de <b>${a.mis_personas}</b>${a.por_hora ? `, <b>${txtHoras(mh)}</b>` : ''} (${a.por_hora ? `total ${porCabeza(totalAct(a, mh), 1)}` : ''}${a.por_hora && a.mis_personas > 1 ? ', ' : ''}${a.mis_personas > 1 ? porCabeza(totalAct(a, mh), a.mis_personas) + ' por persona' : a.por_hora ? '' : porCabeza(a.precio, 1)}). Si aún no le has escrito, habla con Mister para fijar el día:</div>
+      ${botonesMister(a, a.mis_personas, null, mh)}
       <button type="button" class="btn-enlace" data-act-salir="${a.id}">Cancelar la solicitud</button>`;
   else if (datos && datos.suspendido) cuerpo = `<div class="act-yo cerrada">⛔ Estás suspendido hasta que ${WG.esc(datos.suspendido_por || 'el equipo')} retire la suspensión.</div>`;
   else if (!a.abierta) cuerpo = '<div class="act-yo cerrada">🔒 Ahora mismo no se puede contratar</div>';
-  else cuerpo = `<label class="act-grupo-n">¿Cuántos sois?<select data-act-personas="${a.id}">${Array.from({ length: max }, (_, i) => `<option value="${i + 1}" ${i + 1 === Math.min(5, max) ? 'selected' : ''}>${i + 1} ${i ? 'personas' : 'persona'}</option>`).join('')}</select></label>
-      <div class="act-cabeza" data-act-cabeza="${a.id}">${htmlPorCabeza(a, Math.min(5, max))}</div>
+  else cuerpo = `<label class="act-grupo-n">¿Cuántos sois?<select data-act-personas="${a.id}">${Array.from({ length: max }, (_, i) => `<option value="${i + 1}" ${i + 1 === n0 ? 'selected' : ''}>${i + 1} ${i ? 'personas' : 'persona'}</option>`).join('')}</select></label>
+      ${a.por_hora ? `<label class="act-grupo-n">¿Cuántas horas?<select data-act-horas="${a.id}">${[1, 2, 3, 4, 5, 6].map(h => `<option value="${h}" ${h === h0 ? 'selected' : ''}>${txtHoras(h)}</option>`).join('')}</select></label>` : ''}
+      <div class="act-cabeza" data-act-cabeza="${a.id}">${htmlPorCabeza(a, n0, h0)}</div>
       <p class="act-grupo-mas" style="margin:0 0 8px">Reserva escribiendo a Mister y fijáis el día juntos:</p>
-      ${botonesMister(a, Math.min(5, max), a.id)}`;
+      ${botonesMister(a, n0, a.id, h0)}`;
   return `<div class="tarjeta act-mi ${a.mis_personas ? 'dentro' : ''}">
       <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono || '🎟️')}</span>
         <div><b>${WG.esc(a.nombre)}</b><small>${a.fecha ? cuandoMi(a) : '📅 Día a convenir'}${edades ? ' · ' + WG.esc(edades) : ''}</small></div>
-        <span class="act-precio">${precio}<small>el grupo</small></span></div>
+        <span class="act-precio">${precio}<small>${a.por_hora ? 'el grupo, por hora' : 'el grupo'}</small></span></div>
       ${a.descripcion ? `<p class="act-mi-desc">${WG.esc(a.descripcion)}</p>` : ''}
       <div class="act-mi-plazas"><span>👥 Grupos de hasta <b>${max}</b> personas</span></div>
       <p class="act-grupo-mas">¿Sois más de ${max}? <a href="${enlacesMister(a, 'mas').wa}" target="_blank" rel="noopener"><b>Consulta con Mister</b></a> y os prepara un precio.</p>
@@ -326,22 +334,24 @@ function tarjetaGrupoMi(a, edades) {
 }
 // Al reservar por WhatsApp o Instagram se abre el chat y, a la vez, queda apuntada la solicitud
 document.addEventListener('change', (ev) => {
-  const s = ev.target.closest('[data-act-personas]');
-  if (!s) return;
-  const a = acts.find(x => x.id === Number(s.dataset.actPersonas)), caja = s.closest('.act-mi');
-  if (!a || !caja) return;
-  const l = enlacesMister(a, Number(s.value));
+  const sel = ev.target.closest('[data-act-personas],[data-act-horas]');
+  if (!sel) return;
+  const caja = sel.closest('.act-mi'), id = Number(sel.dataset.actPersonas || sel.dataset.actHoras);
+  const a = acts.find(x => x.id === id), s = caja && caja.querySelector('[data-act-personas]'), sh = caja && caja.querySelector('[data-act-horas]');
+  if (!a || !caja || !s) return;
+  const hh = sh ? Number(sh.value) : 1;
+  const l = enlacesMister(a, Number(s.value), hh);
   const wa = caja.querySelector('.act-wa[data-act-reservar]'); if (wa) wa.href = l.wa;
-  const pc = caja.querySelector('[data-act-cabeza]'); if (pc) pc.innerHTML = htmlPorCabeza(a, Number(s.value));
+  const pc = caja.querySelector('[data-act-cabeza]'); if (pc) pc.innerHTML = htmlPorCabeza(a, Number(s.value), hh);
 });
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act-reservar]');
   if (!b) return;                       // el enlace se abre solo (WhatsApp / Instagram)
-  const id = Number(b.dataset.actReservar), s = document.querySelector(`[data-act-personas="${id}"]`);
+  const id = Number(b.dataset.actReservar), s = document.querySelector(`[data-act-personas="${id}"]`), sh = document.querySelector(`[data-act-horas="${id}"]`);
   fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_act_apuntar`, {
     method: 'POST', keepalive: true,
     headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
-    body: JSON.stringify({ p_codigo: codigo, p_act: id, p_personas: Number(s ? s.value : 1) })
+    body: JSON.stringify({ p_codigo: codigo, p_act: id, p_personas: Number(s ? s.value : 1), p_horas: sh ? Number(sh.value) : null })
   }).then(r => r.ok ? r.json() : null).then(async res => {
     if (res && res.ok) { acts = await pedirAct(codigo); pintarPestanas(); }
     else if (res && res.motivo) alert(MOTIVOS_ACT[res.motivo] || 'No se ha podido apuntar la solicitud.');

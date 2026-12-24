@@ -251,3 +251,6 @@ $$;
 
 -- 2026-12-23 · Actividades por grupo: cj_actividades.por_grupo/max_grupo, cj_act_inscritos.personas; cj_act_apuntar(codigo, act, personas).
 -- Escalada: 100 € el grupo, hasta 10 personas, día a convenir; más de 10, consultar con Mister.
+
+-- 2026-12-24 · Actividades por hora: cj_actividades.por_hora, cj_act_inscritos.horas; cj_act_apuntar(codigo, act, personas, horas).
+-- Animación para niños y adultos: 100 €/h el grupo, hasta 50 personas. Huellas = precio × horas × 100.
