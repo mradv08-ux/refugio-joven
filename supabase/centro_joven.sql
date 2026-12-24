@@ -254,3 +254,5 @@ $$;
 
 -- 2026-12-24 · Actividades por hora: cj_actividades.por_hora, cj_act_inscritos.horas; cj_act_apuntar(codigo, act, personas, horas).
 -- Animación para niños y adultos: 100 €/h el grupo, hasta 50 personas. Huellas = precio × horas × 100.
+
+-- 2026-12-24 · cj_actividades.img (foto de la actividad, también en cj_act_portal). Escalada: img/act-escalada.jpg (Instagram, 8 jun 2024).

@@ -221,3 +221,4 @@
 .act-grupo-mas a{color:inherit}
 .act-cabeza{text-align:center;margin:-2px 0 12px;padding:10px;border-radius:12px;background:rgba(255,200,60,.08);border:1px solid rgba(255,200,60,.3);color:#ffe3a3}
 .act-cabeza b{color:#ffd77a;font-size:1.15em}
+.act-mi-foto{display:block;width:calc(100% + 28px);max-width:none;margin:-14px -14px 0;aspect-ratio:3/2;object-fit:cover;border-radius:var(--radio) var(--radio) 0 0}

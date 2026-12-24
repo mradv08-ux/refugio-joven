@@ -152,3 +152,4 @@
 .wp-h-movs small{display:block;opacity:.6;font-size:.74rem}
 .wp-h-movs b{color:#b8f36a;white-space:nowrap}
 .wp-h-movs b.menos{color:#ff8a80}
+.wp-act-mini{width:56px;height:56px;border-radius:14px;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
