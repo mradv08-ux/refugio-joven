@@ -391,7 +391,7 @@ function qrSVG() {
     const qr = window.qrcode(0, 'M');
     qr.addData(`${base}#${codigo}`);
     qr.make();
-    return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    return qr.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
   } catch (e) { return '<p>No se ha podido dibujar el QR. Di tu código en recepción.</p>'; }
 }
 function pintarCarnet(est, r) {

@@ -453,3 +453,7 @@ button.eq-tarjeta{cursor:pointer}
 .ti-prod-fotos img + img{margin-left:-22px;box-shadow:-3px 0 6px rgba(0,0,0,.5)}
 .ti-galeria{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:8px}
 .ti-galeria .ti-foto-grande{flex:0 0 100%;scroll-snap-align:center;margin:0}
+/* Las apps ya son oscuras: que el modo oscuro automático del móvil no les cambie los colores (ponía los QR en gris) */
+:root{color-scheme:dark only}
+svg{forced-color-adjust:none}
+.qr,.dorso,.wp-qr-img,.pase-qr{forced-color-adjust:none;color-scheme:light only}
