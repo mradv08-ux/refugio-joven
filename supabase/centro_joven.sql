@@ -258,3 +258,8 @@ $$;
 -- 2026-12-24 · cj_actividades.img (foto de la actividad, también en cj_act_portal). Escalada: img/act-escalada.jpg (Instagram, 8 jun 2024).
 
 -- 2027-01-01 · cj_casa_equipo (equipo a cargo de la Casa de la Juventud; solo Mister lo cambia).
+
+-- ===== cj_b7_fundadores (2027-01-01) =====
+-- Búnker 7: cj_b7_progreso (t1_normal, t1_dificil, t2 por superviviente) y cj_b7_fundadores (números 1..20, únicos).
+-- RPC anon cj_b7_hito(codigo, hito): marca el hito; con los tres hitos y plazas libres asigna el siguiente número
+-- (pg_advisory_xact_lock evita números repetidos). Lectura solo para el equipo. Se activa al integrar el juego.
