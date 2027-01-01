@@ -52,7 +52,7 @@ function wpPintarDNI() {
       <span class="wp-fila-txt"><b>Casa de la Juventud</b><small>${d.dias_total} día${d.dias_total === 1 ? '' : 's'} · ${wpCasaEstado()}</small></span><span class="wp-flecha">›</span></button>`);
   const e = wpEstadoWG();
   if (e) filas.push(`<button type="button" class="wp-fila" data-wp-ir="wild"><span class="wp-fila-ico">☢️</span>
-      <span class="wp-fila-txt"><b>Wild Game</b><small>${WG.esc(WG.sup(wg.yo.num))} · ${WG.esc(e.rango)}</small></span>
+      <span class="wp-fila-txt"><b>Wild Game</b><small>${WG.esc(WG.sup(wg.yo.num))}</small></span>
       <span class="wp-estado ${e.clase}">${e.txt}</span></button>`);
   acts.filter(a => a.puesto).forEach(a => {
     const dentro = !a.plazas || a.puesto <= a.plazas;

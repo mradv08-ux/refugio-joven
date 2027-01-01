@@ -222,3 +222,15 @@
 .act-cabeza{text-align:center;margin:-2px 0 12px;padding:10px;border-radius:12px;background:rgba(255,200,60,.08);border:1px solid rgba(255,200,60,.3);color:#ffe3a3}
 .act-cabeza b{color:#ffd77a;font-size:1.15em}
 .act-mi-foto{display:block;width:calc(100% + 28px);max-width:none;margin:-14px -14px 0;aspect-ratio:3/2;object-fit:cover;border-radius:var(--radio) var(--radio) 0 0}
+
+/* Chapa de Fundador (Búnker 7) */
+.chapa-caja{margin:18px 0 6px}
+.chapa{position:relative;container-type:inline-size;width:100%;max-width:520px;margin:0 auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.chapa img{display:block;width:100%;height:auto}
+.chapa-t{position:absolute;font-family:var(--mono);font-weight:700;color:#5f6061;line-height:1;white-space:nowrap;
+  text-shadow:-1px -1px 0 rgba(255,255,255,.5),1px 1.5px 0 rgba(0,0,0,.55),2px 2.5px 1px rgba(0,0,0,.3);mix-blend-mode:multiply}
+.chapa-num{left:64.6%;top:35.6%;font-size:5.2cqw;letter-spacing:.2cqw}
+.chapa-nom{left:54.6%;top:52.9%;font-size:4.7cqw;letter-spacing:.15cqw;text-transform:uppercase;max-width:40%;overflow:hidden}
+.chapa-caja.sin-fabricar .chapa img{filter:grayscale(.3) brightness(.8)}
+.chapa-nota{text-align:center;color:var(--muted);font-size:.92rem;margin:8px 0 0}
+.chapa-caja.lista .chapa-nota{color:var(--gold)}

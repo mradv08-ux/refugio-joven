@@ -383,6 +383,24 @@ document.addEventListener('click', async (ev) => {
   } catch (e) { alert('Sin conexión. Inténtalo otra vez.'); b.disabled = false; }
 });
 
+/* ---------- Chapa de Fundador de Búnker 7 (20 primeros en pasárselo entero) ---------- */
+function htmlChapa(f) {
+  const num = String(f.numero).padStart(2, '0');
+  const fab = f.estado === 'aprobada';
+  const nombre = fab || f.estado === 'pendiente' ? f.nombre_chapa || '' : '';
+  const nota = fab ? `Fundador nº ${f.numero} de 20 · Búnker 7`
+    : f.estado === 'pendiente' ? '🔨 En fábrica… esperando a Mister'
+    : f.estado === 'rechazada' ? `✋ Mister te pide otro nombre${f.motivo ? `: «${esc(f.motivo)}»` : ''}`
+    : '¡Eres de los 20 primeros! Elige el nombre que quieres grabar';
+  return `<section class="chapa-caja ${fab ? 'lista' : 'sin-fabricar'}">
+    <h2 class="seccion">🎖️ Chapa de Fundador</h2>
+    <div class="chapa"><img src="img/chapa-fundador.webp" alt="Chapa de Fundador nº ${num}">
+      <span class="chapa-t chapa-num">${num}</span>
+      <span class="chapa-t chapa-nom">${esc(nombre)}</span></div>
+    <p class="chapa-nota">${nota}</p>
+  </section>`;
+}
+
 /* ---------- Carnet de superviviente (se voltea y enseña el QR) ---------- */
 let carnetVuelto = false, carnetPintado = false;
 function qrSVG() {
@@ -395,32 +413,18 @@ function qrSVG() {
   } catch (e) { return '<p>No se ha podido dibujar el QR. Di tu código en recepción.</p>'; }
 }
 function pintarCarnet(est, r) {
-  const d = datos, yo = wg && wg.yo, enWG = yo && !yo.salio && yo.num;
-  const n = enWG ? Math.min(WG.calcular(wg).pasados.get(yo.num) || 0, WG.RANGOS.length - 1) : 0;
+  const d = datos;
   const sello = r.grave ? ['grave', 'AVISO GRAVE'] : r.moderada ? ['moderada', 'EN OBSERVACIÓN'] : r.leve ? ['leve', 'OJO'] : ['bien', 'CONDUCTA EJEMPLAR'];
-  const estadoWG = !enWG ? '' : yo.eliminado ? ['muerto', '💀 Muerto'] : yo.infectado ? ['inf', '🧟 Infectado'] : ['sano', '🟢 Sano'];
-  const siguiente = WG.RANGOS[n + 1];
-  const rango = enWG ? `
-      <div class="cn-rango">
-        ${WG.insignia(n)}
-        <div class="cn-rango-txt">
-          <small>Rango ${n + 1} de ${WG.RANGOS.length}</small>
-          <b>${esc(WG.RANGOS[n])}</b>
-          <div class="cn-barra" aria-hidden="true">${WG.RANGOS.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
-          <span>${yo.eliminado ? 'Tu Wild Game ha terminado' : siguiente ? `Pasa sano el próximo juego → <b>${esc(siguiente)}</b>` : '¡Rango máximo! 🏆'}</span>
-        </div>
-      </div>` : '';
   $('#m-carnet').innerHTML = `
     <div class="carnet ${carnetVuelto ? 'vuelto' : ''} ${carnetPintado ? '' : 'entra'}" role="button" tabindex="0" data-carnet
          aria-label="${carnetVuelto ? 'Ocultar mi pase' : 'Enseñar mi pase para entrar'}">
       <div class="carnet-in">
         <div class="carnet-cara frente">
           <div class="cn-cab"><img src="img/logo.png" alt=""><div><b>${document.body.dataset.app === 'wildpass' ? 'WILD PASS' : 'REFUGIO JOVEN'}</b><small>DNI de superviviente</small></div>
-            ${enWG ? `<span class="cn-num mono">Nº ${yo.num}</span>` : ''}</div>
+</div>
           ${window.NAVIDAD && NAVIDAD.activa(d.hoy) ? '<div class="cn-navidad">❄ Edición Invierno Nuclear ❄</div>' : ''}
           <div class="cn-nombre">${esc(d.nombre)}</div>
-          <div class="cn-fila">${estadoWG ? `<span class="cn-estado ${estadoWG[0]}">${estadoWG[1]}</span>` : '<span></span>'}<div class="cn-sello ${sello[0]}">${sello[1]}</div></div>
-          ${rango}
+          <div class="cn-fila"><span></span><div class="cn-sello ${sello[0]}">${sello[1]}</div></div>
           <div class="cn-datos">
             ${huellas ? `<div class="cn-huellas"><b class="mono" data-cuenta="${huellas.saldo}">${carnetPintado ? puntos(huellas.saldo) : 0}</b><small>🐾 Huellas${huellas.nivel && huellas.nivel.nombre ? ` · ${esc(huellas.nivel.nombre)}` : ''}</small></div>` : ''}
             <div><b class="mono" data-cuenta="${d.dias_total}">${carnetPintado ? d.dias_total : 0}</b><small>días en la Casa</small></div>
@@ -434,6 +438,7 @@ function pintarCarnet(est, r) {
         </div>
       </div>
     </div>
+    ${d.fundador ? htmlChapa(d.fundador) : ''}
     ${d.suspendido ? `<div class="aviso-suspension">⛔ <b>Estás suspendido hasta que ${esc(d.suspendido_por || 'el equipo')} retire la suspensión.</b> No puedes jugar ni apuntarte a nada. Si tienes algo que decir, habla directamente con ${esc(d.suspendido_por || 'el equipo')}.</div>` : ''}
     <div class="estado-mini" style="--c:${est.c}">${est.e} <b>${esc(est.t)}</b> <span>${esc(est.s)}</span></div>`;
   if (!carnetPintado) { carnetPintado = true; contar(); }
