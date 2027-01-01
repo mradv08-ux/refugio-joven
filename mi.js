@@ -48,6 +48,17 @@ async function pedirHuellas(c) {
     return r.ok ? await r.json() : null;
   } catch (e) { return null; }
 }
+let temas = null;       // temas del DNI desbloqueados y el elegido
+async function pedirTemas(c) {
+  try {
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_temas_portal`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+      body: JSON.stringify({ p_codigo: c })
+    });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
 async function pedirTienda(c) {
   try {
     const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_tienda_portal`, {
@@ -86,8 +97,8 @@ async function entrar(c, silencioso = false) {
   if (!silencioso) mostrar('#m-carga');
   $('#m-carga-error').classList.add('oculto');
   try {
-    const [d, w, ac, ti, hu] = await Promise.all([pedir(c), pedirWG(c), pedirAct(c), pedirTienda(c), pedirHuellas(c)]);
-    wg = w; acts = ac || []; tienda = ti; huellas = hu;
+    const [d, w, ac, ti, hu, tm] = await Promise.all([pedir(c), pedirWG(c), pedirAct(c), pedirTienda(c), pedirHuellas(c), pedirTemas(c)]);
+    wg = w; acts = ac || []; tienda = ti; huellas = hu; temas = tm;
     if (!d) {
       guardar('');
       mostrar('#m-login');
@@ -412,6 +423,34 @@ function abrirChapa() {
   m.onclick = (ev) => { if (ev.target === m || ev.target.closest('[data-chapa-cerrar]')) m.classList.add('oculto'); };
 }
 
+/* ---------- Temas del DNI (se desbloquean; se eligen con el botón 🎨) ---------- */
+const TEMAS = {
+  wildpass: { n: 'Wild Pass' },
+  b7: { n: '☢️ Búnker 7', titulo: 'BÚNKER 7', sub: 'Superviviente · T1 y T2', logo: 'img/b7-logo.webp' }
+};
+function temaActual() { const t = temas && temas.actual; return TEMAS[t] ? t : 'wildpass'; }
+function temasDisponibles() { return ((temas && temas.disponibles) || ['wildpass']).filter(t => TEMAS[t]); }
+function menuTemas() {
+  const w = $('#m-carnet .carnet-wrap'); if (!w) return;
+  let m = $('.temas-menu', w);
+  if (m) { m.remove(); return; }
+  m = document.createElement('div'); m.className = 'temas-menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = temasDisponibles().map(t => `<button type="button" role="menuitemradio" aria-checked="${t === temaActual()}" class="${t === temaActual() ? 'on' : ''}" data-tema="${t}">${esc(TEMAS[t].n)}${t === temaActual() ? ' ✓' : ''}</button>`).join('');
+  w.appendChild(m);
+}
+function elegirTema(t) {
+  if (!temas || !TEMAS[t]) return;
+  temas.actual = t;
+  if (ultimoCarnet) { carnetPintado = true; pintarCarnet(...ultimoCarnet); }
+  const c = $('#m-carnet .carnet'); if (c) { c.classList.add('cambia-tema'); setTimeout(() => c.classList.remove('cambia-tema'), 600); }
+  fetch(`${CFG.supabaseUrl}/rest/v1/rpc/cj_tema_elegir`, {
+    method: 'POST', keepalive: true,
+    headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+    body: JSON.stringify({ p_codigo: codigo, p_tema: t })
+  }).catch(() => {});
+}
+let ultimoCarnet = null;
+
 /* ---------- Carnet de superviviente (se voltea y enseña el QR) ---------- */
 let carnetVuelto = false, carnetPintado = false;
 function qrSVG() {
@@ -424,15 +463,17 @@ function qrSVG() {
   } catch (e) { return '<p>No se ha podido dibujar el QR. Di tu código en recepción.</p>'; }
 }
 function pintarCarnet(est, r) {
-  const d = datos;
+  ultimoCarnet = [est, r];
+  const d = datos, tema = temaActual(), T = TEMAS[tema];
   const sello = r.grave ? ['grave', 'AVISO GRAVE'] : r.moderada ? ['moderada', 'EN OBSERVACIÓN'] : r.leve ? ['leve', 'OJO'] : ['bien', 'CONDUCTA EJEMPLAR'];
   $('#m-carnet').innerHTML = `
     <div class="carnet-wrap">
-    <div class="carnet ${carnetVuelto ? 'vuelto' : ''} ${carnetPintado ? '' : 'entra'}" role="button" tabindex="0" data-carnet
+    <div class="carnet tema-${tema} ${carnetVuelto ? 'vuelto' : ''} ${carnetPintado ? '' : 'entra'}" role="button" tabindex="0" data-carnet
          aria-label="${carnetVuelto ? 'Ocultar mi pase' : 'Enseñar mi pase para entrar'}">
       <div class="carnet-in">
         <div class="carnet-cara frente">
-          <div class="cn-cab"><img src="img/logo.png" alt=""><div><b>${document.body.dataset.app === 'wildpass' ? 'WILD PASS' : 'REFUGIO JOVEN'}</b><small>DNI de superviviente</small></div>
+          ${tema === 'b7' && !d.fundador ? '<i class="b7-cinta" aria-hidden="true"></i>' : ''}
+          <div class="cn-cab"><img src="${T.logo || 'img/logo.png'}" alt="" class="${T.logo ? 'cn-logo-tema' : ''}"><div><b>${T.titulo || (document.body.dataset.app === 'wildpass' ? 'WILD PASS' : 'REFUGIO JOVEN')}</b><small>${esc(T.sub || 'DNI de superviviente')}</small></div>
 </div>
           ${window.NAVIDAD && NAVIDAD.activa(d.hoy) ? '<div class="cn-navidad">❄ Edición Invierno Nuclear ❄</div>' : ''}
           <div class="cn-nombre">${esc(d.nombre)}</div>
@@ -441,6 +482,7 @@ function pintarCarnet(est, r) {
             ${huellas ? `<div class="cn-huellas"><b class="mono" data-cuenta="${huellas.saldo}">${carnetPintado ? puntos(huellas.saldo) : 0}</b><small>🐾 Huellas${huellas.nivel && huellas.nivel.nombre ? ` · ${esc(huellas.nivel.nombre)}` : ''}</small></div>` : ''}
             <div><b class="mono" data-cuenta="${d.dias_total}">${carnetPintado ? d.dias_total : 0}</b><small>días en la Casa</small></div>
           </div>
+          ${temasDisponibles().length > 1 ? '<button type="button" class="cn-temas" data-temas aria-label="Cambiar el tema de mi DNI">🎨</button>' : ''}
           <div class="cn-pie">↻ Toca para enseñar tu pase</div>
         </div>
         <div class="carnet-cara dorso">
@@ -480,6 +522,11 @@ function voltearCarnet() {
 document.addEventListener('click', (ev) => {
   if (ev.target.closest('[data-pase-grande]')) { ev.stopPropagation(); return abrirPase(); }
   if (ev.target.closest('[data-chapa]')) { ev.stopPropagation(); return abrirChapa(); }
+  if (ev.target.closest('[data-temas]')) { ev.stopPropagation(); return menuTemas(); }
+  const bt = ev.target.closest('[data-tema]');
+  if (bt) { ev.stopPropagation(); return elegirTema(bt.dataset.tema); }
+  const abierto = $('#m-carnet .temas-menu');
+  if (abierto) { abierto.remove(); if (ev.target.closest('[data-carnet]')) return; }
   if (ev.target.closest('[data-carnet]')) voltearCarnet();
 });
 document.addEventListener('keydown', (ev) => {

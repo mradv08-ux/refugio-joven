@@ -246,3 +246,26 @@
 .chapa-modal-in.sin-fabricar .chapa img{filter:grayscale(.3) brightness(.8)}
 .chapa-nota{color:var(--muted);font-size:.95rem;margin:8px 0 16px}
 .chapa-modal-in.lista .chapa-nota{color:var(--gold)}
+
+/* Temas del DNI */
+.cn-temas{position:absolute;left:12px;bottom:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.45);font-size:16px;line-height:1;cursor:pointer;padding:0}
+.temas-menu{position:absolute;left:10px;bottom:52px;z-index:6;display:flex;flex-direction:column;gap:4px;min-width:170px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.temas-menu button{text-align:left;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--muted);font:600 .92rem var(--sans,system-ui);cursor:pointer}
+.temas-menu button.on{color:var(--gold);background:rgba(198,167,76,.12)}
+.carnet.cambia-tema .frente{animation:tema-flash .6s ease}
+@keyframes tema-flash{0%{filter:brightness(1.8) saturate(.4)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.carnet.cambia-tema .frente{animation:none}}
+/* Tema Búnker 7 */
+.tema-b7 .frente{background:linear-gradient(180deg,rgba(12,8,4,.55),rgba(12,8,4,.9)),url(img/b7-fondo.webp) center 30%/cover;border-color:#6b4a22;
+  box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,210,63,.15),inset 0 0 40px rgba(120,60,10,.35)}
+.tema-b7 .cn-cab b{color:#ffd23f;letter-spacing:.14em;font-size:1rem}
+.tema-b7 .cn-cab small{color:#d9c7a5}
+.tema-b7 .cn-logo-tema{width:50px;height:auto;border-radius:0;filter:drop-shadow(0 2px 3px #000);margin:-6px 0 -8px -4px}
+.tema-b7 .cn-nombre{color:#f3e6cc;text-shadow:2px 2px 0 #000}
+.tema-b7 .cn-datos b{color:#ffd23f}
+.tema-b7 .cn-sello.bien{color:#ffd23f;border-color:#ffd23f}
+.tema-b7 .cn-pie{color:#ffd23f}
+.tema-b7 .cn-temas{border-color:#ffd23f}
+.b7-cinta{position:absolute;top:10px;right:-34px;transform:rotate(35deg);width:150px;height:22px;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(-45deg,#ffd23f 0 12px,#111 12px 24px);box-shadow:0 2px 4px #000}
+.tema-b7 .cn-navidad{position:relative;z-index:3}
