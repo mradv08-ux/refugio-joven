@@ -384,21 +384,32 @@ document.addEventListener('click', async (ev) => {
 });
 
 /* ---------- Chapa de Fundador de Búnker 7 (20 primeros en pasárselo entero) ---------- */
-function htmlChapa(f) {
-  const num = String(f.numero).padStart(2, '0');
-  const fab = f.estado === 'aprobada';
-  const nombre = fab || f.estado === 'pendiente' ? f.nombre_chapa || '' : '';
-  const nota = fab ? `Fundador nº ${f.numero} de 20 · Búnker 7`
+function chapaNota(f) {
+  return f.estado === 'aprobada' ? `Fundador nº ${f.numero} de 20 · Búnker 7`
     : f.estado === 'pendiente' ? '🔨 En fábrica… esperando a Mister'
     : f.estado === 'rechazada' ? `✋ Mister te pide otro nombre${f.motivo ? `: «${esc(f.motivo)}»` : ''}`
     : '¡Eres de los 20 primeros! Elige el nombre que quieres grabar';
-  return `<section class="chapa-caja ${fab ? 'lista' : 'sin-fabricar'}">
-    <h2 class="seccion">🎖️ Chapa de Fundador</h2>
-    <div class="chapa"><img src="img/chapa-fundador.webp" alt="Chapa de Fundador nº ${num}">
-      <span class="chapa-t chapa-num">${num}</span>
-      <span class="chapa-t chapa-nom">${esc(nombre)}</span></div>
-    <p class="chapa-nota">${nota}</p>
-  </section>`;
+}
+function htmlChapaImg(f) {
+  const num = String(f.numero).padStart(2, '0');
+  const nombre = f.estado === 'aprobada' || f.estado === 'pendiente' ? f.nombre_chapa || '' : '';
+  return `<div class="chapa"><img src="img/chapa-fundador.webp" alt="Chapa de Fundador nº ${num}">
+      <span class="chapa-t chapa-num">${num}</span><span class="chapa-t chapa-nom">${esc(nombre)}</span></div>`;
+}
+function htmlChapaColgante(f) {
+  const fab = f.estado === 'aprobada';
+  return `<button type="button" class="chapa-colgante ${fab ? '' : 'apagada'}" data-chapa aria-label="Ver mi Chapa de Fundador">
+    ${htmlChapaImg(f)}${fab ? '' : '<span class="chapa-aviso">!</span>'}</button>`;
+}
+function abrirChapa() {
+  const f = datos && datos.fundador; if (!f) return;
+  let m = $('#chapa-modal');
+  if (!m) { m = document.createElement('div'); m.id = 'chapa-modal'; m.className = 'chapa-modal'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="chapa-modal-in ${f.estado === 'aprobada' ? 'lista' : 'sin-fabricar'}">
+      <h2 class="seccion">🎖️ Chapa de Fundador</h2>${htmlChapaImg(f)}<p class="chapa-nota">${chapaNota(f)}</p>
+      <button type="button" class="btn btn-borde" data-chapa-cerrar>Cerrar</button></div>`;
+  m.classList.remove('oculto');
+  m.onclick = (ev) => { if (ev.target === m || ev.target.closest('[data-chapa-cerrar]')) m.classList.add('oculto'); };
 }
 
 /* ---------- Carnet de superviviente (se voltea y enseña el QR) ---------- */
@@ -416,6 +427,7 @@ function pintarCarnet(est, r) {
   const d = datos;
   const sello = r.grave ? ['grave', 'AVISO GRAVE'] : r.moderada ? ['moderada', 'EN OBSERVACIÓN'] : r.leve ? ['leve', 'OJO'] : ['bien', 'CONDUCTA EJEMPLAR'];
   $('#m-carnet').innerHTML = `
+    <div class="carnet-wrap">
     <div class="carnet ${carnetVuelto ? 'vuelto' : ''} ${carnetPintado ? '' : 'entra'}" role="button" tabindex="0" data-carnet
          aria-label="${carnetVuelto ? 'Ocultar mi pase' : 'Enseñar mi pase para entrar'}">
       <div class="carnet-in">
@@ -438,7 +450,8 @@ function pintarCarnet(est, r) {
         </div>
       </div>
     </div>
-    ${d.fundador ? htmlChapa(d.fundador) : ''}
+    ${d.fundador ? htmlChapaColgante(d.fundador) : ''}
+    </div>
     ${d.suspendido ? `<div class="aviso-suspension">⛔ <b>Estás suspendido hasta que ${esc(d.suspendido_por || 'el equipo')} retire la suspensión.</b> No puedes jugar ni apuntarte a nada. Si tienes algo que decir, habla directamente con ${esc(d.suspendido_por || 'el equipo')}.</div>` : ''}
     <div class="estado-mini" style="--c:${est.c}">${est.e} <b>${esc(est.t)}</b> <span>${esc(est.s)}</span></div>`;
   if (!carnetPintado) { carnetPintado = true; contar(); }
@@ -466,6 +479,7 @@ function voltearCarnet() {
 }
 document.addEventListener('click', (ev) => {
   if (ev.target.closest('[data-pase-grande]')) { ev.stopPropagation(); return abrirPase(); }
+  if (ev.target.closest('[data-chapa]')) { ev.stopPropagation(); return abrirChapa(); }
   if (ev.target.closest('[data-carnet]')) voltearCarnet();
 });
 document.addEventListener('keydown', (ev) => {
