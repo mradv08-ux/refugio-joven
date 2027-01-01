@@ -25,12 +25,13 @@ function htmlQR(texto) {
 function htmlCodigoFicha(c) {
   if (!c.codigo) return '';
   return `<details class="codigo-caja">
-    <summary>📱 Su acceso a «Mi Refugio»</summary>
+    <summary>📱 Su acceso a Wild Pass</summary>
     <div class="columna" style="margin-top:10px">
-      <p class="resumen">Que escanee el QR con la cámara de su móvil, o que entre en la web y escriba el código. Solo verá sus días, sus faltas y las listas de espera.</p>
+      <p class="resumen">Que escanee el QR con la cámara de su móvil. Si no está aquí, mándale el enlace por WhatsApp: al abrirlo entra directo con su DNI.</p>
       <div class="qr">${htmlQR(enlaceMiRefugio(c.codigo))}</div>
       <div class="codigo-grande mono">${esc(codigoBonito(c.codigo))}</div>
       <div class="fila-botones">
+        <button type="button" class="btn" id="cod-wa">📲 Enviar por WhatsApp</button>
         <button type="button" class="btn btn-borde" id="cod-copiar">Copiar enlace</button>
         <button type="button" class="btn btn-peligro" id="cod-nuevo">Código nuevo</button>
       </div>
@@ -39,8 +40,12 @@ function htmlCodigoFicha(c) {
 }
 
 function enlazarCodigoFicha(c) {
+  const textoAcceso = () => `¡Hola, ${c.nombre.split(' ')[0]}! Este es tu DNI de superviviente en Wild Pass (The Wild Side). Ábrelo desde el móvil y guárdalo:\n${enlaceMiRefugio(c.codigo)}\nTu código: ${codigoBonito(c.codigo)}`;
+  $('#cod-wa')?.addEventListener('click', () => {
+    window.open('https://wa.me/?text=' + encodeURIComponent(textoAcceso()), '_blank', 'noopener');
+  });
   $('#cod-copiar')?.addEventListener('click', async () => {
-    const t = `Tu acceso a Mi Refugio (Centro Joven): ${enlaceMiRefugio(c.codigo)}\nTu código: ${codigoBonito(c.codigo)}`;
+    const t = textoAcceso();
     try { await navigator.clipboard.writeText(t); aviso('Enlace copiado'); }
     catch (e) { prompt('Copia este texto:', t); }
   });
