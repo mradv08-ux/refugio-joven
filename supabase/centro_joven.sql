@@ -263,3 +263,8 @@ $$;
 -- Búnker 7: cj_b7_progreso (t1_normal, t1_dificil, t2 por superviviente) y cj_b7_fundadores (números 1..20, únicos).
 -- RPC anon cj_b7_hito(codigo, hito): marca el hito; con los tres hitos y plazas libres asigna el siguiente número
 -- (pg_advisory_xact_lock evita números repetidos). Lectura solo para el equipo. Se activa al integrar el juego.
+
+-- ===== cj_b7_chapa_nombre (2027-01-01) =====
+-- El fundador elige el nombre de su chapa: cj_b7_chapa_pedir(codigo, nombre) (2-12 caracteres, en mayúsculas) → 'pendiente'.
+-- Solo Mister: cj_b7_chapa_revisar(numero, aprobar, motivo) → 'aprobada' (fabricada, ya no se cambia) o 'rechazada' con motivo
+-- (el chaval propone otro nombre). Estados: sin_nombre / pendiente / aprobada / rechazada.
