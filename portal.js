@@ -30,8 +30,8 @@ function htmlCodigoFicha(c) {
       <p class="resumen">Que escanee el QR con la cámara de su móvil. Si no está aquí, mándale el enlace por WhatsApp: al abrirlo entra directo con su DNI.</p>
       <div class="qr">${htmlQR(enlaceMiRefugio(c.codigo))}</div>
       <div class="codigo-grande mono">${esc(codigoBonito(c.codigo))}</div>
+      <button type="button" class="btn btn-verde" id="cod-wa">📲 Enviar por WhatsApp</button>
       <div class="fila-botones">
-        <button type="button" class="btn" id="cod-wa">📲 Enviar por WhatsApp</button>
         <button type="button" class="btn btn-borde" id="cod-copiar">Copiar enlace</button>
         <button type="button" class="btn btn-peligro" id="cod-nuevo">Código nuevo</button>
       </div>
