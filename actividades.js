@@ -15,6 +15,8 @@ async function cargarActividades() {
   AC.lista = a.data; AC.inscritos = i.data;
   const q = await E.sb.from('cj_act_equipo').select('actividad_id,trabajador_id').order('creado');
   AC.equipo = q.error ? [] : q.data;
+  const qc = await E.sb.from('cj_casa_equipo').select('trabajador_id').order('creado');
+  AC.casa = qc.error ? [] : qc.data;
 }
 
 const inscritosDe = id => AC.inscritos.filter(x => x.actividad_id === id);
@@ -63,7 +65,7 @@ function tarjetaCasa() {
   const esperando = (E.espera || []).filter(x => x.fecha === hoy).length;
   return `<button type="button" class="act-tarjeta casa" data-ir-vista="puerta">
       <span class="act-ico">🏠</span>
-      <span class="act-txt"><b>Casa de la Juventud</b><small>Puerta · Material · Turnos y €</small></span>
+      <span class="act-txt"><b>Casa de la Juventud</b><small>Puerta · Material · Turnos y €</small>${encargadosCasa().length ? `<small>👥 ${encargadosCasa().map(t => esc(t.nombre)).join(', ')}</small>` : ''}</span>
       <span class="act-cuenta"><b class="mono">${dentro}</b><small>dentro hoy</small></span>
       <span class="act-estado">${abre(hoy) ? `🎮 ${jugando} jugando${esperando ? ` · ⏳ ${esperando} en espera` : ''}` : '🔒 Hoy está cerrada'}</span>
     </button>`;
@@ -178,6 +180,7 @@ function abrirFormActividad(id = null) {
       <label class="check"><input type="checkbox" id="act-porhora" ${a.por_hora ? 'checked' : ''}> El precio es por hora (eligen cuántas horas)</label>
       <label>Máximo de personas por grupo<input type="number" id="act-maxgrupo" min="1" max="99" inputmode="numeric" value="${a.max_grupo || ''}" placeholder="Ej. 10"></label>
       <p class="resumen" style="margin:0">Si tiene precio, al marcar como pagado gana 100 Huellas por euro quien la contrata.</p>
+      ${soyMister() && EQ.lista.length ? `<fieldset class="act-form-equipo"><legend>👥 Equipo a cargo</legend>${EQ.lista.map(t => `<label class="check"><input type="checkbox" name="act-enc" value="${t.id}" ${id && AC.equipo.some(x => x.actividad_id === id && x.trabajador_id === t.id) ? 'checked' : ''}> ${esc(t.nombre)} <small class="resumen">${esc(t.funcion)}</small></label>`).join('')}</fieldset>` : ''}
       <button type="submit" class="btn btn-verde btn-grande">${id ? 'Guardar cambios' : 'Crear actividad'}</button>
     </form>`);
 }
@@ -206,8 +209,18 @@ document.addEventListener('submit', (ev) => {
   accionAct(async () => {
     const r = id ? await E.sb.from('cj_actividades').update(datos).eq('id', id) : await E.sb.from('cj_actividades').insert(datos).select('id').single();
     if (r.error) throw r.error;
-    cerrarModal();
     const nuevo = id || (r.data && r.data.id);
+    // Equipo a cargo marcado en el formulario
+    const marcados = [...document.querySelectorAll('input[name="act-enc"]')];
+    if (marcados.length && nuevo) {
+      const quiero = new Set(marcados.filter(c => c.checked).map(c => Number(c.value)));
+      const tengo = new Set(AC.equipo.filter(x => x.actividad_id === nuevo).map(x => x.trabajador_id));
+      const poner = [...quiero].filter(t => !tengo.has(t)).map(t => ({ actividad_id: nuevo, trabajador_id: t }));
+      const quitar = [...tengo].filter(t => !quiero.has(t));
+      if (poner.length) { const x = await E.sb.from('cj_act_equipo').insert(poner); if (x.error) throw x.error; }
+      if (quitar.length) { const x = await E.sb.from('cj_act_equipo').delete().eq('actividad_id', nuevo).in('trabajador_id', quitar); if (x.error) throw x.error; }
+    }
+    cerrarModal();
     setTimeout(() => nuevo && abrirActividad(nuevo), 50);
   }, id ? 'Actividad guardada' : '🎟️ Actividad creada: ya se pueden apuntar');
 });
@@ -273,4 +286,40 @@ document.addEventListener('click', (ev) => {
     const r = await E.sb.from('cj_act_inscritos').update({ pagado_en: pagado ? new Date().toISOString() : null }).eq('actividad_id', id).eq('chaval_id', cid);
     if (r.error) throw r.error;
   }, pagado ? `💶 ${c.nombre || 'Pagado'}: +${fmtHu(a.precio * (a.por_hora ? (x.horas || 1) : 1) * 100)} Huellas` : 'Pago quitado');
+});
+
+/* ---------- Equipo a cargo de la Casa de la Juventud (solo Mister lo cambia) ---------- */
+const encargadosCasa = () => (AC.casa || []).map(x => (typeof EQ !== 'undefined' ? EQ.lista : []).find(t => t.id === x.trabajador_id)).filter(Boolean);
+function pintarCasaEquipo() {
+  const caja = $('#casa-equipo');
+  if (!caja) return;
+  const yo = typeof soyMister === 'function' && soyMister();
+  const enc = encargadosCasa(), ya = new Set(enc.map(t => t.id));
+  const libres = (typeof EQ !== 'undefined' ? EQ.lista : []).filter(t => !ya.has(t.id));
+  if (!enc.length && !yo) { caja.innerHTML = ''; return; }
+  caja.innerHTML = `<div class="act-equipo">
+    <b>👥 Equipo a cargo de la Casa</b>
+    <div class="act-equipo-lista">${enc.length ? enc.map(t => `<span class="act-enc"><span class="eq-ini">${esc((t.nombre.trim()[0] || '?').toUpperCase())}</span>
+      <span><b>${esc(t.nombre)}</b><small>${esc(t.funcion)}</small></span>
+      ${yo ? `<button type="button" class="mini" data-casa-enc-quitar="${t.id}" aria-label="Quitar a ${esc(t.nombre)}">✕</button>` : ''}</span>`).join('')
+      : '<span class="resumen">Todavía no hay nadie encargado.</span>'}</div>
+    ${yo ? (libres.length ? `<select id="casa-enc-add"><option value="">＋ Añadir a alguien del equipo…</option>${libres.map(t => `<option value="${t.id}">${esc(t.nombre)}</option>`).join('')}</select>`
+      : (EQ.lista.length ? '' : '<span class="resumen">Añade primero a tus trabajadores en la pestaña Equipo.</span>')) : ''}
+  </div>`;
+}
+async function accionCasa(fn, ok) {
+  try { await fn(); await cargarActividades(); pintarActividades(); pintarCasaEquipo(); if (ok) aviso(ok); }
+  catch (e) { aviso(errorHumano(e), true); }
+}
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'casa-enc-add' || !ev.target.value) return;
+  const t = Number(ev.target.value);
+  accionCasa(async () => { const r = await E.sb.from('cj_casa_equipo').insert({ trabajador_id: t }); if (r.error) throw r.error; },
+    `${(EQ.lista.find(x => x.id === t) || {}).nombre || 'Añadido'} está a cargo de la Casa`);
+});
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-casa-enc-quitar]');
+  if (!b) return;
+  const t = Number(b.dataset.casaEncQuitar);
+  accionCasa(async () => { const r = await E.sb.from('cj_casa_equipo').delete().eq('trabajador_id', t); if (r.error) throw r.error; }, 'Quitado de la Casa');
 });

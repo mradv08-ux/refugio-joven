@@ -218,6 +218,7 @@ function pintarTodo() {
   pintarActividades();
   pintarTienda();
   pintarEquipo();
+  if (typeof pintarCasaEquipo === 'function') pintarCasaEquipo();
   pintarMaterial();
   pintarPuerta();
   pintarChavales();
