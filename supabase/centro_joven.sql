@@ -268,3 +268,8 @@ $$;
 -- El fundador elige el nombre de su chapa: cj_b7_chapa_pedir(codigo, nombre) (2-12 caracteres, en mayúsculas) → 'pendiente'.
 -- Solo Mister: cj_b7_chapa_revisar(numero, aprobar, motivo) → 'aprobada' (fabricada, ya no se cambia) o 'rechazada' con motivo
 -- (el chaval propone otro nombre). Estados: sin_nombre / pendiente / aprobada / rechazada.
+
+-- ===== cj_temas_dni (2027-01-01) =====
+-- cj_chavales.tema_dni; cj_temas_disponibles(id) (wildpass siempre; b7 con T1 Normal + T1 Difícil + T2);
+-- RPC anon cj_temas_portal(codigo) → {disponibles, actual} (recién desbloqueado se pone b7 solo) y cj_tema_elegir(codigo, tema).
+-- Para añadir un tema nuevo: sumar su regla en cj_temas_disponibles y su entrada en TEMAS (mi.js) + estilos .tema-<id> (mi.css).
