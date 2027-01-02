@@ -469,3 +469,12 @@ svg{forced-color-adjust:none}
 .st-cuenta.lleno b{color:var(--flame-hi)}
 .act-st.oculta{opacity:.6;border-style:dashed}
 .act-ficha-foto{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;margin:0 0 10px}
+
+/* Búnker 7 (equipo) */
+.b7s-lista{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.b7s-f{display:flex;gap:12px;align-items:flex-start;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.b7s-n{font-size:1.2rem;font-weight:700;color:#3a3d40;background:linear-gradient(#cfd3d6,#8e9499);border-radius:6px;padding:2px 7px;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.b7s-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.b7s-t small{color:var(--muted)}
+.b7s-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.b7s-acc input{flex:1 1 140px;min-width:0}
+.b7s-prog{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.b7s-prog li{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;border-bottom:1px solid var(--line);padding:6px 0}.b7s-prog li span{color:var(--muted);white-space:nowrap}

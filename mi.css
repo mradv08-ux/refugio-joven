@@ -269,3 +269,28 @@
 .b7-cinta{position:absolute;top:10px;right:-34px;transform:rotate(35deg);width:150px;height:22px;z-index:2;pointer-events:none;
   background:repeating-linear-gradient(-45deg,#ffd23f 0 12px,#111 12px 24px);box-shadow:0 2px 4px #000}
 .tema-b7 .cn-navidad{position:relative;z-index:3}
+
+/* Pestaña Búnker 7 */
+.b7-hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid #3a3226;background:#140f0a url(b7/ilus/bg.webp) center/cover;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.b7-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(10,7,4,.92) 78%)}
+.b7-hero>*{position:relative}
+.b7-logo{position:absolute;top:10px;right:10px;width:74px;opacity:.92}
+.b7-tit{font-family:var(--display);font-size:2.4rem;letter-spacing:2px;color:#ffd23f;line-height:.95;text-shadow:3px 3px 0 #000}
+.b7-sub{color:#e8d9c0;font-size:.95rem;margin:4px 0 12px}
+.b7-grupo{display:flex;gap:6px;margin:0 0 12px}.b7-grupo img{width:40px;height:40px;border-radius:50%;border:2px solid #ffd23f;object-fit:cover;background:#222}
+.b7-jugar{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:800 1.15rem var(--sans,system-ui);background:#ffd23f;color:#1a1204;box-shadow:0 4px 0 #a07e10;cursor:pointer}
+.b7-jugar:disabled{opacity:.7}
+.b7-jugar small{display:block;font-weight:600;font-size:.8rem;opacity:.75}
+.b7-lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.b7-lista li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.b7-lista li b{display:block}.b7-lista li small{color:var(--muted)}
+.b7-lista .ic{font-size:1.4rem;width:28px;text-align:center}
+.b7-lista li.hecho{border-color:#1f6b36}.b7-lista li.bloq{opacity:.55}
+.b7-fund{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#2a2210,var(--panel));border:1px solid #6b5a22;border-radius:14px;padding:12px}
+.b7-fund[data-chapa]{cursor:pointer}
+.b7-fund img{width:120px;transform:rotate(-8deg);filter:drop-shadow(0 4px 6px #000)}
+.b7-fund b{color:var(--gold);display:block;font-size:1.05rem}.b7-fund small{color:var(--muted)}
+.b7-plazas{margin-top:6px;display:flex;gap:2px}.b7-plazas i{flex:1;height:6px;border-radius:2px;background:#c6a74c}.b7-plazas i.no{background:#3a3a2a}
+.b7-plazas i:not(.no){background:#3a3a2a}.b7-plazas i.no{background:#c6a74c}
+.chapa-form{display:flex;flex-direction:column;gap:8px;text-align:left;margin:0 0 12px}
+.chapa-form input{font:700 1.1rem var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg)}

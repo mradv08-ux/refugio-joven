@@ -168,6 +168,7 @@ async function cargarDatos() {
   E.material = ma.data; E.usos = us.data; E.espera = es.data;
   await cargarWild();
   await cargarActividades();
+  if (typeof cargarB7Staff === 'function') await cargarB7Staff();
   await cargarTienda();
   await cargarEquipo();
 }

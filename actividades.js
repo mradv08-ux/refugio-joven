@@ -60,7 +60,7 @@ function pintarActividades() {
   v.innerHTML = `
     <h2 class="seccion">🎟️ Actividades</h2>
     <p class="resumen">Toca una actividad para entrar. Los chavales se apuntan desde Wild Pass, en su pestaña «Actividades».</p>
-    <div class="wp-act-lista act-lista">${tarjetaCasa()}${tarjetaWGAct()}${activas.map(tarjeta).join('')}</div>
+    <div class="wp-act-lista act-lista">${tarjetaCasa()}${tarjetaWGAct()}${typeof tarjetaB7Staff === 'function' ? tarjetaB7Staff() : ''}${activas.map(tarjeta).join('')}</div>
     <button type="button" class="btn btn-verde btn-grande" data-act-nueva>＋ Nueva actividad</button>
     ${pasadas.length ? `<details class="act-pasadas"><summary class="resumen">Actividades pasadas (${pasadas.length})</summary><div class="wp-act-lista act-lista">${pasadas.map(tarjeta).join('')}</div></details>` : ''}`;
   // Si la ficha de una actividad está abierta, se actualiza

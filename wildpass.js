@@ -150,7 +150,8 @@ function wpIr(destino) {
 cambiarPestana = function (v, interno) {
   if (v === 'wild') { if (!interno) return wpIr('wild'); v = 'act'; }
   if (v === 'juegos') { if (!interno) return wpIr('casa'); v = 'act'; }
-  if (v !== 'act' && v !== 'tienda') v = 'dni';
+  if (v !== 'act' && v !== 'tienda' && v !== 'b7') v = 'dni';
+  if (v === 'b7' && typeof pintarB7 === 'function') pintarB7();
   if (v === 'act') actVistas(acts.map(a => a.id));
   pestana = v;
   try { sessionStorage.setItem('cj-mi-pestana', v); } catch (e) { /* nada */ }

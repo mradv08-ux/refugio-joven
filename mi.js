@@ -97,8 +97,8 @@ async function entrar(c, silencioso = false) {
   if (!silencioso) mostrar('#m-carga');
   $('#m-carga-error').classList.add('oculto');
   try {
-    const [d, w, ac, ti, hu, tm] = await Promise.all([pedir(c), pedirWG(c), pedirAct(c), pedirTienda(c), pedirHuellas(c), pedirTemas(c)]);
-    wg = w; acts = ac || []; tienda = ti; huellas = hu; temas = tm;
+    const [d, w, ac, ti, hu, tm, bb] = await Promise.all([pedir(c), pedirWG(c), pedirAct(c), pedirTienda(c), pedirHuellas(c), pedirTemas(c), typeof pedirB7 === 'function' ? pedirB7(c) : null]);
+    wg = w; acts = ac || []; tienda = ti; huellas = hu; temas = tm; if (typeof b7 !== 'undefined') b7 = bb;
     if (!d) {
       guardar('');
       mostrar('#m-login');
@@ -106,6 +106,7 @@ async function entrar(c, silencioso = false) {
       return;
     }
     codigo = c; datos = d; guardar(c);
+    if (bb) datos.fundador = bb.fundador || null;
     // El código viaja en la dirección: si la añaden a la pantalla de inicio (iPhone) o la guardan, entra sola
     try { if (location.hash.slice(1) !== c) history.replaceState(null, '', location.pathname + '#' + c); } catch (e) { /* nada */ }
     try { localStorage.setItem('wp-nombre', d.nombre.split(' ')[0]); } catch (e) { /* nada */ }
@@ -123,6 +124,7 @@ async function entrar(c, silencioso = false) {
 function pintar() {
   const d = datos;
   pintarWild();
+  if (typeof pintarB7 === 'function') pintarB7();
   $('#m-nombre').textContent = `Hola, ${d.nombre.split(' ')[0]} 👋`;
   const navidad = !!(window.NAVIDAD && NAVIDAD.activa(d.hoy));
 
@@ -419,7 +421,7 @@ function abrirChapa() {
   let m = $('#chapa-modal');
   if (!m) { m = document.createElement('div'); m.id = 'chapa-modal'; m.className = 'chapa-modal'; document.body.appendChild(m); }
   m.innerHTML = `<div class="chapa-modal-in ${f.estado === 'aprobada' ? 'lista' : 'sin-fabricar'}">
-      <h2 class="seccion">🎖️ Chapa de Fundador</h2>${htmlChapaImg(f)}<p class="chapa-nota">${chapaNota(f)}</p>
+      <h2 class="seccion">🎖️ Chapa de Fundador</h2>${htmlChapaImg(f)}<p class="chapa-nota">${chapaNota(f)}</p>${typeof htmlFormChapa === 'function' ? htmlFormChapa(f) : ''}
       <button type="button" class="btn btn-borde" data-chapa-cerrar>Cerrar</button></div>`;
   m.classList.remove('oculto');
   m.onclick = (ev) => { if (ev.target === m || ev.target.closest('[data-chapa-cerrar]')) m.classList.add('oculto'); };
