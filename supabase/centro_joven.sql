@@ -273,3 +273,8 @@ $$;
 -- cj_chavales.tema_dni; cj_temas_disponibles(id) (wildpass siempre; b7 con T1 Normal + T1 Difícil + T2);
 -- RPC anon cj_temas_portal(codigo) → {disponibles, actual} (recién desbloqueado se pone b7 solo) y cj_tema_elegir(codigo, tema).
 -- Para añadir un tema nuevo: sumar su regla en cj_temas_disponibles y su entrada en TEMAS (mi.js) + estilos .tema-<id> (mi.css).
+
+-- ===== cj_b7_partidas (2027-01-02) =====
+-- Búnker 7 jugado desde Wild Pass (carpeta b7/ del repo). cj_b7_partidas guarda las claves tws-bunker-* y b7-* del móvil por superviviente.
+-- RPC anon: cj_b7_guardar(codigo, datos), cj_b7_cargar(codigo), cj_b7_portal(codigo) → hitos, fundador, nº de fundadores y plazas libres.
+-- b7/nube.js sube la partida cada 15 s y al salir, y marca los hitos leyendo tws-bunker-prog-v1 (s1, hardDone, s2). En modo #mister no sincroniza.
