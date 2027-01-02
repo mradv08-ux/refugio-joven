@@ -106,6 +106,8 @@ async function entrar(c, silencioso = false) {
       return;
     }
     codigo = c; datos = d; guardar(c);
+    // El código viaja en la dirección: si la añaden a la pantalla de inicio (iPhone) o la guardan, entra sola
+    try { if (location.hash.slice(1) !== c) history.replaceState(null, '', location.pathname + '#' + c); } catch (e) { /* nada */ }
     try { localStorage.setItem('wp-nombre', d.nombre.split(' ')[0]); } catch (e) { /* nada */ }
     const primera = $('#m-app').classList.contains('oculto');
     pintar();
@@ -872,6 +874,7 @@ $('#m-refrescar').addEventListener('click', () => entrar(codigo, true));
 $('#m-salir').addEventListener('click', () => {
   if (!confirm('¿Salir? Necesitarás tu código para volver a entrar.')) return;
   guardar(''); codigo = ''; datos = null;
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ }
   $('#m-codigo').value = ''; $('#m-msg').textContent = '';
   mostrar('#m-login');
 });
@@ -901,7 +904,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 (function () {
   // El QR de recepción trae el código tras la # (no viaja al servidor)
   const deQR = limpiar(decodeURIComponent(location.hash.slice(1)));
-  if (location.hash) history.replaceState(null, '', location.pathname);
   const c = deQR.length === 8 ? deQR : leer();
   let nombre = '';
   try { nombre = localStorage.getItem('wp-nombre') || ''; } catch (e) { /* nada */ }
