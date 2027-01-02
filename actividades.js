@@ -33,6 +33,15 @@ function edadesAct(a) {
   return '';
 }
 
+// Misma tarjeta que ven los clientes en Wild Pass (foto, icono, precio) + los datos del equipo
+function tarjetaStaff({ attr, clase = '', foto = '', ico, tit, sub, desc = '', chips = '', cuenta = '' }) {
+  return `<button type="button" class="wp-act act-st ${clase} ${foto ? 'con-foto' : ''}" ${attr}>
+    ${foto ? `<img class="wp-act-foto" src="${esc(foto)}" alt="" loading="lazy">` : ''}
+    <span class="wp-act-ico">${esc(ico)}</span>
+    <span class="wp-act-txt"><b>${esc(tit)}</b><small>${esc(sub)}</small>${desc ? `<em>${esc(desc)}</em>` : ''}</span>
+    <span class="wp-act-pie"><span class="st-chips">${chips}</span><span class="st-der">${cuenta}<span class="wp-flecha">›</span></span></span>
+  </button>`;
+}
 function pintarActividades() {
   const v = $('#vista-actividades');
   if (!v) return;
@@ -40,19 +49,20 @@ function pintarActividades() {
   const tarjeta = a => {
     const n = inscritosDe(a.id).length;
     const lleno = a.plazas && n >= a.plazas;
-    return `<button type="button" class="act-tarjeta ${a.visible ? '' : 'oculta'}" data-act-abrir="${a.id}">
-      <span class="act-ico">${esc(a.icono || '🎟️')}</span>
-      <span class="act-txt"><b>${esc(a.nombre)}</b><small>${esc(cuandoAct(a))}</small>${encargadosAct(a.id).length ? `<small>👥 ${encargadosAct(a.id).map(t => esc(t.nombre)).join(', ')}</small>` : ''}</span>
-      <span class="act-cuenta ${lleno ? 'lleno' : ''}"><b class="mono">${n}</b>${a.plazas ? `/${a.plazas}` : ''}<small>${a.plazas ? (lleno ? 'lleno' : 'plazas') : 'apuntados'}</small></span>
-      <span class="act-estado">${!a.visible ? '🙈 Oculta' : a.abierta ? '🟢 Inscripción abierta' : '🔒 Inscripción cerrada'}</span>
-    </button>`;
+    const enc = encargadosAct(a.id);
+    const est = !a.visible ? '<span class="wp-chip cerrada">🙈 Oculta</span>' : a.abierta ? '<span class="wp-chip sano">🟢 Abierta</span>' : '<span class="wp-chip cerrada">🔒 Cerrada</span>';
+    return tarjetaStaff({ attr: `data-act-abrir="${a.id}"`, clase: a.visible ? '' : 'oculta', foto: a.img, ico: a.icono || '🎟️', tit: a.nombre,
+      sub: a.por_grupo && !a.fecha ? `Grupos de hasta ${a.max_grupo || 10} · día a convenir` : cuandoAct(a),
+      desc: enc.length ? `👥 ${enc.map(t => t.nombre).join(', ')}` : '',
+      chips: `<span class="wp-chip ${a.precio > 0 ? 'abierta' : ''}">${esc(precioTxt(a))}</span> ${est}`,
+      cuenta: `<span class="st-cuenta ${lleno ? 'lleno' : ''}"><b class="mono">${n}</b>${a.plazas ? `/${a.plazas}` : ''} <small>${a.por_grupo ? (n === 1 ? 'grupo' : 'grupos') : a.plazas ? (lleno ? 'lleno' : 'plazas') : 'apuntados'}</small></span>` });
   };
   v.innerHTML = `
     <h2 class="seccion">🎟️ Actividades</h2>
     <p class="resumen">Toca una actividad para entrar. Los chavales se apuntan desde Wild Pass, en su pestaña «Actividades».</p>
-    <div class="act-lista">${tarjetaCasa()}${tarjetaWGAct()}${activas.map(tarjeta).join('')}</div>
+    <div class="wp-act-lista act-lista">${tarjetaCasa()}${tarjetaWGAct()}${activas.map(tarjeta).join('')}</div>
     <button type="button" class="btn btn-verde btn-grande" data-act-nueva>＋ Nueva actividad</button>
-    ${pasadas.length ? `<details class="act-pasadas"><summary class="resumen">Actividades pasadas (${pasadas.length})</summary><div class="act-lista">${pasadas.map(tarjeta).join('')}</div></details>` : ''}`;
+    ${pasadas.length ? `<details class="act-pasadas"><summary class="resumen">Actividades pasadas (${pasadas.length})</summary><div class="wp-act-lista act-lista">${pasadas.map(tarjeta).join('')}</div></details>` : ''}`;
   // Si la ficha de una actividad está abierta, se actualiza
   if (AC.abierta && !$('#modal').classList.contains('oculto') && $('#act-ficha')) abrirActividad(AC.abierta, true);
 }
@@ -63,24 +73,19 @@ function tarjetaCasa() {
   const dentro = E.entradas.filter(e => e.fecha === hoy).length;
   const jugando = (E.usos || []).filter(u => !u.fin).length;
   const esperando = (E.espera || []).filter(x => x.fecha === hoy).length;
-  return `<button type="button" class="act-tarjeta casa" data-ir-vista="puerta">
-      <span class="act-ico">🏠</span>
-      <span class="act-txt"><b>Casa de la Juventud</b><small>Puerta · Material · Turnos y €</small>${encargadosCasa().length ? `<small>👥 ${encargadosCasa().map(t => esc(t.nombre)).join(', ')}</small>` : ''}</span>
-      <span class="act-cuenta"><b class="mono">${dentro}</b><small>dentro hoy</small></span>
-      <span class="act-estado">${abre(hoy) ? `🎮 ${jugando} jugando${esperando ? ` · ⏳ ${esperando} en espera` : ''}` : '🔒 Hoy está cerrada'}</span>
-    </button>`;
+  const enc = encargadosCasa();
+  return tarjetaStaff({ attr: 'data-ir-vista="puerta"', clase: 'casa', ico: '🏠', tit: 'Casa de la Juventud', sub: 'Puerta · Material · Turnos y €',
+    desc: enc.length ? `👥 ${enc.map(t => t.nombre).join(', ')}` : '',
+    chips: `<span class="wp-chip ${abre(hoy) ? 'sano' : 'cerrada'}">${abre(hoy) ? `🎮 ${jugando} jugando${esperando ? ` · ⏳ ${esperando}` : ''}` : '🔒 Hoy cerrada'}</span>`,
+    cuenta: `<span class="st-cuenta"><b class="mono">${dentro}</b> <small>dentro hoy</small></span>` });
 }
 
 // El Wild Game también sale en la lista (inscripción cerrada); al tocarlo, va a su pestaña
 function tarjetaWGAct() {
   if (typeof WGE === 'undefined' || !WGE.cfg || !WGE.cfg.activo) return '';
   const n = (WGE.jug || []).filter(j => !j.salio_en).length;
-  return `<button type="button" class="act-tarjeta" data-act-wild>
-      <span class="act-ico">☢️</span>
-      <span class="act-txt"><b>Wild Game</b><small>En marcha · se gestiona en su pestaña</small></span>
-      <span class="act-cuenta"><b class="mono">${n}</b><small>jugadores</small></span>
-      <span class="act-estado">🔒 Inscripción cerrada</span>
-    </button>`;
+  return tarjetaStaff({ attr: 'data-act-wild', clase: 'wild', ico: '☢️', tit: 'Wild Game', sub: 'En marcha · se gestiona en su pestaña',
+    chips: '<span class="wp-chip cerrada">🔒 Inscripción cerrada</span>', cuenta: `<span class="st-cuenta"><b class="mono">${n}</b> <small>jugadores</small></span>` });
 }
 document.addEventListener('click', (ev) => { if (ev.target.closest('[data-act-wild]')) cambiarVista('wild'); });
 
@@ -131,6 +136,7 @@ function abrirActividad(id, refresco = false) {
   };
   const ya = new Set(ins.map(x => x.chaval_id));
   const html = `<div id="act-ficha">
+    ${a.img ? `<img class="act-ficha-foto" src="${esc(a.img)}" alt="">` : ''}
     <p class="act-cuando">${esc(a.icono || '🎟️')} <b>${esc(cuandoAct(a))}</b>${edadesAct(a) ? ` · ${esc(edadesAct(a))}` : ''} · <b>${precioTxt(a)}</b></p>
     ${a.descripcion ? `<p class="act-desc">${esc(a.descripcion)}</p>` : ''}
     <div class="act-resumen"><b class="mono">${ins.length}</b> apuntado${ins.length === 1 ? '' : 's'}${a.precio > 0 ? ` · <b class="mono">${ins.filter(x => x.pagado_en).length}</b> pagado${ins.filter(x => x.pagado_en).length === 1 ? '' : 's'}` : ''}${a.plazas ? ` · ${a.plazas} plazas${ins.length > a.plazas ? ` · ${ins.length - a.plazas} en reserva` : ''}` : ' · sin límite de plazas'}</div>

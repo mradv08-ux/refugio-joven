@@ -459,3 +459,13 @@ svg{forced-color-adjust:none}
 .qr,.dorso,.wp-qr-img,.pase-qr{forced-color-adjust:none;color-scheme:light only}
 .act-form-equipo{border:1px solid rgba(0,200,55,.3);border-radius:12px;padding:8px 12px 10px;display:grid;gap:6px}
 .act-form-equipo legend{padding:0 6px;font-weight:800}
+
+/* Actividades del equipo: misma tarjeta que Wild Pass */
+.act-st .wp-act-pie{flex-wrap:wrap}
+.st-chips{display:flex;flex-wrap:wrap;gap:6px}
+.st-der{display:flex;align-items:center;gap:8px;margin-left:auto}
+.st-cuenta{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.st-cuenta b{font-size:1.25rem;color:var(--green-ink)}
+.st-cuenta.lleno b{color:var(--flame-hi)}
+.act-st.oculta{opacity:.6;border-style:dashed}
+.act-ficha-foto{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;margin:0 0 10px}
