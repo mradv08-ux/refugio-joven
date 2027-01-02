@@ -283,7 +283,7 @@ function tarjetaActMi(a) {
     else boton = `<button type="button" class="btn btn-verde btn-grande" data-act-apuntar="${a.id}">${lleno ? '⏳ Apuntarme en reserva' : '🙋 ¡Me apunto!'}</button>`;
     return `<div class="tarjeta act-mi ${dentro ? 'dentro' : ''}">
       ${a.img ? `<img class="act-mi-foto" src="${WG.esc(a.img)}" alt="">` : ''}
-      <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono || '🎟️')}</span>
+      <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono ?? '🎟️')}</span>
         <div><b>${WG.esc(a.nombre)}</b><small>${cuandoMi(a)}${edades ? ' · ' + WG.esc(edades) : ''}</small></div>
         <span class="act-precio ${a.precio > 0 ? '' : 'gratis'}">${a.precio > 0 ? String(Number(a.precio)).replace('.', ',') + ' €' : 'Gratis'}</span></div>
       ${a.descripcion ? `<p class="act-mi-desc">${WG.esc(a.descripcion)}</p>` : ''}
@@ -338,7 +338,7 @@ function tarjetaGrupoMi(a, edades) {
       ${botonesMister(a, n0, a.id, h0)}`;
   return `<div class="tarjeta act-mi ${a.mis_personas ? 'dentro' : ''}">
       ${a.img ? `<img class="act-mi-foto" src="${WG.esc(a.img)}" alt="">` : ''}
-      <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono || '🎟️')}</span>
+      <div class="act-mi-cab"><span class="act-mi-ico">${WG.esc(a.icono ?? '🎟️')}</span>
         <div><b>${WG.esc(a.nombre)}</b><small>${a.fecha ? cuandoMi(a) : '📅 Día a convenir'}${edades ? ' · ' + WG.esc(edades) : ''}</small></div>
         <span class="act-precio">${precio}<small>${a.por_hora ? 'el grupo, por hora' : 'el grupo'}</small></span></div>
       ${a.descripcion ? `<p class="act-mi-desc">${WG.esc(a.descripcion)}</p>` : ''}

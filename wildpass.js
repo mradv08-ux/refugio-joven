@@ -56,7 +56,7 @@ function wpPintarDNI() {
       <span class="wp-estado ${e.clase}">${e.txt}</span></button>`);
   acts.filter(a => a.puesto).forEach(a => {
     const dentro = !a.plazas || a.puesto <= a.plazas;
-    filas.push(`<button type="button" class="wp-fila" data-wp-ir="act:${a.id}"><span class="wp-fila-ico">${WG.esc(a.icono || '🎟️')}</span>
+    filas.push(`<button type="button" class="wp-fila" data-wp-ir="act:${a.id}"><span class="wp-fila-ico">${WG.esc(a.icono ?? '🎟️')}</span>
       <span class="wp-fila-txt"><b>${WG.esc(a.nombre)}</b><small>${cuandoMi(a).replace('📅 ', '')}</small></span>
       <span class="wp-estado ${dentro ? 'sano' : 'reserva'}">${a.por_grupo ? '✅ Pedida' : dentro ? '✅ Apuntado' : '⏳ Reserva'}</span></button>`);
   });
@@ -86,9 +86,9 @@ function wpPintarDNI() {
 
 /* ---------- Actividades ---------- */
 function wpTarjeta({ ir, ico, tit, sub, estado, clase = '', desc = '', foto = '' }) {
-  return `<button type="button" class="wp-act ${clase} ${foto ? 'con-foto' : ''}" data-wp-ir="${ir}">
+  return `<button type="button" class="wp-act ${clase} ${foto ? 'con-foto' : ''} ${ico ? '' : 'sin-ico'}" data-wp-ir="${ir}">
     ${foto ? `<img class="wp-act-foto" src="${foto}" alt="">` : ''}
-    <span class="wp-act-ico">${ico}</span>
+    ${ico ? `<span class="wp-act-ico">${ico}</span>` : ''}
     <span class="wp-act-txt"><b>${tit}</b><small>${sub}</small>${desc ? `<em>${desc}</em>` : ''}</span>
     <span class="wp-act-pie">${estado}<span class="wp-flecha">›</span></span>
   </button>`;
@@ -107,7 +107,7 @@ function wpPintarActividades() {
     const est = a.por_grupo ? (a.mis_personas ? `<span class="wp-chip sano">✅ Pedida · ${a.mis_personas} pers.</span>` : `<span class="wp-chip abierta">${String(Number(a.precio || 0)).replace('.', ',')} €${a.por_hora ? '/h' : ''} el grupo</span>`)
       : a.puesto ? (dentro ? '<span class="wp-chip sano">✅ Apuntado</span>' : '<span class="wp-chip reserva">⏳ Reserva</span>')
       : (!a.abierta ? '<span class="wp-chip cerrada">🔒 Cerrada</span>' : '<span class="wp-chip abierta">🙋 Apúntate</span>');
-    tarjetas.push(wpTarjeta({ ir: `act:${a.id}`, foto: a.img ? WG.esc(a.img) : '', ico: WG.esc(a.icono || '🎟️'), tit: WG.esc(a.nombre), sub: a.por_grupo && !a.fecha ? `Grupos de hasta ${a.max_grupo || 10} · día a convenir` : cuandoMi(a).replace('📅 ', ''), estado: est }));
+    tarjetas.push(wpTarjeta({ ir: `act:${a.id}`, foto: a.img ? WG.esc(a.img) : '', ico: WG.esc(a.icono ?? '🎟️'), tit: WG.esc(a.nombre), sub: a.por_grupo && !a.fecha ? `Grupos de hasta ${a.max_grupo || 10} · día a convenir` : cuandoMi(a).replace('📅 ', ''), estado: est }));
   });
   $('#wp-act-lista').innerHTML = tarjetas.join('');
 

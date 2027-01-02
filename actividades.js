@@ -35,9 +35,9 @@ function edadesAct(a) {
 
 // Misma tarjeta que ven los clientes en Wild Pass (foto, icono, precio) + los datos del equipo
 function tarjetaStaff({ attr, clase = '', foto = '', ico, tit, sub, desc = '', chips = '', cuenta = '' }) {
-  return `<button type="button" class="wp-act act-st ${clase} ${foto ? 'con-foto' : ''}" ${attr}>
+  return `<button type="button" class="wp-act act-st ${clase} ${foto ? 'con-foto' : ''} ${ico ? '' : 'sin-ico'}" ${attr}>
     ${foto ? `<img class="wp-act-foto" src="${esc(foto)}" alt="" loading="lazy">` : ''}
-    <span class="wp-act-ico">${esc(ico)}</span>
+    ${ico ? `<span class="wp-act-ico">${esc(ico)}</span>` : ''}
     <span class="wp-act-txt"><b>${esc(tit)}</b><small>${esc(sub)}</small>${desc ? `<em>${esc(desc)}</em>` : ''}</span>
     <span class="wp-act-pie"><span class="st-chips">${chips}</span><span class="st-der">${cuenta}<span class="wp-flecha">›</span></span></span>
   </button>`;
@@ -51,7 +51,7 @@ function pintarActividades() {
     const lleno = a.plazas && n >= a.plazas;
     const enc = encargadosAct(a.id);
     const est = !a.visible ? '<span class="wp-chip cerrada">🙈 Oculta</span>' : a.abierta ? '<span class="wp-chip sano">🟢 Abierta</span>' : '<span class="wp-chip cerrada">🔒 Cerrada</span>';
-    return tarjetaStaff({ attr: `data-act-abrir="${a.id}"`, clase: a.visible ? '' : 'oculta', foto: a.img, ico: a.icono || '🎟️', tit: a.nombre,
+    return tarjetaStaff({ attr: `data-act-abrir="${a.id}"`, clase: a.visible ? '' : 'oculta', foto: a.img, ico: a.icono ?? '🎟️', tit: a.nombre,
       sub: a.por_grupo && !a.fecha ? `Grupos de hasta ${a.max_grupo || 10} · día a convenir` : cuandoAct(a),
       desc: enc.length ? `👥 ${enc.map(t => t.nombre).join(', ')}` : '',
       chips: `<span class="wp-chip ${a.precio > 0 ? 'abierta' : ''}">${esc(precioTxt(a))}</span> ${est}`,
@@ -137,7 +137,7 @@ function abrirActividad(id, refresco = false) {
   const ya = new Set(ins.map(x => x.chaval_id));
   const html = `<div id="act-ficha">
     ${a.img ? `<img class="act-ficha-foto" src="${esc(a.img)}" alt="">` : ''}
-    <p class="act-cuando">${esc(a.icono || '🎟️')} <b>${esc(cuandoAct(a))}</b>${edadesAct(a) ? ` · ${esc(edadesAct(a))}` : ''} · <b>${precioTxt(a)}</b></p>
+    <p class="act-cuando">${esc(a.icono ?? '🎟️')} <b>${esc(cuandoAct(a))}</b>${edadesAct(a) ? ` · ${esc(edadesAct(a))}` : ''} · <b>${precioTxt(a)}</b></p>
     ${a.descripcion ? `<p class="act-desc">${esc(a.descripcion)}</p>` : ''}
     <div class="act-resumen"><b class="mono">${ins.length}</b> apuntado${ins.length === 1 ? '' : 's'}${a.precio > 0 ? ` · <b class="mono">${ins.filter(x => x.pagado_en).length}</b> pagado${ins.filter(x => x.pagado_en).length === 1 ? '' : 's'}` : ''}${a.plazas ? ` · ${a.plazas} plazas${ins.length > a.plazas ? ` · ${ins.length - a.plazas} en reserva` : ''}` : ' · sin límite de plazas'}</div>
     ${htmlEncargados(id)}
@@ -158,7 +158,7 @@ function abrirActividad(id, refresco = false) {
     </div>
   </div>`;
   if (refresco) { $("#modal-cuerpo").innerHTML = html; return; }
-  abrirModal(`${a.icono || '🎟️'} ${a.nombre}`, html);
+  abrirModal(`${a.icono ?? '🎟️'} ${a.nombre}`, html);
 }
 
 /* ---------- Crear / editar ---------- */
@@ -207,7 +207,7 @@ document.addEventListener('submit', (ev) => {
   const id = Number(ev.target.dataset.id) || null;
   const num = v => (v === '' || v == null) ? null : Number(v);
   const datos = {
-    nombre: $('#act-nombre').value.trim(), icono: $('#act-icono').value.trim() || '🎟️', descripcion: $('#act-desc').value.trim(),
+    nombre: $('#act-nombre').value.trim(), icono: $('#act-icono').value.trim() || (((AC.lista.find(x => x.id === id) || {}).img) ? '' : '🎟️'), descripcion: $('#act-desc').value.trim(),
     fecha: $('#act-fecha').value || null, hora: $('#act-hora').value || null,
     plazas: num($('#act-plazas').value), precio: num($('#act-precio').value) || null, por_grupo: $('#act-grupo').checked, por_hora: $('#act-porhora').checked, max_grupo: $('#act-grupo').checked ? num($('#act-maxgrupo').value) : null, edad_min: num($('#act-emin').value), edad_max: num($('#act-emax').value),
   };
